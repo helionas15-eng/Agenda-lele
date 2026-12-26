@@ -1,4 +1,4 @@
-<!-- Agenda Manicure Lelê — Versão 1.6.0 | Arquivo: index.html -->
+<!-- Agenda Manicure Lelê — Versão 1.7.0 | Arquivo: index.html -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -153,7 +153,7 @@ input, select { max-width: 100%; min-width: 0; }
         />
         <span id="fallbackEmojiLele" class="hidden text-2xl">💅</span>
         <h1 class="font-extrabold text-xl sm:text-2xl text-emerald-100 tracking-tight">Agenda Manicure Lelê</h1>
-        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.6.0">v1.6.0</span>
+        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.7.0">v1.7.0</span>
       </div>
       <p id="statusNuvem" class="text-[11px] font-bold text-amber-200"></p>
     </div>
@@ -189,6 +189,19 @@ input, select { max-width: 100%; min-width: 0; }
       </div>
 
       <button type="button" id="avisoDoDia" class="hidden w-full py-2 rounded-xl bg-amber-100 border-2 border-amber-400 text-amber-950 text-xs font-extrabold" onclick="document.getElementById('avisosDoDia').scrollIntoView({behavior:'smooth'})"></button>
+
+      <div id="avisoProximo" class="hidden rounded-xl bg-sky-50 border-2 border-sky-500 p-2 space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <p id="textoProximo" class="text-sm font-extrabold text-sky-950"></p>
+          <button type="button" onclick="dispensarProximo()" class="px-2 text-lg font-bold text-sky-900" aria-label="Fechar aviso">✕</button>
+        </div>
+        <button type="button" id="btnAtraso" onclick="document.getElementById('opcoesAtraso').classList.toggle('hidden')" class="w-full py-2 rounded-lg bg-sky-700 text-white text-sm font-extrabold">Avisar que vou atrasar</button>
+        <div id="opcoesAtraso" class="hidden grid grid-cols-3 gap-2">
+          <button type="button" onclick="avisarAtraso(10)" class="py-2 rounded-lg bg-white border-2 border-sky-600 text-sky-950 text-sm font-extrabold">10 min</button>
+          <button type="button" onclick="avisarAtraso(20)" class="py-2 rounded-lg bg-white border-2 border-sky-600 text-sky-950 text-sm font-extrabold">20 min</button>
+          <button type="button" onclick="avisarAtraso(30)" class="py-2 rounded-lg bg-white border-2 border-sky-600 text-sky-950 text-sm font-extrabold">30 min</button>
+        </div>
+      </div>
 
       <!-- FICHINHAS DE HORÁRIOS -->
       <div id="listaHorarios" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
@@ -953,7 +966,7 @@ input, select { max-width: 100%; min-width: 0; }
 // Atualizado em: 2026-12-21
 // ==========================================
 
-const APP_VERSION = '1.6.0';
+const APP_VERSION = '1.7.0';
 const APP_BUILD_DATE = '2026-12-25';
 
 const KEYS = {
@@ -1111,7 +1124,7 @@ const firebaseConfig = {
   messagingSenderId: '370257866238',
   appId: '1:370257866238:web:ce60cdf09775752dd064af'
 };
-const SDK = 'https://www.gstatic.com/firebasejs/11.6.0';
+const SDK = 'https://www.gstatic.com/firebasejs/11.7.0';
 const PENDENTES = 'lele_agenda_pendentes_v1';
 const AUTORIZADO = 'lele_agenda_autorizado_v1';
 const COLECAO = 'agenda_lele';
@@ -1732,6 +1745,7 @@ function renderGrade() {
       novo.innerHTML = '<span class="text-2xl leading-none">＋</span><span>Novo horário</span>';
       wrap.appendChild(novo);
 
+      atualizarAvisoProximo();
       const aviso = document.getElementById('avisoDoDia');
       const temAniv = !document.getElementById('painelAniversariantesDia').classList.contains('hidden');
       const temCobr = !document.getElementById('painelCobrancasFiado').classList.contains('hidden');
@@ -2021,7 +2035,8 @@ function montarMensagemWhatsApp(modo = 'padrao') {
         linhaRegua,
         linhasCorpo.join('\n'),
         linhaRegua,
-        'Beijos.     Lelê'
+        'Beijos.     Lelê',
+        LINK_CARTAO
       ].join('\n');
 
       const url = foneLimpo
@@ -4512,6 +4527,50 @@ function mostrarAvisoBackupAgenda(msg, tipo = 'success') {
 </script>
 <script>
 // Vagas: mostra por dia os horários sem cliente (cancelado conta como vaga)
+// link que faz o WhatsApp mostrar o desenho da Lelê junto da mensagem
+const LINK_CARTAO = 'https://helionas15-eng.github.io/Agenda-lele/cartao.html';
+const CHAVE_DISPENSADO = 'lele_agenda_aviso_dispensado';
+let proximoAtual = null;
+
+// Próxima cliente: faltando até 15 min; depois da hora (até 45 min) só se um atendimento anterior segue aberto
+function proximoAtendimento() {
+  const doDia = readLS(KEYS.AGENDAMENTOS, {})[hojeISO()] || {};
+  const minutos = h => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
+  const agora = minutos(horaAtualHHMM());
+  const abertos = Object.keys(doDia).sort()
+    .filter(h => doDia[h].clienteNome && !['CONCLUIDO', 'CANCELADO', 'INDISPONIVEL'].includes(doDia[h].status));
+  const hora = abertos.filter((h, i) => {
+    const falta = minutos(h) - agora;
+    return falta <= 15 && (falta >= 0 || (falta >= -45 && i > 0));
+  }).pop();
+  return hora ? { hora, nome: doDia[hora].clienteNome, chave: hojeISO() + ' ' + hora + ' ' + doDia[hora].clienteNome } : null;
+}
+function atualizarAvisoProximo() {
+  const p = proximoAtendimento();
+  const box = document.getElementById('avisoProximo');
+  let dispensado = '';
+  try { dispensado = localStorage.getItem(CHAVE_DISPENSADO) || ''; } catch (e) {}
+  const mostrar = !!p && p.chave !== dispensado;
+  if (!mostrar || p.chave !== proximoAtual?.chave) document.getElementById('opcoesAtraso').classList.add('hidden');
+  proximoAtual = mostrar ? p : null;
+  box.classList.toggle('hidden', !mostrar);
+  if (mostrar) document.getElementById('textoProximo').textContent = `⏰ Próxima: ${p.nome}, às ${p.hora}`;
+}
+function dispensarProximo() {
+  try { localStorage.setItem(CHAVE_DISPENSADO, proximoAtual.chave); } catch (e) {}
+  document.getElementById('avisoProximo').classList.add('hidden');
+}
+function avisarAtraso(minutos) {
+  if (!proximoAtual) return;
+  const { nome, hora } = proximoAtual;
+  const cli = readLS(KEYS.CLIENTES, []).find(c => c.nome.toLowerCase() === nome.toLowerCase());
+  const fone = (cli?.fone || '').replace(/\D/g, '');
+  const msg = `Oi, ${nome}! Estou um pouquinho atrasada no atendimento anterior, uns ${minutos} minutos. Pode aguardar um pouco no seu horário das ${hora}? Já te atendo. 💅\nBeijos, Lelê\n${LINK_CARTAO}`;
+  window.open(`https://wa.me/${fone ? '55' + fone : ''}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+setInterval(atualizarAvisoProximo, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) atualizarAvisoProximo(); });
+
 function vagasDoDia(dia) {
   const grade = readLS(KEYS.GRADE, GRADE_PADRAO);
   const doDia = readLS(KEYS.AGENDAMENTOS, {})[dia] || {};
