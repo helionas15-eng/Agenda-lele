@@ -29,6 +29,10 @@ a.botao,button{display:block;width:100%;margin-top:10px;padding:13px;border:0;bo
 .zap{background:#128c4a;color:#fff}.ligar,.mapa{background:#a8324f;color:#fff}
 button{background:#fff;color:#5b1a2b;border:2px solid #a8324f;max-width:380px;margin:14px auto 0}
 .dica{font-size:12px;opacity:.75}
+.ouvir{background:#5b1a2b;color:#fff;border:0;margin-top:14px}
+.balao{margin-top:10px;padding:12px;border-radius:14px;background:#fde8ea;font-weight:700;font-size:15px;line-height:1.45}
+.falando{animation:fala .55s ease-in-out infinite alternate}
+@keyframes fala{to{transform:translateY(-5px) scale(1.025)}}
 [hidden]{display:none!important}
 #folha{display:none}
 @media print{
@@ -48,6 +52,8 @@ button{background:#fff;color:#5b1a2b;border:2px solid #a8324f;max-width:380px;ma
 <main class="tela">
   <div class="cartao">
     <div class="foto"><img src="cartao-lele.jpg" alt="Desenho da Lelê"><div class="dobra"></div></div>
+    <button type="button" class="ouvir" id="ouvir" onclick="ouvir()">🔊 Ouvir a Lelê</button>
+    <div class="balao" id="balao" hidden></div>
     <h1>Lelê</h1>
     <h2>Manicure e Pedicure</h2>
     <div class="selo">🏠 Atendimento a domicílio</div>
@@ -65,13 +71,49 @@ button{background:#fff;color:#5b1a2b;border:2px solid #a8324f;max-width:380px;ma
     </div>
   </div>
   <button type="button" onclick="compartilhar()">📤 Compartilhar este cartão</button>
-  <button type="button" onclick="window.print()">🖨️ Imprimir cartões de visita</button>
-  <p class="dica">Para imprimir, abra esta página no Chrome. Saem 8 cartões em uma folha A4.</p>
+  <div id="soDona" hidden>
+    <button type="button" onclick="window.print()">🖨️ Imprimir cartões de visita</button>
+    <p class="dica">Para imprimir, abra esta página no Chrome. Saem 8 cartões em uma folha A4.</p>
+  </div>
 </main>
 <div id="folha"></div>
 <script>
 const URL_DADOS = 'https://firestore.googleapis.com/v1/projects/agenda-lele/databases/(default)/documents/cartao_publico/dados?key=AIzaSyAGl74Mh4UQJ8NdxCH7d-RoDvcPRH9KxYI';
 const el = id => document.getElementById(id);
+// Impressão só para quem abre pela agenda
+el('soDona').hidden = !new URLSearchParams(location.search).has('imprimir');
+
+// Voz: usa a gravação dela (voz-lele.m4a), se existir; senão, a voz do celular
+const FALA = 'Oi! Eu sou a Lelê, manicure e pedicure. Atendo a domicílio, com muito carinho. Marque o seu horário, você merece!';
+let gravacao = null, tocando = false;
+fetch('voz-lele.m4a', { method: 'HEAD' }).then(r => { if (r.ok) gravacao = new Audio('voz-lele.m4a'); }).catch(() => {});
+function animar(sim) {
+  tocando = sim;
+  document.querySelector('.foto').classList.toggle('falando', sim);
+  el('ouvir').textContent = sim ? '⏹️ Parar' : '🔊 Ouvir a Lelê';
+}
+function ouvir() {
+  const voz = window.speechSynthesis;
+  if (tocando) { gravacao?.pause(); voz?.cancel(); return animar(false); }
+  el('balao').hidden = !!gravacao;
+  el('balao').textContent = FALA;
+  if (gravacao) {
+    gravacao.currentTime = 0;
+    gravacao.onended = () => animar(false);
+    animar(true);
+    gravacao.play().catch(() => animar(false));
+    return;
+  }
+  if (!voz) return;
+  const u = new SpeechSynthesisUtterance(FALA);
+  u.lang = 'pt-BR';
+  u.voice = voz.getVoices().find(v => v.lang.replace('_', '-') === 'pt-BR') || null;
+  u.onend = u.onerror = () => animar(false);
+  animar(true);
+  voz.cancel();
+  voz.speak(u);
+}
+
 async function compartilhar() {
   const url = location.origin + location.pathname;
   const zap = () => window.open('https://wa.me/?text=' + encodeURIComponent('Lelê • Manicure e Pedicure 💅\n' + url), '_blank');
