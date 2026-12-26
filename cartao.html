@@ -16,7 +16,7 @@
 body{background:#fde8ea;color:#5b1a2b;font-family:system-ui,sans-serif;text-align:center;padding:16px;overflow-x:hidden}
 .cartao{max-width:380px;margin:0 auto;background:#fff;border-radius:18px;padding:14px 16px 20px;box-shadow:0 8px 24px rgba(91,26,43,.18)}
 .foto{position:relative;filter:drop-shadow(0 3px 5px rgba(91,26,43,.25))}
-.foto img{display:block;width:100%;aspect-ratio:1;clip-path:polygon(0 0,calc(100% - 54px) 0,100% 54px,100% 100%,0 100%);border-radius:12px}
+.foto img,.foto video{display:block;width:100%;aspect-ratio:1;object-fit:cover;clip-path:polygon(0 0,calc(100% - 54px) 0,100% 54px,100% 100%,0 100%);border-radius:12px}
 .dobra{position:absolute;top:0;right:0;width:54px;height:54px;background:linear-gradient(225deg,transparent 50%,#f3b9c4 50%,#fff 78%);border-bottom-left-radius:10px;filter:drop-shadow(-3px 3px 3px rgba(0,0,0,.25))}
 h1{font:italic 700 46px/1.1 Georgia,serif;margin-top:12px}
 h2{font-size:15px;letter-spacing:2px;text-transform:uppercase;color:#a8324f}
@@ -30,9 +30,6 @@ a.botao,button{display:block;width:100%;margin-top:10px;padding:13px;border:0;bo
 button{background:#fff;color:#5b1a2b;border:2px solid #a8324f;max-width:380px;margin:14px auto 0}
 .dica{font-size:12px;opacity:.75}
 .ouvir{background:#5b1a2b;color:#fff;border:0;margin-top:14px}
-.balao{margin-top:10px;padding:12px;border-radius:14px;background:#fde8ea;font-weight:700;font-size:15px;line-height:1.45}
-.falando{animation:fala .55s ease-in-out infinite alternate}
-@keyframes fala{to{transform:translateY(-5px) scale(1.025)}}
 [hidden]{display:none!important}
 #folha{display:none}
 @media print{
@@ -51,9 +48,8 @@ button{background:#fff;color:#5b1a2b;border:2px solid #a8324f;max-width:380px;ma
 <body>
 <main class="tela">
   <div class="cartao">
-    <div class="foto"><img src="cartao-lele.jpg" alt="Desenho da Lelê"><div class="dobra"></div></div>
-    <button type="button" class="ouvir" id="ouvir" onclick="ouvir()">🔊 Ouvir a Lelê</button>
-    <div class="balao" id="balao" hidden></div>
+    <div class="foto"><img src="cartao-lele.jpg" alt="Desenho da Lelê"><video id="video" src="video-lele.mp4" preload="metadata" playsinline hidden></video><div class="dobra"></div></div>
+    <button type="button" class="ouvir" id="ouvir" onclick="assistir()">▶️ Ver a Lelê falar</button>
     <h1>Lelê</h1>
     <h2>Manicure e Pedicure</h2>
     <div class="selo">🏠 Atendimento a domicílio</div>
@@ -83,36 +79,21 @@ const el = id => document.getElementById(id);
 // Impressão só para quem abre pela agenda
 el('soDona').hidden = !new URLSearchParams(location.search).has('imprimir');
 
-// Voz: usa a gravação dela (voz-lele.m4a), se existir; senão, a voz do celular
-const FALA = 'Oi! Eu sou a Lelê, manicure e pedicure. Atendo a domicílio, com muito carinho. Marque o seu horário, você merece!';
-let gravacao = null, tocando = false;
-fetch('voz-lele.m4a', { method: 'HEAD' }).then(r => { if (r.ok) gravacao = new Audio('voz-lele.m4a'); }).catch(() => {});
-function animar(sim) {
-  tocando = sim;
-  document.querySelector('.foto').classList.toggle('falando', sim);
-  el('ouvir').textContent = sim ? '⏹️ Parar' : '🔊 Ouvir a Lelê';
+// Vídeo da Lelê: toca no lugar do desenho; no fim, o desenho volta
+const video = el('video'), foto = document.querySelector('.foto img');
+function mostrarVideo(sim) {
+  video.hidden = !sim;
+  foto.hidden = sim;
+  el('ouvir').textContent = sim ? '⏹️ Parar' : '▶️ Ver a Lelê falar';
 }
-function ouvir() {
-  const voz = window.speechSynthesis;
-  if (tocando) { gravacao?.pause(); voz?.cancel(); return animar(false); }
-  el('balao').hidden = !!gravacao;
-  el('balao').textContent = FALA;
-  if (gravacao) {
-    gravacao.currentTime = 0;
-    gravacao.onended = () => animar(false);
-    animar(true);
-    gravacao.play().catch(() => animar(false));
-    return;
-  }
-  if (!voz) return;
-  const u = new SpeechSynthesisUtterance(FALA);
-  u.lang = 'pt-BR';
-  u.voice = voz.getVoices().find(v => v.lang.replace('_', '-') === 'pt-BR') || null;
-  u.onend = u.onerror = () => animar(false);
-  animar(true);
-  voz.cancel();
-  voz.speak(u);
+function assistir() {
+  if (!video.hidden) { video.pause(); return mostrarVideo(false); }
+  video.currentTime = 0;
+  mostrarVideo(true);
+  video.play().catch(() => mostrarVideo(false));
 }
+video.onended = video.onerror = () => mostrarVideo(false);
+foto.onclick = assistir;
 
 async function compartilhar() {
   const url = location.origin + location.pathname;
