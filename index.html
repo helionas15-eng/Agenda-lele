@@ -1,4 +1,4 @@
-<!-- Agenda Manicure Lelê — Versão 1.7.0 | Arquivo: index.html -->
+<!-- Agenda Manicure Lelê — Versão 1.8.1 | Arquivo: index.html -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -153,7 +153,7 @@ input, select { max-width: 100%; min-width: 0; }
         />
         <span id="fallbackEmojiLele" class="hidden text-2xl">💅</span>
         <h1 class="font-extrabold text-xl sm:text-2xl text-emerald-100 tracking-tight">Agenda Manicure Lelê</h1>
-        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.7.0">v1.7.0</span>
+        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.8.1">v1.8.1</span>
       </div>
       <p id="statusNuvem" class="text-[11px] font-bold text-amber-200"></p>
     </div>
@@ -644,6 +644,11 @@ input, select { max-width: 100%; min-width: 0; }
           </div>
         </div>
 
+        <label class="flex items-center gap-2 rounded-lg border-2 border-pink-300 bg-pink-50 px-3 py-2 text-sm font-extrabold text-pink-900 cursor-pointer">
+          <input type="checkbox" id="agCortesia" onchange="marcarCortesia(this.checked)" class="w-5 h-5" />
+          🎁 Cortesia (não cobrar)
+        </label>
+
         <div id="boxDataPagamentoFiado" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-2.5 space-y-1.5">
           <div class="flex items-center justify-between gap-2">
             <label for="agDataPagamento" class="text-xs font-bold text-amber-950">📅 Data prevista do pagamento (Fiado)</label>
@@ -966,7 +971,7 @@ input, select { max-width: 100%; min-width: 0; }
 // Atualizado em: 2026-12-21
 // ==========================================
 
-const APP_VERSION = '1.7.0';
+const APP_VERSION = '1.8.1';
 const APP_BUILD_DATE = '2026-12-25';
 
 const KEYS = {
@@ -1124,7 +1129,7 @@ const firebaseConfig = {
   messagingSenderId: '370257866238',
   appId: '1:370257866238:web:ce60cdf09775752dd064af'
 };
-const SDK = 'https://www.gstatic.com/firebasejs/11.7.0';
+const SDK = 'https://www.gstatic.com/firebasejs/11.8.1';
 const PENDENTES = 'lele_agenda_pendentes_v1';
 const AUTORIZADO = 'lele_agenda_autorizado_v1';
 const COLECAO = 'agenda_lele';
@@ -1833,6 +1838,7 @@ function abrirModalSlot(hora, item, encaixe = false) {
       document.getElementById('agClienteNome').value = item?.clienteNome || '';
       document.getElementById('agValor').value = (item?.valor !== undefined && item?.valor !== null && item?.valor !== '') ? formatarMoedaBRSemSimbolo(item.valor) : '';
       document.getElementById('agPagamento').value = item?.pagamento || 'Dinheiro';
+      document.getElementById('agCortesia').checked = item?.pagamento === 'Cortesia';
       if (document.getElementById('agDataPagamento')) document.getElementById('agDataPagamento').value = item?.pagamentoData || '';
       if (document.getElementById('agHoraPagamento')) document.getElementById('agHoraPagamento').value = item?.pagamentoHora || '';
       if (document.getElementById('agPagoFiado')) document.getElementById('agPagoFiado').checked = Boolean(item?.pago);
@@ -1866,7 +1872,14 @@ function recalcularServicosModal() {
       }
     }
 
+function marcarCortesia(marcada) {
+      document.getElementById('agPagamento').value = marcada ? 'Cortesia' : 'Dinheiro';
+      ajustarCortesia();
+      alternarCampoFiadoModal();
+    }
+
 function ajustarCortesia() {
+      document.getElementById('agCortesia').checked = document.getElementById('agPagamento').value === 'Cortesia';
       if (document.getElementById('agPagamento').value === 'Cortesia') {
         document.getElementById('agValor').value = '0,00';
       } else {
@@ -1917,8 +1930,9 @@ function confirmarAgendamento(e) {
       if (exigeDados && !clienteNome) {
         return alert('Selecione ou cadastre a cliente antes de salvar a ficha. Para bloquear horário, use "Indisponível" ou "Liberar".');
       }
-      if (exigeDados && !servicos.length && valor <= 0 && pagamento !== 'Cortesia') {
-        return alert('Marque pelo menos um serviço, informe o valor ou escolha "Cortesia" antes de salvar.');
+      if (exigeDados && valor <= 0 && pagamento !== 'Cortesia') {
+        document.getElementById('agValor').focus();
+        return alert('Digite o valor do serviço. Se for de graça, marque "🎁 Cortesia".');
       }
 
       const mudouLugar = origem && (origem.data !== dataStr || origem.hora !== horaNova);
@@ -1977,8 +1991,9 @@ function montarMensagemWhatsApp(modo = 'padrao') {
       const dataBR = formatarDataBR(dataISO);
 
       const servicosMarcados = [...document.querySelectorAll('#agCheckboxesServicos input[type="checkbox"]:checked')].map(cb => cb.value);
-      const textoServicos = servicosMarcados.length ? servicosMarcados.join(' e ') : '[unhas] ou [pés]';
+      const textoServicos = servicosMarcados.length ? servicosMarcados.join(' + ') : 'cuidar das unhas';
 
+      const cortesia = document.getElementById('agPagamento').value === 'Cortesia';
       const pix = readLS(KEYS.PIX, {});
       const clientes = readLS(KEYS.CLIENTES, []);
       const cli = clientes.find(c => c.nome.toLowerCase() === nome.toLowerCase());
@@ -1993,7 +2008,9 @@ function montarMensagemWhatsApp(modo = 'padrao') {
           `Passando para lembrar do seu horário para ${textoServicos} em ${dataBR} às ${hora}.`,
           'Qualquer imprevisto é só me avisar por aqui!'
         ];
-        if (pix.conta1) {
+        if (cortesia) {
+          linhasCorpo.push('Este atendimento é uma cortesia minha. 🎁');
+        } else if (pix.conta1) {
           linhasCorpo.push(`Valor: ${fmtBRL(valorNum)} • Pix: ${pix.conta1}`);
         } else if (valorNum > 0) {
           linhasCorpo.push(`Valor do serviço: ${fmtBRL(valorNum)}`);
@@ -2017,11 +2034,13 @@ function montarMensagemWhatsApp(modo = 'padrao') {
 
         linhasCorpo = [
           saudacao,
-          `Confirmando seu horário para embelezamento das suas ${textoServicos} em ${dataBR}, ${infoHora}`,
+          `Confirmando seu horário para ${textoServicos} em ${dataBR}, ${infoHora}`,
           'Posso me atrasar um pouquinho e desde já peço a sua compreensão!'
         ];
 
-        if (pix.conta1) {
+        if (cortesia) {
+          linhasCorpo.push('Este atendimento é uma cortesia minha. 🎁');
+        } else if (pix.conta1) {
           linhasCorpo.push(`Pix (Lelê): ${pix.conta1}`);
         }
       }
