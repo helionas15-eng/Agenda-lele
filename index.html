@@ -1,4 +1,4 @@
-<!-- Agenda Manicure Lelê — Versão 1.1.1 | Arquivo: index.html -->
+<!-- Agenda Manicure Lelê — Versão 1.2.1 | Arquivo: index.html -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -123,6 +123,7 @@ form select:focus,
 }
 
 @media print { #telaLogin { display:none !important; } }
+nav > button { white-space: nowrap; flex-shrink: 0; }
 </style>
 </head>
 <body class="bg-rose-50/50 text-slate-800 min-h-screen pb-20">
@@ -136,25 +137,24 @@ form select:focus,
 
   <!-- CABEÇALHO EM VERDE ESCURO -->
   <header id="cabecalhoPrincipal" class="bg-[#022c22] text-white border-b border-emerald-900 sticky top-0 z-30 shadow-md">
-    <div class="max-w-5xl mx-auto px-3 py-3 flex flex-col items-center justify-center text-center gap-1">
+    <div class="max-w-5xl mx-auto px-3 py-1.5 flex flex-col items-center justify-center text-center gap-1">
       <div class="flex items-center justify-center gap-2.5">
         <img
           id="imgIconeLele"
           src="icone-lele-192.png"
           alt="Lelê"
           onerror="this.style.display='none';document.getElementById('fallbackEmojiLele').classList.remove('hidden');"
-          class="w-12 h-12 rounded-full object-cover border-2 border-emerald-400 shadow-sm shrink-0 bg-emerald-950"
+          class="w-9 h-9 rounded-full object-cover border-2 border-emerald-400 shadow-sm shrink-0 bg-emerald-950"
         />
         <span id="fallbackEmojiLele" class="hidden text-2xl">💅</span>
         <h1 class="font-extrabold text-xl sm:text-2xl text-emerald-100 tracking-tight">Agenda Manicure Lelê</h1>
-        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.1.1">v1.1.1</span>
+        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.2.1">v1.2.1</span>
       </div>
       <p id="statusNuvem" class="text-[11px] font-bold text-amber-200"></p>
-      <p class="text-[11px] text-emerald-300/85">Estúdio • Caixa • Compras • Gastos • Relatórios</p>
     </div>
 
     <!-- BARRA DE NAVEGAÇÃO EM VERDE ESCURO -->
-    <nav class="max-w-5xl mx-auto px-2 py-2 flex flex-wrap items-center justify-center gap-1.5 border-t border-emerald-950 bg-[#011e17]">
+    <nav class="max-w-5xl mx-auto px-2 py-2 flex flex-nowrap overflow-x-auto no-scrollbar items-center gap-1.5 border-t border-emerald-950 bg-[#011e17]">
       <button data-tab="agenda" onclick="mudarAba('agenda')" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-400 text-[#022c22] shadow-sm">
         📅 Grade
       </button>
@@ -198,31 +198,28 @@ form select:focus,
 
     <!-- ==================== ABA 1: GRADE DE HORÁRIOS ==================== -->
     <section id="sec-agenda" class="space-y-3">
-      <div class="bg-emerald-100 p-3 rounded-xl border-2 border-emerald-700 shadow-sm space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5">
-            <input type="date" id="dataSelecionada" onchange="renderGrade()" class="border border-slate-300 rounded-lg px-2 py-1 text-xs font-semibold" />
-            <button onclick="irHoje()" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-rose-100 text-rose-800 hover:bg-rose-200">Hoje</button>
-          </div>
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <button type="button" onclick="alternarDensidadeGrade()" id="btnDensidadeGrade" class="px-2.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-300 hover:bg-emerald-100" title="Alterna entre fichas normais e fichas compactas para horários quebrados">
-              📐 Auto-Compactar
-            </button>
-            <button onclick="abrirModalEncaixe()" class="px-3 py-1.5 text-xs font-extrabold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm">
-              + Novo Horário
-            </button>
-            <button onclick="restaurarGradePadrao()" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100">
-              ♻️ Restaurar Grade
-            </button>
-          </div>
+      <div class="bg-emerald-100 p-2 rounded-xl border-2 border-emerald-700 shadow-sm space-y-2">
+        <div class="flex items-center justify-center gap-2">
+          <input type="date" id="dataSelecionada" onchange="renderGrade()" class="border border-slate-300 rounded-lg px-2 py-1.5 text-sm font-bold" />
+          <button onclick="irHoje()" class="px-4 py-1.5 text-sm font-bold rounded-lg bg-rose-100 text-rose-800">Hoje</button>
         </div>
-
-        <!-- RESUMO RÁPIDO DO DIA -->
-        <div id="resumoDiaGrade" class="grid grid-cols-2 sm:grid-cols-6 gap-1.5 text-[11px]"></div>
-
-        <!-- FITA SEMANAL -->
         <div id="fitaSemanal" class="grid grid-cols-7 gap-1 text-center"></div>
+      </div>
 
+      <button type="button" id="avisoDoDia" class="hidden w-full py-2 rounded-xl bg-amber-100 border-2 border-amber-400 text-amber-950 text-xs font-extrabold" onclick="document.getElementById('avisosDoDia').scrollIntoView({behavior:'smooth'})"></button>
+
+      <!-- FICHINHAS DE HORÁRIOS -->
+      <div id="listaHorarios" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
+
+      <div id="avisosDoDia" class="space-y-3">
+        <div id="painelAniversariantesDia" class="hidden bg-pink-50 border-2 border-pink-400 rounded-2xl p-3 shadow-sm space-y-2"></div>
+        <div id="painelCobrancasFiado" class="hidden bg-amber-50 border-2 border-amber-400 rounded-2xl p-3 shadow-sm space-y-2"></div>
+      </div>
+
+      <!-- RESUMO, LEGENDA E AJUSTES -->
+      <div class="bg-emerald-100 p-3 rounded-xl border-2 border-emerald-700 shadow-sm space-y-3">
+        <p class="text-xs font-extrabold text-emerald-950">Resumo do dia</p>
+        <div id="resumoDiaGrade" class="grid grid-cols-2 sm:grid-cols-6 gap-1.5 text-[11px]"></div>
         <!-- LEGENDA -->
         <div class="flex flex-wrap gap-1.5 text-[10px] pt-1 border-t border-slate-100">
           <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold">Livre</span>
@@ -233,16 +230,11 @@ form select:focus,
           <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-bold">↪ Reagendado</span>
           <span class="px-2 py-0.5 rounded bg-fuchsia-100 text-fuchsia-900 font-bold">📌 Encaixe (Roxo)</span>
         </div>
+        <div class="flex items-center justify-center gap-2 flex-wrap">
+          <button type="button" onclick="alternarDensidadeGrade()" id="btnDensidadeGrade" class="px-2.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-300">📐 Auto-Compactar</button>
+          <button type="button" onclick="restaurarGradePadrao()" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-amber-50 text-amber-800 border border-amber-200">♻️ Restaurar Grade</button>
+        </div>
       </div>
-
-      <!-- ANIVERSARIANTES DO DIA -->
-      <div id="painelAniversariantesDia" class="hidden bg-pink-50 border-2 border-pink-400 rounded-2xl p-3 shadow-sm space-y-2"></div>
-
-      <!-- COBRANÇAS / FIADO DO DIA -->
-      <div id="painelCobrancasFiado" class="hidden bg-amber-50 border-2 border-amber-400 rounded-2xl p-3 shadow-sm space-y-2"></div>
-
-      <!-- FICHINHAS DE HORÁRIOS -->
-      <div id="listaHorarios" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
     </section>
 
         <!-- ==================== ABA 2: CLIENTES & SERVIÇOS ==================== -->
@@ -843,6 +835,8 @@ form select:focus,
         <div id="listaBackupsAgenda" class="space-y-1.5"></div>
       </div>
 
+      <a href="https://github.com/helionas15-eng/Agenda-lele/upload/main" target="_blank" rel="noopener" class="block w-full py-2 rounded-lg border-2 border-emerald-700 text-emerald-950 font-extrabold text-center">🛠️ Enviar nova versão do app</a>
+
       <button type="button" onclick="fecharModalBackupAvancado()" class="w-full py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold">
         Fechar
       </button>
@@ -1016,7 +1010,7 @@ form select:focus,
 // Atualizado em: 2026-12-21
 // ==========================================
 
-const APP_VERSION = '1.1.1';
+const APP_VERSION = '1.2.1';
 const APP_BUILD_DATE = '2026-12-25';
 
 const KEYS = {
@@ -1718,6 +1712,19 @@ function renderGrade() {
         }
         wrap.appendChild(ficha);
       });
+
+      const novo = document.createElement('button');
+      novo.type = 'button';
+      novo.onclick = abrirModalEncaixe;
+      novo.className = `rounded-2xl border-2 border-dashed border-emerald-700 bg-white text-emerald-900 font-extrabold text-sm flex flex-col items-center justify-center ${usarCompacto ? 'min-h-[68px]' : 'min-h-[116px]'}`;
+      novo.innerHTML = '<span class="text-2xl leading-none">＋</span><span>Novo horário</span>';
+      wrap.appendChild(novo);
+
+      const aviso = document.getElementById('avisoDoDia');
+      const temAniv = !document.getElementById('painelAniversariantesDia').classList.contains('hidden');
+      const temCobr = !document.getElementById('painelCobrancasFiado').classList.contains('hidden');
+      aviso.textContent = [temCobr ? '🔔 Há cobrança pendente' : '', temAniv ? '🎂 Tem aniversariante' : ''].filter(Boolean).join(' • ') + ' — toque para ver';
+      aviso.classList.toggle('hidden', !temAniv && !temCobr);
     }
 
 function abrirModalEncaixe() {
