@@ -1,4 +1,4 @@
-<!-- Agenda Manicure Lelê — Versão 1.16.0 | Arquivo: index.html -->
+<!-- Agenda Manicure Lelê — Versão 1.19.0 | Arquivo: index.html -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -153,7 +153,7 @@ input, select { max-width: 100%; min-width: 0; }
         />
         <span id="fallbackEmojiLele" class="hidden text-2xl">💅</span>
         <h1 class="font-extrabold text-xl sm:text-2xl text-emerald-100 tracking-tight">Agenda Manicure Lelê</h1>
-        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.16.0">v1.16.0</span>
+        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.19.0">v1.19.0</span>
       </div>
       <p id="statusNuvem" class="text-[11px] font-bold text-amber-200"></p>
     </div>
@@ -190,6 +190,10 @@ input, select { max-width: 100%; min-width: 0; }
       </div>
 
       <button type="button" id="avisoDoDia" class="hidden w-full py-2 rounded-xl bg-amber-100 border-2 border-amber-400 text-amber-950 text-xs font-extrabold" onclick="document.getElementById('avisosDoDia').scrollIntoView({behavior:'smooth'})"></button>
+
+      <div id="situacaoAgora" class="rounded-xl border-2 p-2 text-sm font-extrabold text-center"></div>
+
+      <div id="avisoPendentes" class="hidden rounded-xl bg-orange-50 border-2 border-orange-500 p-2 space-y-2"></div>
 
       <div id="avisoProximo" class="hidden rounded-xl bg-sky-50 border-2 border-sky-500 p-2 space-y-1.5">
         <div class="flex items-center justify-between gap-2">
@@ -691,11 +695,15 @@ input, select { max-width: 100%; min-width: 0; }
         </div>
 
         <button type="submit" class="w-full py-3 rounded-xl bg-rose-600 text-white font-extrabold text-sm">✔ Salvar</button>
+        <label class="flex items-center justify-center gap-2 text-xs font-bold text-emerald-900">
+          <input type="checkbox" id="agZapAuto" onchange="guardarZapAuto(this.checked)" class="w-5 h-5" /> Abrir o WhatsApp sozinho ao marcar, remarcar ou cancelar
+        </label>
         <div class="grid grid-cols-3 gap-2">
           <button type="button" onclick="enviarWhatsAppModal()" class="py-2 rounded-lg bg-emerald-600 text-white font-bold text-xs">💬 WhatsApp</button>
-          <button type="button" onclick="enviarLembreteWhatsApp()" class="py-2 rounded-lg bg-teal-600 text-white font-bold text-xs">🔔 Lembrete</button>
+          <button type="button" onclick="enviarLembreteWhatsApp()" class="py-2 rounded-lg bg-teal-600 text-white font-bold text-xs">🔔 Lembrar cliente</button>
           <button type="button" onclick="abrirMapsModal()" class="py-2 rounded-lg bg-sky-600 text-white font-bold text-xs">🗺️ Maps</button>
         </div>
+          <button type="button" onclick="criarAlarmeNoCelular()" class="w-full py-2 rounded-lg bg-indigo-700 text-white font-extrabold text-xs">⏰ Criar alarme no celular (para a Lelê)</button>
         <button type="button" id="btnLiberarFicha" onclick="limparSlot()" class="block mx-auto py-1 text-xs font-bold underline text-rose-800">Liberar este horário</button>
       </form>
     </div>
@@ -1010,7 +1018,7 @@ input, select { max-width: 100%; min-width: 0; }
 // Atualizado em: 2026-12-21
 // ==========================================
 
-const APP_VERSION = '1.16.0';
+const APP_VERSION = '1.19.0';
 const APP_BUILD_DATE = '2026-12-25';
 
 const KEYS = {
@@ -2031,6 +2039,7 @@ function confirmarAgendamento(e) {
       }
 
       const mudouLugar = origem && (origem.data !== dataStr || origem.hora !== horaNova);
+      const statusAntes = origem ? ags[origem.data]?.[origem.hora]?.status : null;
       if ((!origem || mudouLugar) && ags[dataStr][horaNova]) {
         if (!confirm(`Já existe uma ficha em ${formatarDataBR(dataStr)} às ${horaNova} (${ags[dataStr][horaNova].clienteNome || 'sem cliente'}). Substituir?`)) return;
       }
@@ -2058,6 +2067,13 @@ function confirmarAgendamento(e) {
       };
       writeLS(KEYS.AGENDAMENTOS, ags);
       if (document.getElementById('dataSelecionada')) document.getElementById('dataSelecionada').value = dataStr;
+      // WhatsApp já preenchido, só quando marca, muda de horário ou cancela
+      if (zapAutoLigado() && clienteNome && ['AGENDADO', 'ENCAIXE', 'CANCELADO'].includes(statusAtual)
+          && (!origem || mudouLugar || statusAntes !== statusAtual)) {
+        document.getElementById('agData').value = dataStr;
+        document.getElementById('agReagendadoDe').value = reagendadoDe;
+        montarMensagemWhatsApp('padrao');
+      }
       fecharModalAgendamento();
       renderGrade();
     }
@@ -4685,6 +4701,169 @@ function avisarAtraso(minutos) {
   window.open(`https://wa.me/${fone ? '55' + fone : ''}?text=${encodeURIComponent(msg)}`, '_blank');
 }
 setInterval(atualizarAvisoProximo, 30000);
+
+// Atendimentos cujo horário passou há 15 min e continuam sem resposta (últimos 30 dias)
+function atendimentosPendentes() {
+  const ags = readLS(KEYS.AGENDAMENTOS, {});
+  const agora = Date.now(), lista = [];
+  Object.keys(ags).forEach(data => Object.keys(ags[data]).forEach(hora => {
+    const a = ags[data][hora];
+    const passou = agora - new Date(`${data}T${hora}:00`).getTime();
+    if (a.clienteNome && ['AGENDADO', 'ENCAIXE'].includes(a.status || 'AGENDADO') && passou >= 15 * 60000 && passou <= 30 * 86400000)
+      lista.push({ data, hora, ...a });
+  }));
+  return lista.sort((x, y) => (y.data + y.hora).localeCompare(x.data + x.hora));
+}
+function pintarPendentes() {
+  const box = document.getElementById('avisoPendentes');
+  const lista = atendimentosPendentes();
+  box.classList.toggle('hidden', !lista.length);
+  box.textContent = '';
+  if (!lista.length) return;
+  const criar = (tag, classe, texto) => { const e = document.createElement(tag); e.className = classe; if (texto) e.textContent = texto; return e; };
+  box.append(criar('p', 'text-sm font-extrabold text-orange-950', `⚠️ Atendimento pendente (${lista.length}). O que aconteceu?`));
+  lista.slice(0, 3).forEach(a => {
+    const item = criar('div', 'rounded-lg bg-white border border-orange-300 p-2 space-y-1.5');
+    const dia = a.data === hojeISO() ? 'Hoje' : formatarDataBR(a.data);
+    item.append(criar('p', 'text-sm font-bold text-slate-900', `${dia}, ${a.hora}: ${a.clienteNome}`));
+    const linha = criar('div', 'grid grid-cols-3 gap-1.5');
+    [['✔ Atendi', 'bg-sky-700', marcarAtendida], ['🕒 Remarcar', 'bg-emerald-700', remarcarPendente], ['✖ Desistiu', 'bg-rose-700', marcarDesistencia]]
+      .forEach(([texto, cor, acao]) => {
+        const b = criar('button', `py-2 rounded-lg text-white text-xs font-extrabold ${cor}`, texto);
+        b.type = 'button'; b.onclick = () => acao(a.data, a.hora);
+        linha.append(b);
+      });
+    item.append(linha);
+    const fone = foneDaCliente(a.clienteNome);
+    if (fone) {
+      const contato = criar('div', 'grid grid-cols-2 gap-1.5');
+      [['📞 Ligar', `tel:${fone}`], ['💬 WhatsApp', `https://wa.me/55${fone}`]].forEach(([texto, url]) => {
+        const l = criar('a', 'block text-center py-2 rounded-lg border-2 border-slate-400 text-slate-800 text-xs font-extrabold', texto);
+        l.href = url; l.target = '_blank'; l.rel = 'noopener';
+        contato.append(l);
+      });
+      item.append(contato);
+    }
+    box.append(item);
+  });
+  if (lista.length > 3) box.append(criar('p', 'text-xs font-bold text-orange-900', `E mais ${lista.length - 3}. Aparecem conforme você responde.`));
+}
+function mudarStatusPendente(data, hora, status) {
+  const ags = readLS(KEYS.AGENDAMENTOS, {});
+  if (!ags[data]?.[hora]) return;
+  ags[data][hora].status = status;
+  writeLS(KEYS.AGENDAMENTOS, ags);
+  renderGrade();
+}
+function abrirFichaPendente(data, hora) {
+  document.getElementById('dataSelecionada').value = data;
+  renderGrade();
+  abrirModalSlot(hora, readLS(KEYS.AGENDAMENTOS, {})[data]?.[hora]);
+}
+function marcarAtendida(data, hora) {
+  const a = readLS(KEYS.AGENDAMENTOS, {})[data]?.[hora];
+  if (!a) return;
+  if (!(Number(a.valor) > 0) && a.pagamento !== 'Cortesia') {
+    abrirFichaPendente(data, hora);
+    document.getElementById('agStatus').value = 'CONCLUIDO';
+    alert('Falta o valor. Digite o valor (ou marque Cortesia) e toque em Salvar.');
+    return;
+  }
+  mudarStatusPendente(data, hora, 'CONCLUIDO');
+  mostrarToast('Atendimento concluído ✔', 'success');
+}
+function marcarDesistencia(data, hora) {
+  const a = readLS(KEYS.AGENDAMENTOS, {})[data]?.[hora];
+  if (!a || !confirm(`${a.clienteNome} desistiu do horário das ${hora}?`)) return;
+  mudarStatusPendente(data, hora, 'CANCELADO');
+  if (zapAutoLigado()) { abrirFichaPendente(data, hora); montarMensagemWhatsApp('padrao'); fecharModalAgendamento(); }
+}
+function remarcarPendente(data, hora) {
+  abrirFichaPendente(data, hora);
+  mostrarToast('Troque a data ou o horário e toque em Salvar', 'info');
+}
+
+const CHAVE_ZAP_AUTO = 'lele_agenda_zap_auto';
+function zapAutoLigado() { try { return localStorage.getItem(CHAVE_ZAP_AUTO) === '1'; } catch (e) { return false; } }
+function guardarZapAuto(ligado) { try { localStorage.setItem(CHAVE_ZAP_AUTO, ligado ? '1' : '0'); } catch (e) {} }
+window.addEventListener('load', () => { document.getElementById('agZapAuto').checked = zapAutoLigado(); });
+function foneDaCliente(nome) {
+  const cli = readLS(KEYS.CLIENTES, []).find(c => c.nome.toLowerCase() === nome.toLowerCase());
+  return (cli?.fone || '').replace(/\D/g, '');
+}
+
+// Situação agora, para quem quer ligar: estimativa pela agenda (duração dos serviços, ou 1 hora)
+function duracaoDe(a) {
+  const cadastro = readLS(KEYS.SERVICOS, []);
+  const total = (a.servicos || []).reduce((t, n) => t + (Number(cadastro.find(x => x.nome === n)?.duracao) || 60), 0);
+  return total || 60;
+}
+function situacaoAgora() {
+  const doDia = readLS(KEYS.AGENDAMENTOS, {})[hojeISO()] || {};
+  const min = h => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
+  const hhmm = m => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  const agora = min(horaAtualHHMM());
+  const horas = Object.keys(doDia).sort();
+  const atende = h => doDia[h].clienteNome && ['AGENDADO', 'ENCAIXE'].includes(doDia[h].status || 'AGENDADO');
+  const atual = horas.filter(h => atende(h) && min(h) <= agora && agora < min(h) + duracaoDe(doDia[h])).pop();
+  if (atual) return { cor: 'vermelho', texto: `🔴 Em atendimento desde ${atual}. Deve liberar perto das ${hhmm(min(atual) + duracaoDe(doDia[atual]))}` };
+  // passou do tempo previsto há menos de 1 hora e ninguém marcou como concluído
+  const atrasado = horas.filter(h => atende(h) && agora >= min(h) && agora < min(h) + duracaoDe(doDia[h]) + 60).pop();
+  if (atrasado) return { cor: 'amarelo', texto: `🟡 Talvez ainda atendendo (horário das ${atrasado})` };
+  const proxima = horas.find(h => atende(h) && min(h) > agora);
+  return { cor: 'verde', texto: proxima ? `🟢 Livre agora. Próximo atendimento às ${proxima}` : '🟢 Livre agora. Sem mais atendimentos hoje' };
+}
+function pintarSituacao() {
+  const el = document.getElementById('situacaoAgora');
+  const { cor, texto } = situacaoAgora();
+  const cores = { vermelho: 'bg-rose-50 border-rose-500 text-rose-900', amarelo: 'bg-amber-50 border-amber-400 text-amber-950', verde: 'bg-emerald-50 border-emerald-500 text-emerald-900' };
+  el.className = `rounded-xl border-2 p-2 text-sm font-extrabold text-center ${cores[cor]}`;
+  el.textContent = texto;
+}
+
+// Toque curto e vibração, uma vez por aviso (só com a agenda aberta)
+let somLiberado = null;
+document.addEventListener('pointerdown', () => {
+  try { somLiberado = somLiberado || new AudioContext(); somLiberado.resume(); } catch (e) {}
+});
+function apitar() {
+  try { navigator.vibrate?.([200, 100, 200]); } catch (e) {}
+  if (!somLiberado || somLiberado.state !== 'running') return false;
+  [0, 0.3].forEach(t => {
+    const o = somLiberado.createOscillator(), g = somLiberado.createGain();
+    o.frequency.value = 880; g.gain.value = 0.15;
+    o.connect(g); g.connect(somLiberado.destination);
+    o.start(somLiberado.currentTime + t); o.stop(somLiberado.currentTime + t + 0.18);
+  });
+  return true;
+}
+const jaApitou = new Set();
+function conferirAvisos() {
+  pintarSituacao();
+  pintarPendentes();
+  atualizarAvisoProximo();
+  const chaves = atendimentosPendentes().filter(a => a.data === hojeISO()).map(a => 'pend ' + a.data + a.hora);
+  if (proximoAtual) chaves.push('prox ' + proximoAtual.chave);
+  const novas = chaves.filter(c => !jaApitou.has(c));
+  if (novas.length && apitar()) novas.forEach(c => jaApitou.add(c));
+}
+setInterval(conferirAvisos, 20000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) conferirAvisos(); });
+const desenharGradeOriginal = renderGrade;
+renderGrade = function () { desenharGradeOriginal(); pintarSituacao(); pintarPendentes(); };
+window.addEventListener('load', () => setTimeout(conferirAvisos, 1500));
+
+// Alarme que toca mesmo com a agenda fechada: evento na Agenda do Google do celular
+function criarAlarmeNoCelular() {
+  const nome = document.getElementById('agClienteNome').value.trim();
+  const data = document.getElementById('agData').value;
+  const hora = document.getElementById('agHora').value;
+  if (!nome || !data || !hora) return alert('Preencha a cliente, a data e o horário.');
+  const inicio = new Date(`${data}T${hora}:00`);
+  const f = d => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}T${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}00`;
+  const q = new URLSearchParams({ action: 'TEMPLATE', text: `💅 ${nome} às ${hora}`, dates: `${f(inicio)}/${f(new Date(inicio.getTime() + 3600000))}`, ctz: 'America/Sao_Paulo' });
+  window.open('https://calendar.google.com/calendar/render?' + q, '_blank');
+}
 document.addEventListener('visibilitychange', () => { if (!document.hidden) atualizarAvisoProximo(); });
 
 // Envio do cartão de visita (quem recebe não precisa estar cadastrado)
