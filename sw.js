@@ -1,5 +1,5 @@
-// Agenda Manicure Lelê 1.2.1 - funciona sem internet
-const CACHE = 'agenda-lele-1.2.1';
+// Agenda Manicure Lelê 1.6.0 - funciona sem internet
+const CACHE = 'agenda-lele-1.6.0';
 const ARQUIVOS = ['./', './index.html', './manifest.webmanifest', './icone-lele-192.png', './icone-lele-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS))); self.skipWaiting(); });
 // apaga só caches antigos DESTA agenda (o endereço é dividido com outros apps)

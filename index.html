@@ -1,4 +1,4 @@
-<!-- Agenda Manicure Lelê — Versão 1.2.1 | Arquivo: index.html -->
+<!-- Agenda Manicure Lelê — Versão 1.6.0 | Arquivo: index.html -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -123,7 +123,10 @@ form select:focus,
 }
 
 @media print { #telaLogin { display:none !important; } }
-nav > button { white-space: nowrap; flex-shrink: 0; }
+#modalAgendamento input:not([type="checkbox"]), #modalAgendamento select { padding-top: 6px; padding-bottom: 6px; min-width: 0; width: 100%; }
+html, body { max-width: 100%; }
+summary { list-style: none; }
+input, select { max-width: 100%; min-width: 0; }
 </style>
 </head>
 <body class="bg-rose-50/50 text-slate-800 min-h-screen pb-20">
@@ -131,12 +134,14 @@ nav > button { white-space: nowrap; flex-shrink: 0; }
     <img src="icone-lele-192.png" alt="" style="width:96px;height:96px;border-radius:50%">
     <h2 style="font-size:20px;font-weight:800">Agenda Manicure Lelê</h2>
     <p id="msgLogin" style="max-width:320px;font-size:14px">Carregando...</p>
-    <button id="btnEntrar" type="button" hidden style="background:#34d399;color:#022c22;font-weight:800;border-radius:12px;padding:12px 24px">Entrar com Google</button>
+    <p id="codigoAparelho" hidden style="font-family:monospace;font-size:15px;font-weight:800;background:#ecfdf5;color:#022c22;border-radius:10px;padding:10px 12px;word-break:break-all;user-select:all"></p>
+    <button id="btnCopiarCodigo" type="button" hidden style="background:#fcd34d;color:#022c22;font-weight:800;border-radius:12px;padding:12px 24px">📋 Copiar código</button>
+    <button id="btnEntrar" type="button" hidden style="background:#34d399;color:#022c22;font-weight:800;border-radius:12px;padding:12px 24px">Sou o administrador: entrar com Google</button>
     <button id="btnOutraConta" type="button" hidden style="text-decoration:underline;font-size:13px">Sair desta conta</button>
   </div>
 
   <!-- CABEÇALHO EM VERDE ESCURO -->
-  <header id="cabecalhoPrincipal" class="bg-[#022c22] text-white border-b border-emerald-900 sticky top-0 z-30 shadow-md">
+  <header id="cabecalhoPrincipal" class="bg-[#022c22] text-white border-b border-emerald-900 shadow-md">
     <div class="max-w-5xl mx-auto px-3 py-1.5 flex flex-col items-center justify-center text-center gap-1">
       <div class="flex items-center justify-center gap-2.5">
         <img
@@ -148,45 +153,21 @@ nav > button { white-space: nowrap; flex-shrink: 0; }
         />
         <span id="fallbackEmojiLele" class="hidden text-2xl">💅</span>
         <h1 class="font-extrabold text-xl sm:text-2xl text-emerald-100 tracking-tight">Agenda Manicure Lelê</h1>
-        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.2.1">v1.2.1</span>
+        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.6.0">v1.6.0</span>
       </div>
       <p id="statusNuvem" class="text-[11px] font-bold text-amber-200"></p>
     </div>
 
     <!-- BARRA DE NAVEGAÇÃO EM VERDE ESCURO -->
-    <nav class="max-w-5xl mx-auto px-2 py-2 flex flex-nowrap overflow-x-auto no-scrollbar items-center gap-1.5 border-t border-emerald-950 bg-[#011e17]">
-      <button data-tab="agenda" onclick="mudarAba('agenda')" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-400 text-[#022c22] shadow-sm">
-        📅 Grade
-      </button>
-      <button data-tab="repo" onclick="mudarAba('repo')" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-[#064e3b] text-emerald-100 hover:bg-emerald-800 border border-emerald-700/60">
-        👩‍💼 Clientes & Serviços
-      </button>
-      <button data-tab="caixa" onclick="mudarAba('caixa')" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-[#064e3b] text-emerald-100 hover:bg-emerald-800 border border-emerald-700/60">
-        💰 Caixa
-      </button>
-      <button data-tab="compras" onclick="mudarAba('compras')" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-[#064e3b] text-emerald-100 hover:bg-emerald-800 border border-emerald-700/60">
-        🛒 Compras
-      </button>
-      <button data-tab="gastos" onclick="mudarAba('gastos')" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-[#064e3b] text-emerald-100 hover:bg-emerald-800 border border-emerald-700/60">
-        💸 Gastos & Investimentos
-      </button>
-      <button data-tab="fluxo" onclick="mudarAba('fluxo')" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-[#064e3b] text-emerald-100 hover:bg-emerald-800 border border-emerald-700/60">
-        🛑 Fluxo & Pé no Freio
-      </button>
-      <button data-tab="relatorios" onclick="mudarAba('relatorios')" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-[#064e3b] text-emerald-100 hover:bg-emerald-800 border border-emerald-700/60">
-        📄 Relatórios PDF
-      </button>
-
-      <button onclick="abrirModalPix()" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-950 text-emerald-300 border border-emerald-600/60 hover:bg-emerald-900">
-        🔑 Pix
-      </button>
-      <button onclick="abrirModalBackupAvancado()" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-amber-950/80 text-amber-200 border border-amber-500/50 hover:bg-amber-900">
-        💾 Backup
-      </button>
-      <button type="button" onclick="abrirModalConfirmarRestaurar()" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-sky-950/80 text-sky-200 border border-sky-500/50 hover:bg-sky-900 cursor-pointer">
-        📂 Restaurar
-      </button>
-      <button type="button" onclick="sairDaAgenda()" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800 text-slate-200">🚪 Sair</button>
+    <nav class="max-w-5xl mx-auto px-2 py-1.5 grid grid-cols-4 gap-1.5 border-t border-emerald-950 bg-[#011e17]">
+      <button type="button" data-tab="agenda" onclick="mudarAba('agenda')" class="tab-btn px-1 py-1.5 text-[11px] font-bold rounded-lg bg-emerald-400 text-[#022c22] shadow-sm"><span class="block text-lg leading-tight">📅</span>Grade</button>
+      <button type="button" data-tab="repo" onclick="mudarAba('repo')" class="tab-btn px-1 py-1.5 text-[11px] font-bold rounded-lg bg-[#064e3b] text-emerald-100 hover:bg-emerald-800 border border-emerald-700/60"><span class="block text-lg leading-tight">👩</span>Clientes</button>
+      <button type="button" data-tab="caixa" onclick="mudarAba('caixa')" class="tab-btn px-1 py-1.5 text-[11px] font-bold rounded-lg bg-[#064e3b] text-emerald-100 hover:bg-emerald-800 border border-emerald-700/60"><span class="block text-lg leading-tight">💰</span>Caixa</button>
+      <button type="button" data-tab="compras" onclick="mudarAba('compras')" class="tab-btn px-1 py-1.5 text-[11px] font-bold rounded-lg bg-[#064e3b] text-emerald-100 hover:bg-emerald-800 border border-emerald-700/60"><span class="block text-lg leading-tight">🛒</span>Compras</button>
+      <button type="button" data-tab="gastos" onclick="mudarAba('gastos')" class="tab-btn px-1 py-1.5 text-[11px] font-bold rounded-lg bg-[#064e3b] text-emerald-100 hover:bg-emerald-800 border border-emerald-700/60"><span class="block text-lg leading-tight">💸</span>Gastos</button>
+      <button type="button" data-tab="fluxo" onclick="mudarAba('fluxo')" class="tab-btn px-1 py-1.5 text-[11px] font-bold rounded-lg bg-[#064e3b] text-emerald-100 hover:bg-emerald-800 border border-emerald-700/60"><span class="block text-lg leading-tight">🛑</span>Fluxo</button>
+      <button type="button" data-tab="relatorios" onclick="mudarAba('relatorios')" class="tab-btn px-1 py-1.5 text-[11px] font-bold rounded-lg bg-[#064e3b] text-emerald-100 hover:bg-emerald-800 border border-emerald-700/60"><span class="block text-lg leading-tight">📄</span>Relatórios</button>
+      <button type="button" onclick="abrirModalBackupAvancado()" class="px-1 py-1.5 text-[11px] font-bold rounded-lg bg-amber-950/80 text-amber-200 border border-amber-500/50"><span class="block text-lg leading-tight">⚙️</span>Ajustes</button>
       <input type="file" id="inputArquivoRestaurar" accept=".json" onchange="importarBackup(event)" class="hidden" />
     </nav>
   </header>
@@ -202,6 +183,7 @@ nav > button { white-space: nowrap; flex-shrink: 0; }
         <div class="flex items-center justify-center gap-2">
           <input type="date" id="dataSelecionada" onchange="renderGrade()" class="border border-slate-300 rounded-lg px-2 py-1.5 text-sm font-bold" />
           <button onclick="irHoje()" class="px-4 py-1.5 text-sm font-bold rounded-lg bg-rose-100 text-rose-800">Hoje</button>
+          <button type="button" onclick="abrirVagas()" class="px-4 py-1.5 text-sm font-extrabold rounded-lg bg-emerald-700 text-white">📆 Vagas</button>
         </div>
         <div id="fitaSemanal" class="grid grid-cols-7 gap-1 text-center"></div>
       </div>
@@ -239,27 +221,24 @@ nav > button { white-space: nowrap; flex-shrink: 0; }
 
         <!-- ==================== ABA 2: CLIENTES & SERVIÇOS ==================== -->
     <section id="sec-repo" class="hidden space-y-4">
-      <div class="bg-[#064e3b] text-white p-3 rounded-xl border-2 border-emerald-700 shadow-md flex items-center justify-between gap-2">
+      <div class="bg-[#064e3b] text-white p-2 rounded-xl border-2 border-emerald-700 shadow-md flex items-center justify-between gap-2 sticky top-0 z-20">
         <button type="button" onclick="window._retornoCadastroClienteModal = false; limparFormsRepo(); voltarParaGrade()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 border-2 border-amber-300 text-xs font-extrabold shadow-md transition">
           ⬅️ Retornar
         </button>
         <span class="font-extrabold text-sm text-emerald-50">👩‍💼 Clientes & Serviços</span>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="bg-emerald-100 p-4 rounded-xl border-2 border-emerald-600 shadow-md space-y-3">
-          <h2 class="font-extrabold text-[#022c22] text-base border-b border-emerald-400 pb-1.5">👩‍💼 Cadastro de Clientes</h2>
-          <div class="space-y-1.5 bg-emerald-50 p-2.5 rounded-xl border-2 border-emerald-500">
-            <label for="buscaClienteCadastro" class="block text-xs font-extrabold text-[#022c22]">🔎 Localizar cliente — digite qualquer parte do nome</label>
-            <div class="flex gap-1.5">
-              <input type="search" id="buscaClienteCadastro" oninput="renderRepo()" placeholder="Ex: S, SI, Silva, Maria da Silva..." class="w-full bg-white border-2 border-emerald-600 text-slate-900 placeholder-slate-500 rounded-lg px-2.5 py-1.5 text-xs font-medium" autocomplete="off" />
-              <button type="button" onclick="const i=document.getElementById('buscaClienteCadastro');if(i){i.value='';}window._clienteSelecionadoId=null;renderRepo();" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold shrink-0">Limpar</button>
-            </div>
-            <p id="contagemClientesBusca" class="text-[10px] font-semibold text-emerald-900"></p>
-            <div id="resultadosBuscaClientes" class="divide-y divide-emerald-200 bg-white rounded-lg border border-emerald-400 max-h-48 overflow-y-auto text-xs"></div>
-            <div id="fichaClienteSelecionado" class="hidden bg-white rounded-xl border-2 border-emerald-700 p-3 text-xs space-y-1.5 shadow-sm"></div>
-          </div>
-          <form id="formCliente" onsubmit="salvarCliente(event)" class="space-y-2.5">
+      <div class="bg-white p-3 rounded-xl border-2 border-emerald-600 shadow-sm space-y-2">
+        <input type="search" id="buscaClienteCadastro" oninput="renderRepo()" placeholder="🔎 Procurar cliente pelo nome" autocomplete="off" class="w-full border-2 border-emerald-600 rounded-lg px-3 py-2 text-sm" />
+        <p id="contagemClientesBusca" class="text-[11px] font-semibold text-emerald-900"></p>
+        <div id="fichaClienteSelecionado" class="hidden bg-white rounded-xl border-2 border-emerald-700 p-3 text-xs space-y-1.5"></div>
+        <div id="resultadosBuscaClientes" class="divide-y divide-emerald-200 rounded-lg border border-emerald-300 max-h-80 overflow-y-auto text-sm"></div>
+        <div id="listaClientes" class="hidden"></div>
+      </div>
+
+      <details id="caixaFormCliente" class="bg-white p-3 rounded-xl border-2 border-emerald-600 shadow-sm">
+        <summary class="cursor-pointer font-extrabold text-sm text-emerald-950 py-1">＋ Nova cliente</summary>
+        <div class="pt-2"><form id="formCliente" onsubmit="salvarCliente(event)" class="space-y-2.5">
             <input type="hidden" id="cliEditId" />
             <input type="text" id="cliNome" placeholder="Nome da cliente *" required class="w-full bg-white border-2 border-emerald-600 text-slate-900 placeholder-slate-500 rounded-lg px-3 py-2 text-sm font-medium" />
             <div class="grid grid-cols-2 gap-2">
@@ -321,13 +300,15 @@ nav > button { white-space: nowrap; flex-shrink: 0; }
               <button type="submit" id="btnSalvarCliente" class="flex-1 py-2.5 rounded-lg bg-[#064e3b] text-white text-sm font-extrabold hover:bg-emerald-900 shadow-sm">Salvar Cliente</button>
               <button type="button" id="btnCancelarEdicaoCliente" onclick="limparFormCliente()" class="hidden px-3 py-2.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold">Cancelar</button>
             </div>
-          </form>
-          <div id="listaClientes" class="divide-y divide-emerald-300 max-h-80 overflow-y-auto text-xs bg-emerald-50 rounded-lg p-2 border border-emerald-400"></div>
-        </div>
+          </form></div>
+      </details>
 
-        <div class="bg-emerald-100 p-4 rounded-xl border-2 border-emerald-600 shadow-md space-y-3">
-          <h2 class="font-extrabold text-[#022c22] text-base border-b border-emerald-400 pb-1.5">💅 Cadastro de Serviços</h2>
-          <form id="formServico" onsubmit="salvarServico(event)" class="space-y-2.5">
+      <div class="bg-white p-3 rounded-xl border-2 border-emerald-600 shadow-sm space-y-2">
+        <h2 class="font-extrabold text-sm text-emerald-950">💅 Serviços e preços</h2>
+        <div id="listaServicos" class="divide-y divide-emerald-200 text-sm"></div>
+        <details id="caixaFormServico" class="border-t border-emerald-300 pt-1">
+          <summary class="cursor-pointer font-extrabold text-sm text-emerald-950 py-1">＋ Novo serviço</summary>
+          <div class="pt-2"><form id="formServico" onsubmit="salvarServico(event)" class="space-y-2.5">
             <input type="hidden" id="srvEditId" />
             <input type="text" id="srvNome" placeholder="Nome do serviço (ex: Pé e Mão, Alongamento) *" required class="w-full bg-white border-2 border-emerald-600 text-slate-900 placeholder-slate-500 rounded-lg px-3 py-2 text-sm font-medium" />
             <div class="grid grid-cols-2 gap-2">
@@ -338,61 +319,44 @@ nav > button { white-space: nowrap; flex-shrink: 0; }
               <button type="submit" id="btnSalvarServico" class="flex-1 py-2.5 rounded-lg bg-[#064e3b] text-white text-sm font-extrabold hover:bg-emerald-900 shadow-sm">Salvar Serviço</button>
               <button type="button" id="btnCancelarEdicaoServico" onclick="limparFormServico()" class="hidden px-3 py-2.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold">Cancelar</button>
             </div>
-          </form>
-          <div id="listaServicos" class="divide-y divide-emerald-300 max-h-72 overflow-y-auto text-xs bg-emerald-50 rounded-lg p-2 border border-emerald-400"></div>
-        </div>
-      </div>
-    
-      <!-- RODAPE_RETORNAR -->
-      <div class="bg-[#064e3b] text-white p-3 rounded-xl border-2 border-amber-400/80 shadow-md flex items-center justify-between gap-2">
-        <button type="button" onclick="window._retornoCadastroClienteModal = false; limparFormsRepo(); voltarParaGrade()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 border-2 border-amber-300 text-xs font-extrabold shadow-md transition">
-          ⬅️ Retornar
-        </button>
-        <span class="font-extrabold text-xs text-amber-200">Clientes & Serviços</span>
+          </form></div>
+        </details>
       </div>
     </section>
 
     <!-- ==================== ABA 3: CAIXA ==================== -->
     <section id="sec-caixa" class="hidden space-y-3">
-      <div class="bg-[#064e3b] text-white p-3 rounded-xl border-2 border-emerald-700 shadow-md flex items-center justify-between gap-2">
+      <div class="bg-[#064e3b] text-white p-2 rounded-xl border-2 border-emerald-700 shadow-md flex items-center justify-between gap-2 sticky top-0 z-20">
         <button type="button" onclick="voltarParaGrade()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 border-2 border-amber-300 text-xs font-extrabold shadow-md transition">
           ⬅️ Retornar
         </button>
         <span class="font-extrabold text-sm text-emerald-50">💰 Caixa</span>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-        <div class="bg-emerald-100 p-3.5 rounded-xl border-2 border-emerald-600 shadow-md">
-          <p class="text-xs text-slate-500">Recebido no Dia</p>
-          <p id="caixaDia" class="text-xl font-extrabold text-emerald-700 mt-0.5">R$ 0,00</p>
+      <div class="grid grid-cols-3 gap-1.5 text-center">
+        <div class="bg-emerald-100 p-2 rounded-xl border-2 border-emerald-600 shadow-md">
+          <p class="text-xs text-slate-500">Hoje / dia</p>
+          <p id="caixaDia" class="text-base font-extrabold text-emerald-700 mt-0.5">R$ 0,00</p>
         </div>
-        <div class="bg-emerald-100 p-3.5 rounded-xl border-2 border-emerald-600 shadow-md">
-          <p class="text-xs text-slate-500">Recebido no Mês</p>
-          <p id="caixaMes" class="text-xl font-extrabold text-sky-700 mt-0.5">R$ 0,00</p>
+        <div class="bg-emerald-100 p-2 rounded-xl border-2 border-emerald-600 shadow-md">
+          <p class="text-xs text-slate-500">No mês</p>
+          <p id="caixaMes" class="text-base font-extrabold text-sky-700 mt-0.5">R$ 0,00</p>
         </div>
-        <div class="bg-emerald-100 p-3.5 rounded-xl border-2 border-emerald-600 shadow-md">
-          <p class="text-xs text-slate-500">Atendimentos Concluídos (Mês)</p>
-          <p id="caixaQtdMes" class="text-xl font-extrabold text-rose-700 mt-0.5">0</p>
+        <div class="bg-emerald-100 p-2 rounded-xl border-2 border-emerald-600 shadow-md">
+          <p class="text-xs text-slate-500">Atendimentos</p>
+          <p id="caixaQtdMes" class="text-base font-extrabold text-rose-700 mt-0.5">0</p>
         </div>
       </div>
 
       <div class="bg-emerald-100 p-4 rounded-xl border-2 border-emerald-600 shadow-md space-y-2">
-        <h2 class="font-extrabold text-sm text-[#022c22]">Resumo por Forma de Pagamento (Mês Selecionado)</h2>
+        <h2 class="font-extrabold text-sm text-[#022c22]">Por forma de pagamento (mês)</h2>
         <div id="resumoPagamentos" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs"></div>
-      </div>
-    
-      <!-- RODAPE_RETORNAR -->
-      <div class="bg-[#064e3b] text-white p-3 rounded-xl border-2 border-amber-400/80 shadow-md flex items-center justify-between gap-2">
-        <button type="button" onclick="voltarParaGrade()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 border-2 border-amber-300 text-xs font-extrabold shadow-md transition">
-          ⬅️ Retornar
-        </button>
-        <span class="font-extrabold text-xs text-amber-200">Caixa</span>
       </div>
     </section>
 
     <!-- ==================== ABA 4: COMPRAS ==================== -->
     <section id="sec-compras" class="hidden space-y-4">
-      <div class="bg-[#064e3b] text-white p-3 rounded-xl border-2 border-emerald-700 shadow-md flex items-center justify-between gap-2">
+      <div class="bg-[#064e3b] text-white p-2 rounded-xl border-2 border-emerald-700 shadow-md flex items-center justify-between gap-2 sticky top-0 z-20">
         <button type="button" onclick="voltarParaGrade()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 border-2 border-amber-300 text-xs font-extrabold shadow-md transition">
           ⬅️ Retornar
         </button>
@@ -402,8 +366,7 @@ nav > button { white-space: nowrap; flex-shrink: 0; }
       <div class="bg-emerald-100 p-4 rounded-xl border-2 border-emerald-600 shadow-md space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="font-extrabold text-sm text-[#022c22]">🛒 Lista de Compras (Insumos & Investimentos)</h2>
-            <p class="text-xs text-slate-500">Toque em "Comprar ✅" para lançar direto nos Gastos/Investimentos e tirar da lista.</p>
+            <h2 class="font-extrabold text-sm text-[#022c22]">Lista de compras</h2>
           </div>
           <select id="filtroCompras" onchange="renderCompras()" class="border rounded-lg px-2.5 py-1.5 text-xs font-semibold">
             <option value="TODOS">Todos os itens</option>
@@ -430,23 +393,15 @@ nav > button { white-space: nowrap; flex-shrink: 0; }
 
       <div id="listaCompras" class="space-y-2"></div>
 
-      <div class="bg-emerald-50 p-4 rounded-xl border-2 border-emerald-500 shadow-md space-y-2">
-        <h3 class="font-bold text-xs text-slate-700 uppercase">Catálogo Rápido de Itens (1 toque envia para a lista de compras)</h3>
-        <div id="catalogoRapido" class="flex flex-wrap gap-1.5"></div>
-      </div>
-    
-      <!-- RODAPE_RETORNAR -->
-      <div class="bg-[#064e3b] text-white p-3 rounded-xl border-2 border-amber-400/80 shadow-md flex items-center justify-between gap-2">
-        <button type="button" onclick="voltarParaGrade()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 border-2 border-amber-300 text-xs font-extrabold shadow-md transition">
-          ⬅️ Retornar
-        </button>
-        <span class="font-extrabold text-xs text-amber-200">Compras</span>
-      </div>
+      <details class="bg-white p-3 rounded-xl border-2 border-emerald-600 shadow-sm">
+        <summary class="cursor-pointer font-extrabold text-sm text-emerald-950 py-1">⚡ Itens rápidos (toque para pôr na lista)</summary>
+        <div id="catalogoRapido" class="flex flex-wrap gap-1.5 pt-2"></div>
+      </details>
     </section>
 
     <!-- ==================== ABA 5: GASTOS & INVESTIMENTOS ==================== -->
     <section id="sec-gastos" class="hidden space-y-4">
-      <div class="bg-[#064e3b] text-white p-3 rounded-xl border-2 border-emerald-700 shadow-md flex items-center justify-between gap-2">
+      <div class="bg-[#064e3b] text-white p-2 rounded-xl border-2 border-emerald-700 shadow-md flex items-center justify-between gap-2 sticky top-0 z-20">
         <button type="button" onclick="voltarParaGrade()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 border-2 border-amber-300 text-xs font-extrabold shadow-md transition">
           ⬅️ Retornar
         </button>
@@ -454,9 +409,32 @@ nav > button { white-space: nowrap; flex-shrink: 0; }
       </div>
 
       <div class="bg-emerald-100 p-4 rounded-xl border-2 border-emerald-600 shadow-md space-y-3">
+        <h2 class="font-extrabold text-sm text-[#022c22]">Novo lançamento</h2>
+        <form onsubmit="salvarGasto(event)" class="grid grid-cols-1 sm:grid-cols-7 gap-2">
+          <input type="hidden" id="gastoEditId" />
+          <input type="text" id="gastoDesc" placeholder="Ex: Uber, Chocolate, Algodão, Alicate *" required class="sm:col-span-2 bg-white border-2 border-emerald-600 text-slate-900 rounded-lg px-3 py-1.5 text-sm font-medium" />
+          <select id="gastoCat" class="bg-white border-2 border-emerald-600 text-slate-900 rounded-lg px-2.5 py-1.5 text-sm font-medium">
+            <option value="PESSOAL">🍽️ Gasto Pessoal (almoço, doce, etc.)</option>
+            <option value="INSUMO">🧴 Insumo Profissional (algodão, acetona...)</option>
+            <option value="TRANSPORTE_FIXO">🚕 Transporte / Celular / Salão</option>
+            <option value="INVESTIMENTO">🛠️ Investimento (alicate, cabine...)</option>
+          </select>
+          <input type="text" inputmode="numeric" id="gastoValor" oninput="mascaraMoedaInput(this)" placeholder="Valor R$ (ex: 350,00) *" required class="bg-white border-2 border-emerald-600 text-slate-900 rounded-lg px-3 py-1.5 text-sm font-medium" />
+          <input type="date" id="gastoData" class="bg-white border-2 border-emerald-600 text-slate-900 rounded-lg px-2.5 py-1.5 text-sm font-medium" />
+          <div class="flex gap-1.5">
+            <button type="submit" id="btnSalvarGasto" class="flex-1 py-1.5 px-3 rounded-lg bg-[#064e3b] text-white text-xs font-extrabold hover:bg-emerald-900">Registrar</button>
+            <button type="button" id="btnCancelarEdicaoGasto" onclick="limparFormGasto()" class="hidden py-1.5 px-2.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold">Cancelar</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="listaGastos" class="bg-emerald-50 rounded-xl border-2 border-emerald-600 shadow-md divide-y divide-emerald-300"></div>
+
+      <details class="bg-white p-3 rounded-xl border-2 border-emerald-600 shadow-sm">
+        <summary class="cursor-pointer font-extrabold text-sm text-emerald-950 py-1">🏠 Dividir aluguel e contas (Casa / Salão)</summary>
+        <div class="pt-2"><div class="bg-emerald-100 p-4 rounded-xl border-2 border-emerald-600 shadow-md space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <h2 class="font-bold text-sm text-[#022c22]">🏠 Rateio Casa / Salão (Aluguel & Contas)</h2>
             <p class="text-xs text-slate-500">Define quanto do aluguel/contas pertence à profissão da Lelê e quanto é pessoal.</p>
           </div>
           <button onclick="aplicarRateioMensal()" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-amber-600 text-white hover:bg-amber-700">
@@ -481,42 +459,13 @@ nav > button { white-space: nowrap; flex-shrink: 0; }
             <span id="previewPessoal" class="text-slate-600">Pessoal: R$ 0,00</span>
           </div>
         </div>
-      </div>
-
-      <div class="bg-emerald-100 p-4 rounded-xl border-2 border-emerald-600 shadow-md space-y-3">
-        <h2 class="font-extrabold text-sm text-[#022c22]">💸 Lançar Gasto ou Investimento</h2>
-        <form onsubmit="salvarGasto(event)" class="grid grid-cols-1 sm:grid-cols-7 gap-2">
-          <input type="hidden" id="gastoEditId" />
-          <input type="text" id="gastoDesc" placeholder="Ex: Uber, Chocolate, Algodão, Alicate *" required class="sm:col-span-2 bg-white border-2 border-emerald-600 text-slate-900 rounded-lg px-3 py-1.5 text-sm font-medium" />
-          <select id="gastoCat" class="bg-white border-2 border-emerald-600 text-slate-900 rounded-lg px-2.5 py-1.5 text-sm font-medium">
-            <option value="PESSOAL">🍽️ Gasto Pessoal (almoço, doce, etc.)</option>
-            <option value="INSUMO">🧴 Insumo Profissional (algodão, acetona...)</option>
-            <option value="TRANSPORTE_FIXO">🚕 Transporte / Celular / Salão</option>
-            <option value="INVESTIMENTO">🛠️ Investimento (alicate, cabine...)</option>
-          </select>
-          <input type="text" inputmode="numeric" id="gastoValor" oninput="mascaraMoedaInput(this)" placeholder="Valor R$ (ex: 350,00) *" required class="bg-white border-2 border-emerald-600 text-slate-900 rounded-lg px-3 py-1.5 text-sm font-medium" />
-          <input type="date" id="gastoData" class="bg-white border-2 border-emerald-600 text-slate-900 rounded-lg px-2.5 py-1.5 text-sm font-medium" />
-          <div class="flex gap-1.5">
-            <button type="submit" id="btnSalvarGasto" class="flex-1 py-1.5 px-3 rounded-lg bg-[#064e3b] text-white text-xs font-extrabold hover:bg-emerald-900">Registrar</button>
-            <button type="button" id="btnCancelarEdicaoGasto" onclick="limparFormGasto()" class="hidden py-1.5 px-2.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold">Cancelar</button>
-          </div>
-        </form>
-      </div>
-
-      <div id="listaGastos" class="bg-emerald-50 rounded-xl border-2 border-emerald-600 shadow-md divide-y divide-emerald-300"></div>
-    
-      <!-- RODAPE_RETORNAR -->
-      <div class="bg-[#064e3b] text-white p-3 rounded-xl border-2 border-amber-400/80 shadow-md flex items-center justify-between gap-2">
-        <button type="button" onclick="voltarParaGrade()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 border-2 border-amber-300 text-xs font-extrabold shadow-md transition">
-          ⬅️ Retornar
-        </button>
-        <span class="font-extrabold text-xs text-amber-200">Gastos & Investimentos</span>
-      </div>
+      </div></div>
+      </details>
     </section>
 
     <!-- ==================== ABA 6: FLUXO & PÉ NO FREIO ==================== -->
     <section id="sec-fluxo" class="hidden space-y-4">
-      <div class="bg-[#064e3b] text-white p-3 rounded-xl border-2 border-emerald-700 shadow-md flex items-center justify-between gap-2">
+      <div class="bg-[#064e3b] text-white p-2 rounded-xl border-2 border-emerald-700 shadow-md flex items-center justify-between gap-2 sticky top-0 z-20">
         <button type="button" onclick="voltarParaGrade()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 border-2 border-amber-300 text-xs font-extrabold shadow-md transition">
           ⬅️ Retornar
         </button>
@@ -527,21 +476,12 @@ nav > button { white-space: nowrap; flex-shrink: 0; }
 
       <div class="bg-emerald-100 p-4 rounded-xl border-2 border-emerald-600 shadow-md space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="font-extrabold text-sm text-[#022c22]">🛑 Relatório de Fluxo & Controle do "Pé no Freio"</h2>
           <div class="flex items-center gap-2 text-xs">
-            <label class="font-medium text-slate-600">Teto mensal gastos pessoais (R$):</label>
+            <label class="font-medium text-slate-600">Limite de gastos pessoais no mês (R$)</label>
             <input type="text" inputmode="numeric" id="tetoPessoalInput" oninput="mascaraMoedaInput(this)" onchange="salvarTetoPessoal()" placeholder="400,00" class="w-28 border rounded-lg px-2 py-1 font-bold" />
           </div>
         </div>
         <div id="painelFluxo" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm"></div>
-      </div>
-    
-      <!-- RODAPE_RETORNAR -->
-      <div class="bg-[#064e3b] text-white p-3 rounded-xl border-2 border-amber-400/80 shadow-md flex items-center justify-between gap-2">
-        <button type="button" onclick="voltarParaGrade()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 border-2 border-amber-300 text-xs font-extrabold shadow-md transition">
-          ⬅️ Retornar
-        </button>
-        <span class="font-extrabold text-xs text-amber-200">Fluxo & Pé no Freio</span>
       </div>
     </section>
 
@@ -550,8 +490,7 @@ nav > button { white-space: nowrap; flex-shrink: 0; }
       <div id="menuSelecaoRelatorios" class="bg-emerald-100 p-4 rounded-xl border-2 border-emerald-700 shadow-sm space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <h2 class="font-bold text-sm text-emerald-900">📄 Relatórios para Impressão e Exportação em PDF</h2>
-            <p class="text-xs text-slate-500">Toque em um relatório para abrir a tela dele. Você também pode filtrar por período (De / Até) para fechar semana ou quinzena.</p>
+            <h2 class="font-bold text-sm text-emerald-900">📄 Relatórios (PDF)</h2>
           </div>
           <button type="button" onclick="voltarParaGrade()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 border-2 border-amber-300 text-xs font-extrabold shadow-md shrink-0 transition">
             ⬅️ Retornar
@@ -573,42 +512,35 @@ nav > button { white-space: nowrap; flex-shrink: 0; }
           </button>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div class="grid grid-cols-2 gap-2">
           <button type="button" onclick="abrirTelaRelatorio('agenda_dia')" class="p-3 rounded-xl text-left bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 font-bold text-xs text-emerald-950">
-            1. 📅 Agenda do Dia / Período
+            📅 Agenda do Dia / Período
           </button>
           <button type="button" onclick="abrirTelaRelatorio('caixa_pagamentos')" class="p-3 rounded-xl text-left bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 font-bold text-xs text-emerald-950">
-            2. 💰 Caixa & Pagamentos
+            💰 Caixa & Pagamentos
           </button>
           <button type="button" onclick="abrirTelaRelatorio('fluxo_freio')" class="p-3 rounded-xl text-left bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 font-bold text-xs text-emerald-950">
-            3. 🛑 Fluxo & Pé no Freio
+            🛑 Fluxo & Pé no Freio
           </button>
           <button type="button" onclick="abrirTelaRelatorio('lista_compras')" class="p-3 rounded-xl text-left bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 font-bold text-xs text-emerald-950">
-            4. 🛒 Lista de Compras
+            🛒 Lista de Compras
           </button>
           <button type="button" onclick="abrirTelaRelatorio('gastos_invest')" class="p-3 rounded-xl text-left bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 font-bold text-xs text-emerald-950">
-            5. 💸 Gastos & Investimentos
+            💸 Gastos & Investimentos
           </button>
           <button type="button" onclick="abrirTelaRelatorio('clientes_servicos')" class="p-3 rounded-xl text-left bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 font-bold text-xs text-emerald-950">
-            6. 👩‍💼 Clientes & Serviços
+            👩‍💼 Clientes & Serviços
           </button>
-          <button type="button" onclick="abrirTelaRelatorio('fiados_resumo')" class="sm:col-span-2 p-3 rounded-xl text-left bg-amber-50 hover:bg-amber-100 border border-amber-300 font-bold text-xs text-amber-950">
-            7. 💳 Fiados (Anteriores, Hoje e Futuros)
+          <button type="button" onclick="abrirTelaRelatorio('fiados_resumo')" class="col-span-2 p-3 rounded-xl text-left bg-amber-50 hover:bg-amber-100 border border-amber-300 font-bold text-xs text-amber-950">
+            💳 Fiados (Anteriores, Hoje e Futuros)
           </button>
-          <button type="button" onclick="abrirTelaRelatorio('aniversariantes')" class="sm:col-span-2 p-3 rounded-xl text-left bg-pink-50 hover:bg-pink-100 border border-pink-300 font-bold text-xs text-pink-950">
-            8. 🎂 Aniversariantes (Dia e Mês)
+          <button type="button" onclick="abrirTelaRelatorio('aniversariantes')" class="col-span-2 p-3 rounded-xl text-left bg-pink-50 hover:bg-pink-100 border border-pink-300 font-bold text-xs text-pink-950">
+            🎂 Aniversariantes (Dia e Mês)
           </button>
-          <button type="button" onclick="abrirTelaRelatorio('completo')" class="sm:col-span-2 p-3 rounded-xl text-center bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs shadow-sm">
+          <button type="button" onclick="abrirTelaRelatorio('completo')" class="col-span-2 p-3 rounded-xl text-center bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs shadow-sm">
             📋 Relatório Completo (Todos os Itens)
           </button>
         </div>
-        <!-- RODAPE_RETORNAR_REL -->
-      <div class="bg-[#064e3b] text-white p-3 rounded-xl border-2 border-amber-400/80 shadow-md flex items-center justify-between gap-2">
-        <button type="button" onclick="voltarParaGrade()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 border-2 border-amber-300 text-xs font-extrabold shadow-md transition">
-          ⬅️ Retornar
-        </button>
-        <span class="font-extrabold text-xs text-amber-200">Relatórios PDF</span>
-      </div>
       </div>
 
       <div id="telaRelatorioAtivo" class="hidden space-y-3">
@@ -647,27 +579,6 @@ nav > button { white-space: nowrap; flex-shrink: 0; }
         <input type="hidden" id="agReagendadoDe" />
         <input type="hidden" id="agReagendadoPara" />
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <div>
-            <label class="text-xs font-semibold text-slate-600" for="agData">Data do atendimento</label>
-            <input type="date" id="agData" required onchange="verificarHorarioPassadoModal()" class="w-full border rounded-lg px-2.5 py-1.5 font-bold bg-white" />
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600" for="agHora">Horário</label>
-            <input type="time" id="agHora" required onchange="atualizarPrevReagendamento(); verificarHorarioPassadoModal();" class="w-full border rounded-lg px-2.5 py-1.5 font-bold bg-white" />
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Status</label>
-            <select id="agStatus" class="w-full border rounded-lg px-2.5 py-1.5">
-              <option value="AGENDADO">Agendado (Verde)</option>
-              <option value="CONCLUIDO">Concluído (Azul)</option>
-              <option value="CANCELADO">Cancelado (Amarelo)</option>
-              <option value="INDISPONIVEL">Indisponível (Vermelho)</option>
-              <option value="ENCAIXE">Encaixe (Roxo / Fora da grade)</option>
-            </select>
-          </div>
-        </div>
-
         <div>
           <div class="flex items-center justify-between gap-2 mb-1">
             <label class="text-xs font-semibold text-slate-600" for="agClienteNome">Cliente</label>
@@ -680,17 +591,20 @@ nav > button { white-space: nowrap; flex-shrink: 0; }
           </select>
         </div>
 
-        <div>
-          <label class="text-xs font-semibold text-slate-600">Local de Atendimento</label>
-          <select id="agLocal" class="w-full border rounded-lg px-2.5 py-1.5">
-            <option value="Domicílio (Casa da cliente)" selected>🚗 Domicílio (Casa da cliente)</option>
-            <option value="Salão da Lelê">🏠 Salão da Lelê</option>
-          </select>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-xs font-semibold text-slate-600" for="agData">Data</label>
+            <input type="date" id="agData" required onchange="verificarHorarioPassadoModal()" class="w-full border rounded-lg px-2.5 py-1.5 font-bold bg-white" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600" for="agHora">Horário</label>
+            <input type="time" id="agHora" required onchange="atualizarPrevReagendamento(); verificarHorarioPassadoModal();" class="w-full border rounded-lg px-2.5 py-1.5 font-bold bg-white" />
+          </div>
         </div>
 
         <div>
           <div class="flex items-center justify-between gap-2 mb-1">
-            <label class="text-xs font-semibold text-slate-600">Serviços (soma automática)</label>
+            <label class="text-xs font-semibold text-slate-600">Serviços</label>
             <button type="button" onclick="abrirModalServicosRapido()" class="px-1.5 py-0 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-semibold leading-tight inline-flex items-center gap-0.5 whitespace-nowrap" title="Editar serviços">
               ✏️ Serviços
             </button>
@@ -698,18 +612,18 @@ nav > button { white-space: nowrap; flex-shrink: 0; }
           <div id="agCheckboxesServicos" class="max-h-28 overflow-y-auto border rounded-lg p-2 space-y-1 text-xs bg-slate-50"></div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="text-xs font-semibold text-slate-600">Valor Total (R$)</label>
+            <label class="text-xs font-semibold text-slate-600">Valor (R$)</label>
             <input type="text" inputmode="numeric" id="agValor" oninput="mascaraMoedaInput(this)" placeholder="0,00" class="w-full border rounded-lg px-2.5 py-1.5 font-bold" />
           </div>
           <div>
             <label class="text-xs font-semibold text-slate-600">Pagamento</label>
             <select id="agPagamento" onchange="ajustarCortesia(); alternarCampoFiadoModal();" class="w-full border rounded-lg px-2.5 py-1.5">
               <option value="Dinheiro">Dinheiro</option>
-              <option value="Pix Conta 1 (Lelê)">Pix Conta 1 (Lelê)</option>
-              <option value="Pix Conta 2 (Pai)">Pix Conta 2 (Pai)</option>
-              <option value="Pix Conta 3 (Mãe)">Pix Conta 3 (Mãe)</option>
+              <option value="Pix Conta 1 (Lelê)">Pix Lelê</option>
+              <option value="Pix Conta 2 (Pai)">Pix Pai</option>
+              <option value="Pix Conta 3 (Mãe)">Pix Mãe</option>
               <option value="Cartão">Cartão</option>
               <option value="Cortesia">Cortesia (R$ 0,00)</option>
               <option value="Fiado / Agendado">Fiado / Agendado</option>
@@ -737,13 +651,33 @@ nav > button { white-space: nowrap; flex-shrink: 0; }
           <p class="text-[10px] text-amber-800">Com o app aberto, ele dispara o aviso automaticamente na data e hora marcadas.</p>
         </div>
 
-        <div class="flex flex-wrap gap-1.5 pt-2">
-          <button type="submit" class="flex-1 py-2 rounded-lg bg-rose-600 text-white font-bold text-xs hover:bg-rose-700">Salvar Ficha</button>
-          <button type="button" onclick="enviarWhatsAppModal()" class="px-3 py-2 rounded-lg bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-700">WhatsApp</button>
-          <button type="button" onclick="enviarLembreteWhatsApp()" class="px-3 py-2 rounded-lg bg-teal-600 text-white font-bold text-xs hover:bg-teal-700">Lembrete / Pix</button>
-          <button type="button" onclick="abrirMapsModal()" class="px-3 py-2 rounded-lg bg-sky-600 text-white font-bold text-xs hover:bg-sky-700">Maps</button>
-          <button type="button" onclick="limparSlot()" class="px-3 py-2 rounded-lg bg-slate-200 text-slate-700 font-bold text-xs hover:bg-slate-300">Liberar</button>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Status</label>
+            <select id="agStatus" class="w-full border rounded-lg px-2.5 py-1.5">
+              <option value="AGENDADO">Agendado</option>
+              <option value="CONCLUIDO">Concluído</option>
+              <option value="CANCELADO">Cancelado</option>
+              <option value="INDISPONIVEL">Indisponível</option>
+              <option value="ENCAIXE">Encaixe</option>
+            </select>
+          </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Local</label>
+          <select id="agLocal" class="w-full border rounded-lg px-2.5 py-1.5">
+            <option value="Domicílio (Casa da cliente)" selected>🚗 Cliente</option>
+            <option value="Salão da Lelê">🏠 Salão</option>
+          </select>
         </div>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-rose-600 text-white font-extrabold text-sm">✔ Salvar</button>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="enviarWhatsAppModal()" class="py-2 rounded-lg bg-emerald-600 text-white font-bold text-xs">💬 WhatsApp</button>
+          <button type="button" onclick="enviarLembreteWhatsApp()" class="py-2 rounded-lg bg-teal-600 text-white font-bold text-xs">🔔 Lembrete</button>
+          <button type="button" onclick="abrirMapsModal()" class="py-2 rounded-lg bg-sky-600 text-white font-bold text-xs">🗺️ Maps</button>
+        </div>
+        <button type="button" id="btnLiberarFicha" onclick="limparSlot()" class="block mx-auto py-1 text-xs font-bold underline text-rose-800">Liberar este horário</button>
       </form>
     </div>
   </div>
@@ -753,7 +687,6 @@ nav > button { white-space: nowrap; flex-shrink: 0; }
     <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b pb-2">
         <h3 class="font-bold text-base text-emerald-900">👩‍💼 Selecionar Cliente</h3>
-        <button type="button" onclick="fecharModalClientesRapido()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
       </div>
 
       <div class="space-y-1.5 text-xs bg-emerald-50 p-2.5 rounded-xl border border-emerald-200">
@@ -774,7 +707,6 @@ nav > button { white-space: nowrap; flex-shrink: 0; }
     <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b pb-2">
         <h3 class="font-bold text-base text-emerald-900">💅 Editar Serviços & Valores</h3>
-        <button type="button" onclick="fecharModalServicosRapido()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
       </div>
 
       <form onsubmit="salvarServicoRapido(event)" class="space-y-2 text-xs bg-emerald-50 p-3 rounded-xl border border-emerald-200">
@@ -799,11 +731,12 @@ nav > button { white-space: nowrap; flex-shrink: 0; }
     <div id="modalBackupAvancado" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-3 z-[60]">
     <div class="bg-white rounded-2xl max-w-lg w-full p-4 space-y-3 shadow-2xl max-h-[92vh] overflow-y-auto text-xs">
       <div class="flex items-center justify-between border-b pb-2">
-        <h3 class="font-extrabold text-base text-emerald-950">💾 Backup em Pasta (3 mais recentes)</h3>
-        <button type="button" onclick="fecharModalBackupAvancado()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+        <h3 class="font-extrabold text-base text-emerald-950">⚙️ Ajustes e Backup</h3>
       </div>
 
-      <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2">
+      <button type="button" onclick="fecharModalBackupAvancado(); abrirModalPix()" class="w-full py-3 rounded-xl bg-emerald-700 text-white font-extrabold text-sm">🔑 Minhas chaves Pix</button>
+
+      <div id="caixaPastaBackup" class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2">
         <p class="font-bold text-emerald-950">Pasta de Backup no Aparelho / PC</p>
         <p id="statusPastaBackupAgenda" class="text-[11px] text-emerald-800">Nenhuma pasta vinculada (salvando na pasta Downloads).</p>
         <div class="flex flex-wrap gap-1.5 pt-1">
@@ -817,7 +750,6 @@ nav > button { white-space: nowrap; flex-shrink: 0; }
       </div>
 
       <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
-        <p class="text-[11px] text-amber-950">Os arquivos são salvos no formato <strong>BKP_agenda_AAAAMMDD_HHMMSS.json</strong>. Ao salvar um novo, o sistema apaga os mais antigos e mantém somente os <strong>3 últimos</strong>.</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <button type="button" onclick="exportarBackup('Backup manual')" class="py-2 px-3 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-extrabold">
             💾 Salvar Backup Agora
@@ -829,13 +761,19 @@ nav > button { white-space: nowrap; flex-shrink: 0; }
         </div>
       </div>
 
+      <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 space-y-2">
+        <p class="font-bold text-sky-950">☁️ Cópias diárias na nuvem (últimos 7 dias)</p>
+        <div id="listaCopiasNuvem" class="space-y-1.5 text-[11px]"></div>
+      </div>
+
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
-        <p class="font-bold text-slate-900">Últimos 3 backups salvos</p>
+        <p class="font-bold text-slate-900">Últimos 3 backups neste celular</p>
         <div id="avisoBackupTelaAgenda" class="hidden"></div>
         <div id="listaBackupsAgenda" class="space-y-1.5"></div>
       </div>
 
       <a href="https://github.com/helionas15-eng/Agenda-lele/upload/main" target="_blank" rel="noopener" class="block w-full py-2 rounded-lg border-2 border-emerald-700 text-emerald-950 font-extrabold text-center">🛠️ Enviar nova versão do app</a>
+      <button type="button" onclick="sairDaAgenda()" class="block mx-auto text-xs underline text-slate-600">🚪 Sair da conta</button>
 
       <button type="button" onclick="fecharModalBackupAvancado()" class="w-full py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold">
         Fechar
@@ -864,6 +802,15 @@ nav > button { white-space: nowrap; flex-shrink: 0; }
           Escolher arquivo .json
         </button>
       </div>
+    </div>
+  </div>
+
+  <div id="modalVagas" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-3" style="z-index:45">
+    <div class="bg-white rounded-2xl max-w-md w-full p-3 space-y-2 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <h3 class="font-extrabold text-base text-emerald-950">📆 Vagas dos próximos 14 dias</h3>
+      <p class="text-[11px] text-slate-600">Toque em um horário para marcar.</p>
+      <div id="listaVagas" class="space-y-2"></div>
+      <button type="button" onclick="fecharVagas()" class="w-full py-2 rounded-lg bg-slate-200 text-slate-800 font-bold text-xs">Fechar</button>
     </div>
   </div>
 
@@ -898,9 +845,6 @@ nav > button { white-space: nowrap; flex-shrink: 0; }
         </div>
       </div>
       <button onclick="salvarPix()" class="w-full py-2 rounded-lg bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-700">Salvar Chaves Pix</button>
-      <div class="pt-1 flex justify-center">
-        <button type="button" onclick="fecharModalPix()" aria-label="Fechar janela Pix" title="Fechar" class="w-10 h-10 rounded-full bg-slate-200 hover:bg-rose-100 text-slate-700 hover:text-rose-700 border border-slate-300 hover:border-rose-300 font-extrabold text-sm flex items-center justify-center shadow-sm transition">✕</button>
-      </div>
     </div>
   </div>
 
@@ -961,7 +905,6 @@ nav > button { white-space: nowrap; flex-shrink: 0; }
     <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b pb-2">
         <h3 class="font-extrabold text-sm text-pink-900">🎂 Escolher Mensagem de Aniversário</h3>
-        <button type="button" onclick="fecharModalMensagemAniversario()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
       </div>
       <p id="resumoAniversarianteModal" class="text-xs text-slate-600 font-semibold"></p>
       <div id="listaMensagensAniversario" class="space-y-2 text-xs"></div>
@@ -1010,7 +953,7 @@ nav > button { white-space: nowrap; flex-shrink: 0; }
 // Atualizado em: 2026-12-21
 // ==========================================
 
-const APP_VERSION = '1.2.1';
+const APP_VERSION = '1.6.0';
 const APP_BUILD_DATE = '2026-12-25';
 
 const KEYS = {
@@ -1181,6 +1124,53 @@ const gravarPendentes = (p) => localStorage.setItem(PENDENTES, JSON.stringify(p)
 const porMes = (ags) => Object.entries(ags || {}).reduce((m, [dia, v]) => { (m[dia.slice(0, 7)] ||= {})[dia] = v; return m; }, {});
 const statusNuvem = (t) => { const el = document.getElementById('statusNuvem'); if (el) el.textContent = t; };
 
+// ===== Cópia diária na nuvem (uma por dia; a do dia é atualizada, as antigas ficam) =====
+const COPIAS = 'agenda_lele_copias';
+let esperaCopia = null;
+let copiasNaTela = [];
+const mesDeCorte = () => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 3); return d.toLocaleDateString('sv-SE').slice(0, 7); };
+
+function agendarCopiaDoDia() {
+  clearTimeout(esperaCopia);
+  esperaCopia = setTimeout(() => {
+    if (!nuvem) return;
+    const dia = hojeISO(), corte = mesDeCorte();
+    const payload = montarPayloadBackup({ tipo: 'nuvem' });
+    // os meses antigos continuam na agenda; a cópia leva os 3 últimos meses e o futuro
+    payload.data[KEYS.AGENDAMENTOS] = Object.fromEntries(Object.entries(payload.data[KEYS.AGENDAMENTOS]).filter(([d]) => d >= corte));
+    nuvem.fs.setDoc(nuvem.fs.doc(nuvem.db, COPIAS, dia), { day: dia, corte, json: JSON.stringify(payload), em: new Date().toISOString() })
+      .catch(() => {});
+  }, 3000);
+}
+
+async function listarCopiasNuvem() {
+  const el = document.getElementById('listaCopiasNuvem');
+  if (!el) return;
+  if (!nuvem) { el.textContent = 'Sem conexão com a nuvem agora.'; return; }
+  el.textContent = 'Carregando...';
+  try {
+    const { fs, db } = nuvem;
+    const snap = await fs.getDocs(fs.query(fs.collection(db, COPIAS), fs.orderBy('day', 'desc'), fs.limit(7)));
+    copiasNaTela = snap.docs.map(d => d.data());
+    el.innerHTML = copiasNaTela.map((c, i) => `
+      <div class="flex items-center justify-between gap-2 p-2 rounded-lg border border-slate-200 bg-white">
+        <span class="font-bold text-slate-800">${formatarDataBR(c.day)}</span>
+        <button type="button" onclick="restaurarCopiaNuvem(${i})" class="px-3 py-1 rounded bg-sky-700 text-white font-bold text-[11px]">Restaurar</button>
+      </div>`).join('') || 'Nenhuma cópia ainda.';
+  } catch { el.textContent = 'Não consegui ler as cópias (confira as regras do Firebase).'; }
+}
+
+function restaurarCopiaNuvem(i) {
+  const c = copiasNaTela[i];
+  if (!c || !confirm(`Voltar a agenda como estava em ${formatarDataBR(c.day)}? O que foi feito depois será substituído.`)) return;
+  const payload = JSON.parse(c.json);
+  const antigos = Object.entries(readLS(KEYS.AGENDAMENTOS, {})).filter(([d]) => d < c.corte);
+  payload.data[KEYS.AGENDAMENTOS] = { ...Object.fromEntries(antigos), ...payload.data[KEYS.AGENDAMENTOS] };
+  aplicarDadosBackup(payload);
+  fecharModalBackupAvancado();
+  mostrarToast('Cópia da nuvem restaurada.', 'success');
+}
+
 // Chamada a cada gravação: anota o que mudou e envia
 function marcarParaNuvem(chave, antes, depois) {
   const ids = [];
@@ -1211,7 +1201,7 @@ function enviarPendentes() {
       .then(() => {
         const atual = lerPendentes();
         if (atual[id] === marca) { delete atual[id]; gravarPendentes(atual); }
-        if (!Object.keys(atual).length) statusNuvem('☁️ Salvo na nuvem');
+        if (!Object.keys(atual).length) { statusNuvem('☁️ Salvo na nuvem'); agendarCopiaDoDia(); }
       })
       .catch(() => statusNuvem('⚠️ Não foi possível enviar à nuvem'));
   });
@@ -1253,6 +1243,18 @@ function telaLogin(mensagem, { entrar = false, sair = false } = {}) {
   document.getElementById('msgLogin').textContent = mensagem;
   document.getElementById('btnEntrar').hidden = !entrar;
   document.getElementById('btnOutraConta').hidden = !sair;
+  document.getElementById('codigoAparelho').hidden = true;
+  document.getElementById('btnCopiarCodigo').hidden = true;
+}
+
+// Celular sem conta Google: mostra o código que precisa ser liberado nas regras
+function telaCodigo(codigo) {
+  telaLogin('Falta liberar este celular (só na primeira vez). Envie o código abaixo para quem cuida da agenda. Depois de liberado, feche e abra de novo.', { entrar: true });
+  const el = document.getElementById('codigoAparelho');
+  el.textContent = codigo; el.hidden = false;
+  const btn = document.getElementById('btnCopiarCodigo');
+  btn.hidden = false; btn.textContent = '📋 Copiar código';
+  btn.onclick = () => navigator.clipboard?.writeText(codigo).then(() => { btn.textContent = 'Código copiado ✔'; });
 }
 const liberarTela = () => { document.getElementById('telaLogin').style.display = 'none'; };
 
@@ -1280,6 +1282,8 @@ async function iniciarNuvem() {
     catch { telaLogin('O login não foi concluído. Tente de novo pelo Chrome.', { entrar: true }); }
   };
   sairDaAgenda = async () => {
+    // Sair apagaria a liberação deste celular
+    if (auth.currentUser?.isAnonymous) return alert('Este celular entra direto, não precisa sair.');
     if (!confirm('Sair da conta neste celular?')) return;
     localStorage.removeItem(AUTORIZADO);
     await authMod.signOut(auth);
@@ -1288,25 +1292,33 @@ async function iniciarNuvem() {
 
   authMod.onAuthStateChanged(auth, user => {
     parar?.(); parar = null; nuvem = null;
-    if (!user) return telaLogin('Entre com a conta Google autorizada.', { entrar: true });
-    if (localStorage.getItem(AUTORIZADO) === user.email) liberarTela();
+    if (!user) {
+      telaLogin('Abrindo a agenda...');
+      authMod.signInAnonymously(auth).catch(() => telaLogin('Não consegui abrir. Confira a internet e se o acesso Anônimo está ativado no Firebase.', { entrar: true }));
+      return;
+    }
+    const quem = user.email || user.uid;
+    if (localStorage.getItem(AUTORIZADO) === quem) liberarTela();
     else telaLogin('Conferindo a permissão...');
 
     parar = fs.onSnapshot(fs.collection(db, COLECAO), { includeMetadataChanges: true }, snap => {
       // No primeiro acesso, só libera depois de o servidor confirmar a permissão
-      if (snap.metadata.fromCache && localStorage.getItem(AUTORIZADO) !== user.email) return;
-      localStorage.setItem(AUTORIZADO, user.email);
+      if (snap.metadata.fromCache && localStorage.getItem(AUTORIZADO) !== quem) return;
+      localStorage.setItem(AUTORIZADO, quem);
       const primeira = !nuvem;
       nuvem = { fs, db };
       liberarTela();
       receberDaNuvem(snap.docs.filter(d => !d.metadata.hasPendingWrites));
       if (primeira) enviarPendentes();
+      // primeira cópia do dia: só depois de receber os dados do servidor
+      if (!snap.metadata.fromCache && snap.docs.length && !Object.keys(lerPendentes()).length) agendarCopiaDoDia();
       if (!Object.keys(lerPendentes()).length) statusNuvem(snap.metadata.fromCache ? '📴 Sem internet' : '☁️ Salvo na nuvem');
     }, erro => {
       nuvem = null;
       if (erro.code === 'permission-denied') {
         localStorage.removeItem(AUTORIZADO);
-        telaLogin(`A conta ${user.email} ainda não tem permissão no Firebase.`, { sair: true });
+        if (user.isAnonymous) telaCodigo(user.uid);
+        else telaLogin(`A conta ${user.email} ainda não tem permissão no Firebase.`, { sair: true });
       } else telaLogin('Não consegui falar com a nuvem. Feche e abra de novo.', { sair: true });
     });
   });
@@ -1323,7 +1335,7 @@ window.addEventListener('load', iniciarNuvem);
 function carregarIconeLele() {
   const img = document.getElementById('imgIconeLele');
   if (!img) return;
-  img.src = 'icon/icone-lele-192.png';
+  img.src = 'icone-lele-192.png';
 }
 
 function irHoje() {
@@ -1369,8 +1381,8 @@ function voltarParaGrade() {
   document.querySelectorAll('.tab-btn').forEach(btn => {
     const isGrade = btn.dataset.tab === 'agenda';
     btn.className = isGrade
-      ? 'tab-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-400 text-[#022c22] shadow-sm'
-      : 'tab-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-[#064e3b] text-emerald-100 hover:bg-emerald-800 border border-emerald-700/60';
+      ? 'tab-btn px-1 py-1.5 text-[11px] font-bold rounded-lg bg-emerald-400 text-[#022c22] shadow-sm'
+      : 'tab-btn px-1 py-1.5 text-[11px] font-bold rounded-lg bg-[#064e3b] text-emerald-100 hover:bg-emerald-800 border border-emerald-700/60';
   });
 
   if (typeof renderGrade === 'function') renderGrade();
@@ -1394,8 +1406,8 @@ function mudarAba(aba) {
   document.querySelectorAll('.tab-btn').forEach(btn => {
     const ativa = btn.dataset.tab === aba;
     btn.className = ativa
-      ? 'tab-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-400 text-[#022c22] shadow-sm ring-2 ring-amber-300'
-      : 'tab-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-[#064e3b] text-emerald-100 hover:bg-emerald-800 border border-emerald-700/60';
+      ? 'tab-btn px-1 py-1.5 text-[11px] font-bold rounded-lg bg-emerald-400 text-[#022c22] shadow-sm ring-2 ring-amber-300'
+      : 'tab-btn px-1 py-1.5 text-[11px] font-bold rounded-lg bg-[#064e3b] text-emerald-100 hover:bg-emerald-800 border border-emerald-700/60';
   });
 
   if (aba === 'agenda' && typeof renderGrade === 'function') renderGrade();
@@ -1792,6 +1804,7 @@ function abrirModalSlot(hora, item, encaixe = false) {
       window._dataAutoAjustadaAmanha = Boolean(mudouAutoAmanha);
       const existente = Boolean(hora && readLS(KEYS.AGENDAMENTOS, {})[dataGradeAtual]?.[hora]);
       window._fichaOrigem = existente ? { data: dataGradeAtual, hora } : null;
+      document.getElementById('btnLiberarFicha').classList.toggle('hidden', !existente);
       const dataInicial = mudouAutoAmanha
         ? adicionarDiasISO(dataGradeAtual, 1)
         : dataGradeAtual;
@@ -2250,6 +2263,7 @@ function irParaCadastroClienteDoModal(nomeSugerido = '') {
       }
       if (typeof mudarAba === 'function') mudarAba('repo');
       const inputNome = document.getElementById('cliNome');
+      document.getElementById('caixaFormCliente').open = true;
       if (inputNome) {
         inputNome.value = nomeSugerido || '';
         setTimeout(() => {
@@ -2801,6 +2815,8 @@ function abrirWazeClienteForm() {
 }
 
 function limparFormServico() {
+  const caixa = document.getElementById('caixaFormServico');
+  if (caixa) caixa.open = false;
   const formSrv = document.getElementById('formServico');
   if (formSrv) formSrv.reset();
   const idEl = document.getElementById('srvEditId');
@@ -2839,6 +2855,7 @@ function editarServico(id) {
   const servicos = readLS(KEYS.SERVICOS, []);
   const s = servicos.find(x => x.id === id);
   if (!s) return;
+  document.getElementById('caixaFormServico').open = true;
   document.getElementById('srvEditId').value = s.id;
   document.getElementById('srvNome').value = s.nome || '';
   document.getElementById('srvValor').value = formatarMoedaBRSemSimbolo(s.valor);
@@ -2851,6 +2868,8 @@ function editarServico(id) {
 }
 
 function limparFormCliente() {
+  const caixa = document.getElementById('caixaFormCliente');
+  if (caixa) caixa.open = false;
   const formCli = document.getElementById('formCliente');
   if (formCli) formCli.reset();
   const idEl = document.getElementById('cliEditId');
@@ -2866,6 +2885,7 @@ function editarCliente(id) {
   const clientes = readLS(KEYS.CLIENTES, []);
   const c = clientes.find(x => x.id === id);
   if (!c) return;
+  document.getElementById('caixaFormCliente').open = true;
   document.getElementById('cliEditId').value = c.id;
   document.getElementById('cliNome').value = c.nome || '';
   document.getElementById('cliFone').value = c.fone || '';
@@ -2994,13 +3014,13 @@ function renderRepo() {
     resEl.innerHTML = filtrados.length ? filtrados.map(c => {
       const ativo = window._clienteSelecionadoId === c.id;
       return `
-        <button type="button" onclick="selecionarClienteCadastro('${c.id}')" class="w-full text-left px-2.5 py-2 flex items-center justify-between gap-2 hover:bg-emerald-100 ${ativo ? 'bg-emerald-200 font-extrabold text-[#022c22]' : 'text-slate-800'}">
+        <div role="button" onclick="selecionarClienteCadastro('${c.id}')" class="w-full text-left px-2.5 py-2 flex items-center justify-between gap-2 hover:bg-emerald-100 ${ativo ? 'bg-emerald-200 font-extrabold text-[#022c22]' : 'text-slate-800'}">
           <span class="truncate">👤 ${c.nome || 'Sem nome'}</span>
           <span class="flex items-center gap-1.5 shrink-0">
             <button type="button" onclick="event.stopPropagation(); editarCliente('${c.id}')" class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-bold" title="Editar cliente">✏️ Editar</button>
-            <span class="text-[10px] font-bold text-emerald-800">${ativo ? 'Abrindo ▼' : 'Ver dados ▶'}</span>
+            <span class="text-[10px] font-bold text-emerald-800">${ativo ? '▼' : '▶'}</span>
           </span>
-        </button>
+        </div>
       `;
     }).join('') : `<p class="p-2.5 text-slate-500">${termoBusca ? 'Nenhuma cliente encontrada com esse trecho.' : 'Nenhuma cliente cadastrada ainda.'}</p>`;
   }
@@ -4356,6 +4376,7 @@ function atualizarUIPastaBackupAgenda() {
   const btnSoltar = document.getElementById('btnSoltarPastaAgenda');
   if (!statusEl) return;
 
+  document.getElementById('caixaPastaBackup')?.classList.toggle('hidden', !('showDirectoryPicker' in window));
   if (!('showDirectoryPicker' in window)) {
     statusEl.textContent = 'Este navegador não permite vincular pasta fixa (ex.: Chrome no Android) — os backups serão salvos na pasta Downloads.';
     if (btnEscolher) btnEscolher.classList.add('hidden');
@@ -4409,6 +4430,7 @@ function renderModalBackupInfo() {
 
 function abrirModalBackupAvancado() {
   renderModalBackupInfo();
+  listarCopiasNuvem();
   const m = document.getElementById('modalBackupAvancado');
   if (m) {
     m.classList.remove('hidden');
@@ -4486,6 +4508,39 @@ function mostrarAvisoBackupAgenda(msg, tipo = 'success') {
     banner.className = styles;
     banner.textContent = msg;
   }
+}
+</script>
+<script>
+// Vagas: mostra por dia os horários sem cliente (cancelado conta como vaga)
+function vagasDoDia(dia) {
+  const grade = readLS(KEYS.GRADE, GRADE_PADRAO);
+  const doDia = readLS(KEYS.AGENDAMENTOS, {})[dia] || {};
+  return [...new Set([...grade, ...Object.keys(doDia)])].sort()
+    .filter(h => (!doDia[h] || doDia[h].status === 'CANCELADO') && !(dia === hojeISO() && horaPassouHoje(h)));
+}
+function abrirVagas() {
+  const semana = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+  document.getElementById('listaVagas').innerHTML = Array.from({ length: 14 }, (_, i) => {
+    const dia = adicionarDiasISO(hojeISO(), i);
+    const livres = vagasDoDia(dia);
+    const nome = semana[new Date(dia + 'T12:00:00').getDay()] + ' ' + formatarDataBR(dia).slice(0, 5) + (i === 0 ? ' (hoje)' : '');
+    return `<div class="rounded-xl border-2 p-2 ${livres.length ? 'border-emerald-500 bg-emerald-50' : 'border-rose-400 bg-rose-50'}">
+      <p class="text-sm font-extrabold ${livres.length ? 'text-emerald-950' : 'text-rose-900'}">${nome}: ${livres.length ? livres.length + ' vaga(s)' : 'FECHADA'}</p>
+      <div class="flex flex-wrap gap-1.5 pt-1">${livres.map(h => `<button type="button" onclick="marcarNaVaga('${dia}','${h}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-emerald-600 text-emerald-900 text-sm font-bold">${h}</button>`).join('')}</div>
+    </div>`;
+  }).join('');
+  const m = document.getElementById('modalVagas');
+  m.classList.remove('hidden'); m.classList.add('flex');
+}
+function fecharVagas() {
+  const m = document.getElementById('modalVagas');
+  m.classList.add('hidden'); m.classList.remove('flex');
+}
+function marcarNaVaga(dia, hora) {
+  fecharVagas();
+  document.getElementById('dataSelecionada').value = dia;
+  renderGrade();
+  abrirModalSlot(hora);
 }
 </script>
 <script>
