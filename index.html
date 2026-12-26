@@ -1,4 +1,4 @@
-<!-- Agenda Manicure Lelê — Versão 1.15.2 | Arquivo: index.html -->
+<!-- Agenda Manicure Lelê — Versão 1.16.0 | Arquivo: index.html -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -153,7 +153,7 @@ input, select { max-width: 100%; min-width: 0; }
         />
         <span id="fallbackEmojiLele" class="hidden text-2xl">💅</span>
         <h1 class="font-extrabold text-xl sm:text-2xl text-emerald-100 tracking-tight">Agenda Manicure Lelê</h1>
-        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.15.2">v1.15.2</span>
+        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.16.0">v1.16.0</span>
       </div>
       <p id="statusNuvem" class="text-[11px] font-bold text-amber-200"></p>
     </div>
@@ -1010,7 +1010,7 @@ input, select { max-width: 100%; min-width: 0; }
 // Atualizado em: 2026-12-21
 // ==========================================
 
-const APP_VERSION = '1.15.2';
+const APP_VERSION = '1.16.0';
 const APP_BUILD_DATE = '2026-12-25';
 
 const KEYS = {
@@ -1182,6 +1182,31 @@ const gravarPendentes = (p) => localStorage.setItem(PENDENTES, JSON.stringify(p)
 const porMes = (ags) => Object.entries(ags || {}).reduce((m, [dia, v]) => { (m[dia.slice(0, 7)] ||= {})[dia] = v; return m; }, {});
 const statusNuvem = (t) => { const el = document.getElementById('statusNuvem'); if (el) el.textContent = t; };
 
+// Setinha de envio: mostra quanto ainda falta subir
+let esperouEnvio = false;
+function mostrarEnvio() {
+  const n = Object.keys(lerPendentes()).length;
+  if (!n) return false;
+  if (!navigator.onLine || !nuvem) esperouEnvio = true;
+  statusNuvem(!navigator.onLine ? `⬆️ ${n} aguardando internet (guardado no celular)`
+    : nuvem ? `⬆️ Enviando para a nuvem: falta ${n}`
+    : `⬆️ ${n} para enviar. Toque aqui para conectar`);
+  return true;
+}
+function envioConcluido() {
+  statusNuvem(`☁️ Salvo na nuvem ✔ ${horaAtualHHMM()}`);
+  if (esperouEnvio) mostrarToast('Tudo o que estava no celular subiu para a nuvem ✔', 'success');
+  esperouEnvio = false;
+}
+// Sem nuvem (abriu sem sinal): tocar no aviso, ou a internet voltar, abre a conexão de novo
+const janelaAberta = () => !!document.querySelector('[id^="modal"]:not(.hidden)');
+window.addEventListener('offline', () => { if (!mostrarEnvio()) statusNuvem('📴 Sem internet: salvando só no celular'); });
+window.addEventListener('online', () => {
+  if (!nuvem) { if (!janelaAberta()) location.reload(); else mostrarEnvio(); }
+  else if (!mostrarEnvio()) statusNuvem('☁️ Salvo na nuvem');
+});
+document.addEventListener('click', e => { if (e.target.id === 'statusNuvem' && !nuvem && navigator.onLine) location.reload(); });
+
 // ===== Cópia diária na nuvem (uma por dia; a do dia é atualizada, as antigas ficam) =====
 const COPIAS = 'agenda_lele_copias';
 let esperaCopia = null;
@@ -1278,18 +1303,18 @@ function marcarParaNuvem(chave, antes, depois) {
 }
 
 function enviarPendentes() {
-  if (!nuvem) { statusNuvem('⏳ Salvo no celular, falta enviar à nuvem'); return; }
+  if (!nuvem) { mostrarEnvio(); return; }
   const p = lerPendentes();
   Object.entries(p).forEach(([id, marca]) => {
     const valor = id.startsWith('ag_')
       ? porMes(readLS(KEYS.AGENDAMENTOS, {}))[id.slice(3)] || {}
       : readLS(id, null);
-    statusNuvem('⏳ Enviando para a nuvem...');
+    mostrarEnvio();
     nuvem.fs.setDoc(nuvem.fs.doc(nuvem.db, COLECAO, id), { json: JSON.stringify(valor), em: new Date().toISOString() })
       .then(() => {
         const atual = lerPendentes();
         if (atual[id] === marca) { delete atual[id]; gravarPendentes(atual); }
-        if (!Object.keys(atual).length) { statusNuvem('☁️ Salvo na nuvem'); agendarCopiaDoDia(); }
+        if (!mostrarEnvio()) { envioConcluido(); agendarCopiaDoDia(); }
       })
       .catch(() => statusNuvem('⚠️ Não foi possível enviar à nuvem'));
   });
@@ -1354,7 +1379,7 @@ async function iniciarNuvem() {
     [appMod, authMod, fs] = await Promise.all(['app', 'auth', 'firestore'].map(n => import(`${SDK}/firebase-${n}.js`)));
   } catch {
     // Sem internet: só abre para quem já entrou neste celular
-    if (localStorage.getItem(AUTORIZADO)) { liberarTela(); statusNuvem('📴 Sem internet: salvando só no celular'); }
+    if (localStorage.getItem(AUTORIZADO)) { liberarTela(); if (!mostrarEnvio()) statusNuvem('📴 Sem conexão com a nuvem. Toque aqui para tentar'); }
     else telaLogin('Sem internet. Conecte e abra de novo para entrar.');
     return;
   }
@@ -1400,7 +1425,7 @@ async function iniciarNuvem() {
       if (primeira) enviarPendentes();
       // primeira cópia do dia: só depois de receber os dados do servidor
       if (!snap.metadata.fromCache && snap.docs.length && !Object.keys(lerPendentes()).length) agendarCopiaDoDia();
-      if (!Object.keys(lerPendentes()).length) statusNuvem(snap.metadata.fromCache ? '📴 Sem internet' : '☁️ Salvo na nuvem');
+      if (!mostrarEnvio()) statusNuvem(snap.metadata.fromCache ? '📴 Sem internet' : '☁️ Salvo na nuvem');
     }, erro => {
       nuvem = null;
       if (erro.code === 'permission-denied') {
