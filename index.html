@@ -1,4 +1,4 @@
-<!-- Agenda Manicure Lelê — Versão 1.8.1 | Arquivo: index.html -->
+<!-- Agenda Manicure Lelê — Versão 1.9.0 | Arquivo: index.html -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -153,7 +153,7 @@ input, select { max-width: 100%; min-width: 0; }
         />
         <span id="fallbackEmojiLele" class="hidden text-2xl">💅</span>
         <h1 class="font-extrabold text-xl sm:text-2xl text-emerald-100 tracking-tight">Agenda Manicure Lelê</h1>
-        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.8.1">v1.8.1</span>
+        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.9.0">v1.9.0</span>
       </div>
       <p id="statusNuvem" class="text-[11px] font-bold text-amber-200"></p>
     </div>
@@ -754,6 +754,22 @@ input, select { max-width: 100%; min-width: 0; }
 
       <button type="button" onclick="fecharModalBackupAvancado(); abrirModalPix()" class="w-full py-3 rounded-xl bg-emerald-700 text-white font-extrabold text-sm">🔑 Minhas chaves Pix</button>
 
+      <div class="bg-pink-50 border-2 border-pink-300 rounded-xl p-3 space-y-2">
+        <p class="font-extrabold text-pink-900 text-sm">📇 Meu cartão de visita</p>
+        <label class="block font-semibold text-slate-700">Telefone (WhatsApp) com DDD
+          <input type="tel" id="cartaoFone" placeholder="(18) 99999-9999" class="w-full border rounded-lg px-2.5 py-2 text-sm" />
+        </label>
+        <label class="block font-semibold text-slate-700">Endereço
+          <input type="text" id="cartaoEndereco" placeholder="Rua, número, bairro, cidade" class="w-full border rounded-lg px-2.5 py-2 text-sm" />
+        </label>
+        <label class="flex items-center gap-2 font-bold text-pink-900">
+          <input type="checkbox" id="cartaoPublicar" class="w-5 h-5" /> Publicar o endereço para as clientes
+        </label>
+        <button type="button" onclick="salvarCartao()" class="w-full py-2 rounded-lg bg-pink-700 text-white font-extrabold">✔ Salvar cartão</button>
+        <p id="statusCartao" class="font-bold text-slate-700"></p>
+        <a href="cartao.html" target="_blank" rel="noopener" class="block text-center underline font-bold text-pink-900">Ver e imprimir o cartão</a>
+      </div>
+
       <div id="caixaPastaBackup" class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2">
         <p class="font-bold text-emerald-950">Pasta de Backup no Aparelho / PC</p>
         <p id="statusPastaBackupAgenda" class="text-[11px] text-emerald-800">Nenhuma pasta vinculada (salvando na pasta Downloads).</p>
@@ -971,7 +987,7 @@ input, select { max-width: 100%; min-width: 0; }
 // Atualizado em: 2026-12-21
 // ==========================================
 
-const APP_VERSION = '1.8.1';
+const APP_VERSION = '1.9.0';
 const APP_BUILD_DATE = '2026-12-25';
 
 const KEYS = {
@@ -986,7 +1002,8 @@ const KEYS = {
       CONFIG_FIN: 'lele_agenda_config_financeira_v1',
       ULTIMO_BACKUP: 'lele_agenda_ultimo_backup_v1',
       AUTO_BACKUP: 'lele_agenda_auto_backup_v1',
-      ARQUIVO_MORTO_LOG: 'lele_agenda_arquivo_morto_log_v1'
+      ARQUIVO_MORTO_LOG: 'lele_agenda_arquivo_morto_log_v1',
+      CARTAO: 'lele_agenda_cartao_v1'
     };
 
     const GRADE_PADRAO = [
@@ -1129,11 +1146,11 @@ const firebaseConfig = {
   messagingSenderId: '370257866238',
   appId: '1:370257866238:web:ce60cdf09775752dd064af'
 };
-const SDK = 'https://www.gstatic.com/firebasejs/11.8.1';
+const SDK = 'https://www.gstatic.com/firebasejs/11.9.0';
 const PENDENTES = 'lele_agenda_pendentes_v1';
 const AUTORIZADO = 'lele_agenda_autorizado_v1';
 const COLECAO = 'agenda_lele';
-const CHAVES_NUVEM = () => [KEYS.CLIENTES, KEYS.SERVICOS, KEYS.GRADE, KEYS.PIX, KEYS.CATALOGO, KEYS.COMPRAS, KEYS.GASTOS, KEYS.CONFIG_FIN];
+const CHAVES_NUVEM = () => [KEYS.CLIENTES, KEYS.SERVICOS, KEYS.GRADE, KEYS.PIX, KEYS.CATALOGO, KEYS.COMPRAS, KEYS.GASTOS, KEYS.CONFIG_FIN, KEYS.CARTAO];
 let nuvem = null;      // preenchido depois do login autorizado
 let contadorEnvio = 0;
 
@@ -1159,6 +1176,36 @@ function agendarCopiaDoDia() {
     nuvem.fs.setDoc(nuvem.fs.doc(nuvem.db, COPIAS, dia), { day: dia, corte, json: JSON.stringify(payload), em: new Date().toISOString() })
       .catch(() => {});
   }, 3000);
+}
+
+// Cartão de visita: só o que vai para as clientes fica no documento público
+function preencherCartao() {
+  const c = readLS(KEYS.CARTAO, {});
+  document.getElementById('cartaoFone').value = c.fone || '';
+  document.getElementById('cartaoEndereco').value = c.endereco || '';
+  document.getElementById('cartaoPublicar').checked = Boolean(c.publicar);
+  document.getElementById('statusCartao').textContent = '';
+}
+
+async function salvarCartao() {
+  const aviso = document.getElementById('statusCartao');
+  const c = {
+    fone: document.getElementById('cartaoFone').value.trim(),
+    endereco: document.getElementById('cartaoEndereco').value.trim(),
+    publicar: document.getElementById('cartaoPublicar').checked
+  };
+  const digitos = c.fone.replace(/\D/g, '');
+  if (digitos && digitos.length < 10) { aviso.textContent = 'Confira o telefone: falta o DDD ou algum número.'; return; }
+  writeLS(KEYS.CARTAO, c);
+  if (!nuvem) { aviso.textContent = 'Sem internet: o cartão não foi publicado. Salve de novo com internet.'; return; }
+  aviso.textContent = 'Publicando...';
+  try {
+    await nuvem.fs.setDoc(nuvem.fs.doc(nuvem.db, 'cartao_publico', 'dados'),
+      { fone: c.fone, endereco: c.publicar ? c.endereco : '', em: new Date().toISOString() });
+    aviso.textContent = '✔ Cartão publicado.';
+  } catch {
+    aviso.textContent = '⚠️ Não publicou. Confira se a regra do cartão está no Firebase.';
+  }
 }
 
 async function listarCopiasNuvem() {
@@ -4170,7 +4217,8 @@ function montarPayloadBackup(meta = {}) {
       [KEYS.CATALOGO]: readLS(KEYS.CATALOGO, []),
       [KEYS.COMPRAS]: readLS(KEYS.COMPRAS, []),
       [KEYS.GASTOS]: readLS(KEYS.GASTOS, []),
-      [KEYS.CONFIG_FIN]: readLS(KEYS.CONFIG_FIN, {})
+      [KEYS.CONFIG_FIN]: readLS(KEYS.CONFIG_FIN, {}),
+      [KEYS.CARTAO]: readLS(KEYS.CARTAO, {})
     }
   };
 }
@@ -4465,6 +4513,7 @@ function renderModalBackupInfo() {
 function abrirModalBackupAvancado() {
   renderModalBackupInfo();
   listarCopiasNuvem();
+  preencherCartao();
   const m = document.getElementById('modalBackupAvancado');
   if (m) {
     m.classList.remove('hidden');

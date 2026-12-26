@@ -6,16 +6,95 @@
 <title>Lelê • Manicure e Pedicure</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Lelê • Manicure e Pedicure 💅">
-<meta property="og:description" content="Obrigada pela preferência!">
+<meta property="og:description" content="Atendimento a domicílio, com dedicação e carinho.">
 <meta property="og:url" content="https://helionas15-eng.github.io/Agenda-lele/cartao.html">
 <meta property="og:image" content="https://helionas15-eng.github.io/Agenda-lele/cartao-lele.jpg">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
-<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#fde8ea;color:#5b1a2b;font-family:sans-serif;text-align:center;padding:16px}img{width:min(100%,360px);border-radius:24px}</style>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fde8ea;color:#5b1a2b;font-family:system-ui,sans-serif;text-align:center;padding:16px;overflow-x:hidden}
+.cartao{max-width:380px;margin:0 auto;background:#fff;border-radius:18px;padding:14px 16px 20px;box-shadow:0 8px 24px rgba(91,26,43,.18)}
+.foto{position:relative;filter:drop-shadow(0 3px 5px rgba(91,26,43,.25))}
+.foto img{display:block;width:100%;aspect-ratio:1;clip-path:polygon(0 0,calc(100% - 54px) 0,100% 54px,100% 100%,0 100%);border-radius:12px}
+.dobra{position:absolute;top:0;right:0;width:54px;height:54px;background:linear-gradient(225deg,transparent 50%,#f3b9c4 50%,#fff 78%);border-bottom-left-radius:10px;filter:drop-shadow(-3px 3px 3px rgba(0,0,0,.25))}
+h1{font:italic 700 46px/1.1 Georgia,serif;margin-top:12px}
+h2{font-size:15px;letter-spacing:2px;text-transform:uppercase;color:#a8324f}
+.selo{display:inline-block;margin:10px 0;padding:6px 14px;border-radius:99px;background:#fde8ea;font-weight:700}
+p{font-size:15px;line-height:1.5;margin-top:10px}
+.chamada{font-weight:800;font-size:17px;color:#a8324f}
+#fone{font-size:24px;font-weight:800;margin-top:14px}
+#endereco{font-weight:600}
+a.botao,button{display:block;width:100%;margin-top:10px;padding:13px;border:0;border-radius:12px;font:800 16px system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.zap{background:#128c4a;color:#fff}.ligar,.mapa{background:#a8324f;color:#fff}
+button{background:#fff;color:#5b1a2b;border:2px solid #a8324f;max-width:380px;margin:14px auto 0}
+.dica{font-size:12px;opacity:.75}
+[hidden]{display:none!important}
+#folha{display:none}
+@media print{
+ @page{size:A4;margin:10mm}
+ body{background:#fff;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .tela{display:none}
+ #folha{display:grid;grid-template-columns:repeat(2,90mm);grid-auto-rows:50mm;gap:4mm;justify-content:center}
+ .mini{display:flex;align-items:center;gap:3mm;padding:3mm;border:.3mm dashed #c98a97;border-radius:3mm;background:#fde8ea;overflow:hidden;break-inside:avoid;text-align:left}
+ .mini img{width:32mm;height:32mm;border-radius:3mm}
+ .mini b{display:block;font:italic 700 20pt Georgia,serif}
+ .mini span{display:block;font-size:7.5pt;line-height:1.35}
+ .mini strong{display:block;font-size:11pt;margin-top:1mm}
+}
+</style>
 </head>
 <body>
-<img src="cartao-lele.jpg" alt="Desenho da Lelê">
-<h1>Lelê 💅</h1>
-<p>Manicure e Pedicure<br>Obrigada pela preferência!</p>
+<main class="tela">
+  <div class="cartao">
+    <div class="foto"><img src="cartao-lele.jpg" alt="Desenho da Lelê"><div class="dobra"></div></div>
+    <h1>Lelê</h1>
+    <h2>Manicure e Pedicure</h2>
+    <div class="selo">🏠 Atendimento a domicílio</div>
+    <p>Unhas feitas com capricho, carinho e aquela atenção que faz toda a diferença.</p>
+    <p>Uma história que começou há muito tempo, com vontade de aprender e um sorriso no rosto. De lá para cá vieram muitos cursos, muita prática e muitas amizades, e a Lelê se tornou querida na cidade pelo cuidado em cada detalhe.</p>
+    <p class="chamada">Marque o seu horário. Você merece! 💅</p>
+    <div id="contato" hidden>
+      <div id="fone"></div>
+      <a class="botao zap" id="zap">💬 Chamar no WhatsApp</a>
+      <a class="botao ligar" id="ligar">📞 Ligar</a>
+    </div>
+    <div id="local" hidden>
+      <p id="endereco"></p>
+      <a class="botao mapa" id="mapa" target="_blank" rel="noopener">📍 Ver no mapa</a>
+    </div>
+  </div>
+  <button type="button" onclick="window.print()">🖨️ Imprimir cartões de visita</button>
+  <p class="dica">Para imprimir, abra esta página no Chrome. Saem 8 cartões em uma folha A4.</p>
+</main>
+<div id="folha"></div>
+<script>
+const URL_DADOS = 'https://firestore.googleapis.com/v1/projects/agenda-lele/databases/(default)/documents/cartao_publico/dados?key=AIzaSyAGl74Mh4UQJ8NdxCH7d-RoDvcPRH9KxYI';
+const el = id => document.getElementById(id);
+function folha(fone, endereco) {
+  el('folha').innerHTML = '';
+  for (let i = 0; i < 8; i++) {
+    const c = document.createElement('div');
+    c.className = 'mini';
+    c.innerHTML = '<img src="cartao-lele.jpg" alt=""><div><b>Lelê</b><span>MANICURE E PEDICURE</span><span>🏠 Atendimento a domicílio</span><span>Feito com dedicação e carinho 💅</span><strong></strong><span class="e"></span></div>';
+    c.querySelector('strong').textContent = fone ? '📱 ' + fone : '';
+    c.querySelector('.e').textContent = endereco ? '📍 ' + endereco : '';
+    el('folha').appendChild(c);
+  }
+}
+function mostrar(fone, endereco) {
+  let n = fone.replace(/\D/g, '');
+  if (n.length > 11 && n.startsWith('55')) n = n.slice(2);
+  el('contato').hidden = !n;
+  if (n) { el('fone').textContent = fone; el('zap').href = 'https://wa.me/55' + n; el('ligar').href = 'tel:+55' + n; }
+  el('local').hidden = !endereco;
+  if (endereco) { el('endereco').textContent = '📍 ' + endereco; el('mapa').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(endereco); }
+  folha(fone, endereco);
+}
+mostrar('', '');
+fetch(URL_DADOS, { cache: 'no-store' }).then(r => r.ok ? r.json() : null)
+  .then(d => d && mostrar(d.fields?.fone?.stringValue || '', d.fields?.endereco?.stringValue || ''))
+  .catch(() => {});
+</script>
 </body>
 </html>
