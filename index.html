@@ -1,4 +1,4 @@
-<!-- Agenda Manicure Lelê — Versão 1.9.0 | Arquivo: index.html -->
+<!-- Agenda Manicure Lelê — Versão 1.10.0 | Arquivo: index.html -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -153,7 +153,7 @@ input, select { max-width: 100%; min-width: 0; }
         />
         <span id="fallbackEmojiLele" class="hidden text-2xl">💅</span>
         <h1 class="font-extrabold text-xl sm:text-2xl text-emerald-100 tracking-tight">Agenda Manicure Lelê</h1>
-        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.9.0">v1.9.0</span>
+        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.10.0">v1.10.0</span>
       </div>
       <p id="statusNuvem" class="text-[11px] font-bold text-amber-200"></p>
     </div>
@@ -186,6 +186,7 @@ input, select { max-width: 100%; min-width: 0; }
           <button type="button" onclick="abrirVagas()" class="px-4 py-1.5 text-sm font-extrabold rounded-lg bg-emerald-700 text-white">📆 Vagas</button>
         </div>
         <div id="fitaSemanal" class="grid grid-cols-7 gap-1 text-center"></div>
+        <button type="button" onclick="abrirEnvioCartao()" class="w-full py-2 text-sm font-extrabold rounded-lg bg-pink-700 text-white">📇 Enviar meu cartão</button>
       </div>
 
       <button type="button" id="avisoDoDia" class="hidden w-full py-2 rounded-xl bg-amber-100 border-2 border-amber-400 text-amber-950 text-xs font-extrabold" onclick="document.getElementById('avisosDoDia').scrollIntoView({behavior:'smooth'})"></button>
@@ -848,6 +849,19 @@ input, select { max-width: 100%; min-width: 0; }
     </div>
   </div>
 
+  <div id="modalEnvioCartao" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-3" style="z-index:45">
+    <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl">
+      <h3 class="font-extrabold text-base text-pink-900">📇 Enviar meu cartão</h3>
+      <label class="block text-sm font-bold text-slate-700">WhatsApp de quem vai receber (com DDD)
+        <input type="tel" id="envioFone" placeholder="(18) 99999-9999" class="w-full border-2 border-pink-300 rounded-lg px-3 py-2 text-base font-bold" />
+      </label>
+      <button type="button" onclick="enviarCartaoWhatsApp()" class="w-full py-3 rounded-xl bg-emerald-700 text-white font-extrabold text-sm">💬 Enviar para este número</button>
+      <button type="button" onclick="compartilharCartao()" class="w-full py-2.5 rounded-xl border-2 border-pink-700 text-pink-900 font-extrabold text-sm">📤 Escolher contato ou outro app</button>
+      <p id="statusEnvio" class="text-xs font-bold text-rose-700"></p>
+      <button type="button" onclick="fecharEnvioCartao()" class="w-full py-2 rounded-lg bg-slate-200 text-slate-800 font-bold text-xs">Fechar</button>
+    </div>
+  </div>
+
   <!-- MODAL CHAVES PIX -->
   <div id="modalPix" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-3 z-50">
     <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-xl">
@@ -987,7 +1001,7 @@ input, select { max-width: 100%; min-width: 0; }
 // Atualizado em: 2026-12-21
 // ==========================================
 
-const APP_VERSION = '1.9.0';
+const APP_VERSION = '1.10.0';
 const APP_BUILD_DATE = '2026-12-25';
 
 const KEYS = {
@@ -1146,7 +1160,7 @@ const firebaseConfig = {
   messagingSenderId: '370257866238',
   appId: '1:370257866238:web:ce60cdf09775752dd064af'
 };
-const SDK = 'https://www.gstatic.com/firebasejs/11.9.0';
+const SDK = 'https://www.gstatic.com/firebasejs/11.10.0';
 const PENDENTES = 'lele_agenda_pendentes_v1';
 const AUTORIZADO = 'lele_agenda_autorizado_v1';
 const COLECAO = 'agenda_lele';
@@ -4638,6 +4652,34 @@ function avisarAtraso(minutos) {
 }
 setInterval(atualizarAvisoProximo, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) atualizarAvisoProximo(); });
+
+// Envio do cartão de visita (quem recebe não precisa estar cadastrado)
+const TEXTO_CARTAO = 'Oi! Aqui é a Lelê, manicure e pedicure, com atendimento a domicílio. 💅\nSegue o meu cartão. Quando quiser marcar um horário, é só me chamar!';
+function abrirEnvioCartao() {
+  document.getElementById('envioFone').value = '';
+  document.getElementById('statusEnvio').textContent = '';
+  const m = document.getElementById('modalEnvioCartao');
+  m.classList.remove('hidden'); m.classList.add('flex');
+}
+function fecharEnvioCartao() {
+  const m = document.getElementById('modalEnvioCartao');
+  m.classList.add('hidden'); m.classList.remove('flex');
+}
+function abrirWhatsAppCartao(fone) {
+  window.open(`https://wa.me/${fone}?text=${encodeURIComponent(TEXTO_CARTAO + '\n' + LINK_CARTAO)}`, '_blank');
+}
+function enviarCartaoWhatsApp() {
+  let n = document.getElementById('envioFone').value.replace(/\D/g, '').replace(/^0+/, '');
+  if (n.length > 11 && n.startsWith('55')) n = n.slice(2);
+  if (n.length < 10 || n.length > 11) { document.getElementById('statusEnvio').textContent = 'Digite o número com o DDD.'; return; }
+  abrirWhatsAppCartao('55' + n);
+  fecharEnvioCartao();
+}
+async function compartilharCartao() {
+  if (!navigator.share) { abrirWhatsAppCartao(''); return fecharEnvioCartao(); }
+  try { await navigator.share({ text: TEXTO_CARTAO, url: LINK_CARTAO }); fecharEnvioCartao(); }
+  catch (e) { if (e.name !== 'AbortError') abrirWhatsAppCartao(''); }
+}
 
 function vagasDoDia(dia) {
   const grade = readLS(KEYS.GRADE, GRADE_PADRAO);

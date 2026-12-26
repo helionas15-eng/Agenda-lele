@@ -64,6 +64,7 @@ button{background:#fff;color:#5b1a2b;border:2px solid #a8324f;max-width:380px;ma
       <a class="botao mapa" id="mapa" target="_blank" rel="noopener">📍 Ver no mapa</a>
     </div>
   </div>
+  <button type="button" onclick="compartilhar()">📤 Compartilhar este cartão</button>
   <button type="button" onclick="window.print()">🖨️ Imprimir cartões de visita</button>
   <p class="dica">Para imprimir, abra esta página no Chrome. Saem 8 cartões em uma folha A4.</p>
 </main>
@@ -71,6 +72,13 @@ button{background:#fff;color:#5b1a2b;border:2px solid #a8324f;max-width:380px;ma
 <script>
 const URL_DADOS = 'https://firestore.googleapis.com/v1/projects/agenda-lele/databases/(default)/documents/cartao_publico/dados?key=AIzaSyAGl74Mh4UQJ8NdxCH7d-RoDvcPRH9KxYI';
 const el = id => document.getElementById(id);
+async function compartilhar() {
+  const url = location.origin + location.pathname;
+  const zap = () => window.open('https://wa.me/?text=' + encodeURIComponent('Lelê • Manicure e Pedicure 💅\n' + url), '_blank');
+  if (!navigator.share) return zap();
+  try { await navigator.share({ title: 'Lelê • Manicure e Pedicure', url }); }
+  catch (e) { if (e.name !== 'AbortError') zap(); }
+}
 function folha(fone, endereco) {
   el('folha').innerHTML = '';
   for (let i = 0; i < 8; i++) {
