@@ -1,4 +1,4 @@
-<!-- Agenda Manicure Lelê — Versão 1.20.0 | Arquivo: index.html -->
+<!-- Agenda Manicure Lelê — Versão 1.22.0 | Arquivo: index.html -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -153,7 +153,7 @@ input, select { max-width: 100%; min-width: 0; }
         />
         <span id="fallbackEmojiLele" class="hidden text-2xl">💅</span>
         <h1 class="font-extrabold text-xl sm:text-2xl text-emerald-100 tracking-tight">Agenda Manicure Lelê</h1>
-        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.20.0">v1.20.0</span>
+        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.22.0">v1.22.0</span>
       </div>
       <p id="statusNuvem" class="text-[11px] font-bold text-amber-200"></p>
     </div>
@@ -194,6 +194,8 @@ input, select { max-width: 100%; min-width: 0; }
 
       <div id="situacaoAgora" class="rounded-xl border-2 p-2 text-sm font-extrabold text-center"></div>
 
+      <button type="button" id="btnCalcularAtraso" onclick="abrirAtraso()" class="hidden w-full py-2 rounded-lg bg-slate-800 text-white text-sm font-extrabold">⏱️ Quanto vou atrasar?</button>
+
       <div id="avisoPendentes" class="hidden rounded-xl bg-orange-50 border-2 border-orange-500 p-2 space-y-2"></div>
 
       <div id="avisoProximo" class="hidden rounded-xl bg-sky-50 border-2 border-sky-500 p-2 space-y-1.5">
@@ -202,10 +204,12 @@ input, select { max-width: 100%; min-width: 0; }
           <button type="button" onclick="dispensarProximo()" class="px-2 text-lg font-bold text-sky-900" aria-label="Fechar aviso">✕</button>
         </div>
         <button type="button" id="btnAtraso" onclick="document.getElementById('opcoesAtraso').classList.toggle('hidden')" class="w-full py-2 rounded-lg bg-sky-700 text-white text-sm font-extrabold">Avisar que vou atrasar</button>
-        <div id="opcoesAtraso" class="hidden grid grid-cols-3 gap-2">
+        <div id="opcoesAtraso" class="hidden grid grid-cols-5 gap-1.5">
           <button type="button" onclick="avisarAtraso(10)" class="py-2 rounded-lg bg-white border-2 border-sky-600 text-sky-950 text-sm font-extrabold">10 min</button>
           <button type="button" onclick="avisarAtraso(20)" class="py-2 rounded-lg bg-white border-2 border-sky-600 text-sky-950 text-sm font-extrabold">20 min</button>
           <button type="button" onclick="avisarAtraso(30)" class="py-2 rounded-lg bg-white border-2 border-sky-600 text-sky-950 text-sm font-extrabold">30 min</button>
+          <button type="button" onclick="avisarAtraso(40)" class="py-2 rounded-lg bg-white border-2 border-sky-600 text-sky-950 text-sm font-extrabold">40 min</button>
+          <button type="button" onclick="avisarOutroTempo()" class="py-2 rounded-lg bg-white border-2 border-sky-600 text-sky-950 text-sm font-extrabold">Outro</button>
         </div>
       </div>
 
@@ -608,6 +612,7 @@ input, select { max-width: 100%; min-width: 0; }
           <select id="agClienteNome" onchange="atualizarHistoricoCliente()" class="w-full border rounded-lg px-2.5 py-1.5 bg-white font-semibold">
             <option value="">Selecione a cliente...</option>
           </select>
+          <p id="avisoBloqueio" class="hidden mt-1 rounded-lg bg-rose-100 border-2 border-rose-500 text-rose-900 text-xs font-extrabold p-2"></p>
         </div>
 
         <div class="grid grid-cols-2 gap-2">
@@ -780,6 +785,16 @@ input, select { max-width: 100%; min-width: 0; }
         <a href="https://lele-manicure.github.io/?imprimir=1" target="_blank" rel="noopener" class="block text-center underline font-bold text-pink-900">Ver e imprimir o cartão</a>
       </div>
 
+      <div class="bg-slate-50 border-2 border-slate-300 rounded-xl p-3 space-y-2">
+        <p class="font-extrabold text-slate-900 text-sm">⏱️ Parâmetros</p>
+        <label class="block font-semibold text-slate-700">Minutos de percurso entre uma cliente e outra
+          <input type="number" inputmode="numeric" min="0" max="180" id="paramPercurso" onchange="guardarParametros()" class="w-full border rounded-lg px-2.5 py-2 text-sm font-bold" />
+        </label>
+        <label class="flex items-center gap-2 font-bold text-slate-900">
+          <input type="checkbox" id="paramReagendar" onchange="guardarParametros()" class="w-5 h-5" /> Recalcular a agenda por atraso ou adiantamento
+        </label>
+      </div>
+
       <div id="caixaPastaBackup" class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2">
         <p class="font-bold text-emerald-950">Pasta de Backup no Aparelho / PC</p>
         <p id="statusPastaBackupAgenda" class="text-[11px] text-emerald-800">Nenhuma pasta vinculada (salvando na pasta Downloads).</p>
@@ -864,6 +879,35 @@ input, select { max-width: 100%; min-width: 0; }
         <button type="button" id="btnEnviarHorarios" onclick="enviarHorarios()" class="w-full py-3 rounded-xl bg-emerald-700 text-white text-sm font-extrabold"></button>
       </div>
       <button type="button" onclick="fecharVagas()" class="w-full py-2 rounded-lg bg-slate-200 text-slate-800 font-bold text-xs">Fechar</button>
+    </div>
+  </div>
+
+  <div id="modalAtraso" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-3" style="z-index:45">
+    <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl max-h-[92vh] overflow-y-auto text-sm">
+      <h3 class="font-extrabold text-base text-emerald-950">⏱️ Atraso de hoje</h3>
+      <label class="block font-bold text-slate-700">Vou ficar livre às
+        <input type="time" id="atrasoFim" onchange="pintarAtraso()" class="w-full border-2 border-emerald-300 rounded-lg px-3 py-2 font-extrabold" />
+      </label>
+      <div id="listaAtraso" class="space-y-2"></div>
+      <button type="button" onclick="fecharAtraso()" class="w-full py-2 rounded-lg bg-slate-200 text-slate-800 font-bold">Fechar</button>
+    </div>
+  </div>
+
+  <div id="modalBloqueio" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-3" style="z-index:85">
+    <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl text-sm">
+      <h3 id="tituloBloqueio" class="font-extrabold text-base text-rose-900"></h3>
+      <select id="bloqMotivo" class="w-full border-2 rounded-lg px-2.5 py-2">
+        <option value="">Escolha o motivo...</option>
+        <option>Cancelamentos ou faltas seguidas</option>
+        <option>Falta de pagamento</option>
+        <option>Não quero mais atender</option>
+        <option>Desrespeito ou problema no atendimento</option>
+        <option>Inativa: parou de vir ou se mudou</option>
+        <option>Outro motivo</option>
+      </select>
+      <input type="text" id="bloqObs" placeholder="Observação (obrigatória em Outro motivo)" class="w-full border-2 rounded-lg px-2.5 py-2" />
+      <button type="button" onclick="confirmarBloqueio()" class="w-full py-2 rounded-lg bg-rose-700 text-white font-extrabold">🚫 Bloquear</button>
+      <button type="button" onclick="fecharBloqueio()" class="w-full py-2 rounded-lg bg-slate-200 text-slate-800 font-bold">Voltar</button>
     </div>
   </div>
 
@@ -1019,7 +1063,7 @@ input, select { max-width: 100%; min-width: 0; }
 // Atualizado em: 2026-12-21
 // ==========================================
 
-const APP_VERSION = '1.20.0';
+const APP_VERSION = '1.22.0';
 const APP_BUILD_DATE = '2026-12-25';
 
 const KEYS = {
@@ -1035,7 +1079,8 @@ const KEYS = {
       ULTIMO_BACKUP: 'lele_agenda_ultimo_backup_v1',
       AUTO_BACKUP: 'lele_agenda_auto_backup_v1',
       ARQUIVO_MORTO_LOG: 'lele_agenda_arquivo_morto_log_v1',
-      CARTAO: 'lele_agenda_cartao_v1'
+      CARTAO: 'lele_agenda_cartao_v1',
+      PARAM: 'lele_agenda_parametros_v1'
     };
 
     const GRADE_PADRAO = [
@@ -1182,7 +1227,7 @@ const SDK = 'https://www.gstatic.com/firebasejs/11.6.0';
 const PENDENTES = 'lele_agenda_pendentes_v1';
 const AUTORIZADO = 'lele_agenda_autorizado_v1';
 const COLECAO = 'agenda_lele';
-const CHAVES_NUVEM = () => [KEYS.CLIENTES, KEYS.SERVICOS, KEYS.GRADE, KEYS.PIX, KEYS.CATALOGO, KEYS.COMPRAS, KEYS.GASTOS, KEYS.CONFIG_FIN, KEYS.CARTAO];
+const CHAVES_NUVEM = () => [KEYS.CLIENTES, KEYS.SERVICOS, KEYS.GRADE, KEYS.PIX, KEYS.CATALOGO, KEYS.COMPRAS, KEYS.GASTOS, KEYS.CONFIG_FIN, KEYS.CARTAO, KEYS.PARAM];
 let nuvem = null;      // preenchido depois do login autorizado
 let contadorEnvio = 0;
 
@@ -2048,6 +2093,19 @@ function confirmarAgendamento(e) {
         if (origem.hora !== horaNova) reagendadoDe = origem.hora;
         reagendadoPara = horaNova;
         delete ags[origem.data]?.[origem.hora];
+      }
+      if (statusAtual === 'AGENDADO' || statusAtual === 'ENCAIXE') {
+        const antes = origem ? readLS(KEYS.AGENDAMENTOS, {})[origem.data]?.[origem.hora] : null;
+        const mudouCliente = !antes || antes.clienteNome !== clienteNome;
+        const bloqueio = bloqueioDe(clienteNome);
+        if (bloqueio && (!origem || mudouLugar || mudouCliente))
+          return alert(`🚫 Não dá para marcar. ${textoBloqueio(clienteNome, bloqueio)}\n\nPara atender de novo, desbloqueie em 👩 Clientes.`);
+        const mudouServicos = !antes || String(antes.servicos || []) !== String(servicos);
+        if (!origem || mudouLugar || mudouServicos) {
+          const novo = { clienteNome, servicos, local: document.getElementById('agLocal')?.value };
+          const aviso = conflitoDeHorario(dataStr, horaNova, novo, origem);
+          if (aviso && !confirm(aviso + '\n\nSalvar assim mesmo?')) return;
+        }
       }
       writeLS(KEYS.GRADE, grade);
 
@@ -3201,6 +3259,7 @@ function renderRepo() {
           ${foneLimpo ? `<a href="https://wa.me/55${foneLimpo}" target="_blank" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">💬 WhatsApp</a>` : ''}
           ${destino ? `<button type="button" onclick="abrirMapsPorDestino('${destino}')" class="px-2.5 py-1 rounded-lg bg-sky-700 text-white text-[11px] font-bold">🗺️ Maps</button>` : ''}
           ${destino ? `<button type="button" onclick="abrirWazePorDestino('${destino}')" class="px-2.5 py-1 rounded-lg bg-cyan-700 text-white text-[11px] font-bold">🚗 Waze</button>` : ''}
+          ${botaoBloqueio(cli)}
           <button type="button" onclick="editarCliente('${cli.id}')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold">✏️ Editar</button>
           <button type="button" onclick="excluirCliente('${cli.id}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 border border-rose-300 text-[11px] font-bold">🗑️ Excluir</button>
         </div>
@@ -3221,12 +3280,14 @@ function renderRepo() {
     <div class="py-2 flex items-center justify-between gap-2">
       <div>
         <button type="button" onclick="selecionarClienteCadastro('${c.id}')" class="font-extrabold text-[#022c22] hover:underline text-left">${c.nome}</button>
+        ${seloBloqueio(c)}
         <p class="text-slate-700">${c.fone || 'Sem WhatsApp'} • ${c.endereco || 'Sem endereço'}</p>
         ${linhaAniv}
         ${linhaGps}
         ${botoesLoc}
       </div>
       <div class="flex items-center gap-1 shrink-0">
+        ${botaoBloqueio(c)}
         <button type="button" onclick="editarCliente('${c.id}')" class="px-2 py-1 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-bold" title="Editar cliente">✏️ Editar</button>
         <button type="button" onclick="excluirCliente('${c.id}')" class="text-rose-700 font-extrabold px-2" title="Excluir cliente">✕</button>
       </div>
@@ -4702,6 +4763,14 @@ function avisarAtraso(minutos) {
   window.open(`https://wa.me/${fone ? '55' + fone : ''}?text=${encodeURIComponent(msg)}`, '_blank');
 }
 setInterval(atualizarAvisoProximo, 30000);
+function pedirMinutos(sugestao) {
+  const r = prompt('Atraso de quantos minutos?', sugestao || 40);
+  if (r === null) return 0;
+  const n = parseInt(r, 10);
+  if (!(n > 0 && n <= 600)) { alert('Digite só o número de minutos, por exemplo 40.'); return 0; }
+  return n;
+}
+function avisarOutroTempo() { const n = pedirMinutos(); if (n) avisarAtraso(n); }
 
 // Atendimentos cujo horário passou há 15 min e continuam sem resposta (últimos 30 dias)
 function atendimentosPendentes() {
@@ -4793,6 +4862,171 @@ function foneDaCliente(nome) {
   return (cli?.fone || '').replace(/\D/g, '');
 }
 
+// ===== Parâmetros, bloqueio de cliente e atraso =====
+function parametros() {
+  const p = readLS(KEYS.PARAM, {}) || {};
+  return { percurso: Number.isFinite(p.percurso) ? p.percurso : 10, reagendar: p.reagendar !== false };
+}
+function pintarParametros() {
+  const p = parametros();
+  if (document.activeElement?.id !== 'paramPercurso') document.getElementById('paramPercurso').value = p.percurso;
+  document.getElementById('paramReagendar').checked = p.reagendar;
+  document.getElementById('btnCalcularAtraso').classList.toggle('hidden', !p.reagendar);
+}
+function guardarParametros() {
+  const n = parseInt(document.getElementById('paramPercurso').value, 10);
+  writeLS(KEYS.PARAM, { percurso: n >= 0 ? Math.min(n, 180) : 10, reagendar: document.getElementById('paramReagendar').checked });
+  pintarParametros();
+}
+
+const clientePorNome = nome => readLS(KEYS.CLIENTES, []).find(c => c.nome.toLowerCase() === (nome || '').toLowerCase());
+const bloqueioDe = nome => clientePorNome(nome)?.bloqueio || null;
+const dataHoraBR = iso => new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+const semHtml = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const textoBloqueio = (nome, b) => `${nome} está bloqueada desde ${dataHoraBR(b.em)}. Motivo: ${b.motivo}${b.obs ? ' (' + b.obs + ')' : ''}.`;
+const seloBloqueio = c => c.bloqueio ? `<p class="text-rose-800 font-extrabold">🚫 Bloqueada em ${dataHoraBR(c.bloqueio.em)}: ${semHtml(c.bloqueio.motivo)}${c.bloqueio.obs ? ' (' + semHtml(c.bloqueio.obs) + ')' : ''}</p>` : '';
+const botaoBloqueio = c => c.bloqueio
+  ? `<button type="button" onclick="desbloquearCliente('${c.id}')" class="px-2 py-1 rounded bg-emerald-700 text-white text-[10px] font-bold">🔓 Desbloquear</button>`
+  : `<button type="button" onclick="abrirBloqueio('${c.id}')" class="px-2 py-1 rounded bg-rose-700 text-white text-[10px] font-bold">🚫 Bloquear</button>`;
+let bloqueandoId = null;
+function abrirBloqueio(id) {
+  const c = readLS(KEYS.CLIENTES, []).find(x => x.id === id);
+  if (!c) return;
+  bloqueandoId = id;
+  document.getElementById('tituloBloqueio').textContent = `Bloquear ${c.nome}`;
+  document.getElementById('bloqMotivo').value = '';
+  document.getElementById('bloqObs').value = '';
+  const m = document.getElementById('modalBloqueio'); m.classList.remove('hidden'); m.classList.add('flex');
+}
+function fecharBloqueio() { const m = document.getElementById('modalBloqueio'); m.classList.add('hidden'); m.classList.remove('flex'); }
+function mudarBloqueio(id, bloqueio, registro) {
+  const clientes = readLS(KEYS.CLIENTES, []);
+  const c = clientes.find(x => x.id === id);
+  if (!c) return;
+  if (bloqueio) c.bloqueio = bloqueio; else delete c.bloqueio;
+  c.historicoBloqueio = [...(c.historicoBloqueio || []), registro];
+  writeLS(KEYS.CLIENTES, clientes);
+  renderRepo();
+  if (typeof fecharFichaClienteSelecionado === 'function') fecharFichaClienteSelecionado();
+}
+function confirmarBloqueio() {
+  const motivo = document.getElementById('bloqMotivo').value, obs = document.getElementById('bloqObs').value.trim();
+  if (!motivo) return alert('Escolha o motivo do bloqueio.');
+  if (motivo === 'Outro motivo' && !obs) return alert('Escreva qual é o motivo.');
+  const em = new Date().toISOString();
+  mudarBloqueio(bloqueandoId, { motivo, obs, em }, { acao: 'bloqueio', motivo, obs, em });
+  fecharBloqueio();
+  const nome = readLS(KEYS.CLIENTES, []).find(c => c.id === bloqueandoId)?.nome;
+  const futuros = Object.entries(readLS(KEYS.AGENDAMENTOS, {})).filter(([d]) => d >= hojeISO())
+    .flatMap(([d, dia]) => Object.entries(dia).filter(([, a]) => a.clienteNome === nome && ['AGENDADO', 'ENCAIXE'].includes(a.status)).map(([h]) => `${formatarDataBR(d)} às ${h}`));
+  if (futuros.length) alert(`Atenção: ${nome} ainda tem horário marcado em ${futuros.join(', ')}. Cancele pela ficha, se for o caso.`);
+}
+function desbloquearCliente(id) {
+  const c = readLS(KEYS.CLIENTES, []).find(x => x.id === id);
+  if (!c) return;
+  const obs = prompt(`Desbloquear ${c.nome}? Se quiser, escreva o porquê (pode deixar em branco):`, '');
+  if (obs === null) return;
+  mudarBloqueio(id, null, { acao: 'desbloqueio', obs: obs.trim(), em: new Date().toISOString() });
+}
+const historicoOriginal = atualizarHistoricoCliente;
+atualizarHistoricoCliente = function () {
+  historicoOriginal();
+  const nome = document.getElementById('agClienteNome').value.trim();
+  const b = bloqueioDe(nome), el = document.getElementById('avisoBloqueio');
+  el.classList.toggle('hidden', !b);
+  el.textContent = b ? '🚫 ' + textoBloqueio(nome, b) : '';
+};
+
+const emMinutos = h => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
+const emHora = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const percursoEntre = (a, b) => !a || a.clienteNome === b.clienteNome || (a.local === 'Salão da Lelê' && b.local === 'Salão da Lelê') ? 0 : parametros().percurso;
+const ativo = a => a.clienteNome && ['AGENDADO', 'ENCAIXE'].includes(a.status || 'AGENDADO');
+function conflitoDeHorario(data, hora, novo, origem) {
+  const dia = readLS(KEYS.AGENDAMENTOS, {})[data] || {};
+  const inicio = emMinutos(hora), fim = inicio + duracaoDe(novo);
+  const batem = Object.keys(dia).sort().filter(h => h !== hora && !(origem && origem.data === data && origem.hora === h) && ativo(dia[h]))
+    .filter(h => inicio < emMinutos(h) + duracaoDe(dia[h]) + percursoEntre(dia[h], novo) && emMinutos(h) < fim + percursoEntre(novo, dia[h]));
+  if (!batem.length) return '';
+  return `⏱️ Os horários se atropelam.\nEste atendimento vai das ${hora} até perto das ${emHora(fim)}.\n` +
+    batem.map(h => `${dia[h].clienteNome}: ${h} até ${emHora(emMinutos(h) + duracaoDe(dia[h]))}`).join('\n') +
+    `\nPercurso considerado: ${parametros().percurso} min.`;
+}
+
+function calcularAtraso(fim) {
+  const dia = readLS(KEYS.AGENDAMENTOS, {})[hojeISO()] || {};
+  const agora = emMinutos(horaAtualHHMM());
+  const lista = Object.keys(dia).sort().filter(h => ativo(dia[h])).map(h => ({ hora: h, ...dia[h] }));
+  const atual = lista.filter(a => emMinutos(a.hora) <= agora).pop();
+  const sugerido = atual ? Math.max(agora, emMinutos(atual.hora) + duracaoDe(atual)) : agora;
+  let livre = fim ? emMinutos(fim) : sugerido, anterior = atual;
+  const proximos = lista.filter(a => emMinutos(a.hora) > (atual ? emMinutos(atual.hora) : agora - 1)).map((a, i) => {
+    const marcado = emMinutos(a.hora);
+    const chegada = Math.ceil((livre + percursoEntre(anterior, a)) / 5) * 5;
+    const previsto = Math.max(marcado, chegada);
+    livre = previsto + duracaoDe(a); anterior = a;
+    return { ...a, atraso: previsto - marcado, previsto: emHora(previsto), cabe: previsto < 1440,
+      adiantar: i === 0 && marcado - chegada >= 15 && chegada > agora ? emHora(chegada) : '' };
+  });
+  return { sugerido: emHora(Math.min(sugerido, 1439)), proximos };
+}
+function abrirAtraso() {
+  document.getElementById('atrasoFim').value = calcularAtraso().sugerido;
+  pintarAtraso();
+  const m = document.getElementById('modalAtraso'); m.classList.remove('hidden'); m.classList.add('flex');
+}
+function fecharAtraso() { const m = document.getElementById('modalAtraso'); m.classList.add('hidden'); m.classList.remove('flex'); }
+function pintarAtraso() {
+  const box = document.getElementById('listaAtraso');
+  box.textContent = '';
+  const criar = (tag, classe, texto) => { const e = document.createElement(tag); e.className = classe; if (texto) e.textContent = texto; return e; };
+  const { proximos } = calcularAtraso(document.getElementById('atrasoFim').value);
+  if (!proximos.length) return box.append(criar('p', 'font-bold text-slate-600', 'Não há mais clientes hoje.'));
+  box.append(criar('p', 'text-base font-extrabold text-slate-900', proximos[0].atraso
+    ? `Próxima cliente: atraso de uns ${proximos[0].atraso} min` : 'Próxima cliente: no horário ✔'));
+  proximos.forEach(a => {
+    const novo = a.atraso ? a.previsto : a.adiantar;
+    const item = criar('div', `rounded-lg border-2 p-2 space-y-1.5 ${a.atraso ? 'border-orange-400 bg-orange-50' : 'border-emerald-300'}`);
+    item.append(criar('p', 'font-bold', !a.cabe ? `${a.clienteNome}, ${a.hora}: não cabe mais hoje`
+      : a.atraso ? `${a.clienteNome}: ${a.hora} → previsão ${a.previsto} (+${a.atraso} min)`
+      : a.adiantar ? `${a.clienteNome}: ${a.hora}. Dá para adiantar para ${a.adiantar}` : `${a.clienteNome}: ${a.hora}, no horário ✔`));
+    if (novo && a.cabe) {
+      const linha = criar('div', 'grid grid-cols-2 gap-1.5');
+      const perguntar = criar('button', 'py-2 rounded-lg bg-emerald-600 text-white text-xs font-extrabold', '💬 Perguntar');
+      perguntar.type = 'button'; perguntar.onclick = () => perguntarNovoHorario(a.clienteNome, a.hora, novo);
+      const mudar = criar('button', 'py-2 rounded-lg bg-slate-800 text-white text-xs font-extrabold', `✔ Mudar para ${novo}`);
+      mudar.type = 'button'; mudar.onclick = () => mudarHorarioDeHoje(a.hora, novo);
+      linha.append(perguntar, mudar); item.append(linha);
+    }
+    const avisar = criar('button', 'w-full py-2 rounded-lg bg-sky-700 text-white text-xs font-extrabold', '⏰ Avisar atraso (escolher o tempo)');
+    avisar.type = 'button'; avisar.onclick = () => avisarAtrasoDe(a.clienteNome, a.hora, a.atraso);
+    item.append(avisar);
+    box.append(item);
+  });
+}
+function avisarAtrasoDe(nome, hora, sugestao) {
+  const n = pedirMinutos(sugestao);
+  if (!n) return;
+  const fone = foneDaCliente(nome);
+  const msg = `Oi, ${nome}! Estou atrasada. Daqui uns ${n} minutos, mais ou menos, eu te atendo (seu horário era às ${hora}). Desculpe e obrigada por esperar! 💅\nBeijos, Lelê`;
+  window.open(`https://wa.me/${fone ? '55' + fone : ''}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+function perguntarNovoHorario(nome, de, para) {
+  const fone = foneDaCliente(nome);
+  const msg = `Oi, ${nome}! Sobre o seu horário de hoje às ${de}: a previsão é eu chegar perto das ${para}. Fica bom para você?\nBeijos, Lelê\n${LINK_CARTAO}`;
+  window.open(`https://wa.me/${fone ? '55' + fone : ''}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+function mudarHorarioDeHoje(de, para) {
+  const data = hojeISO(), ags = readLS(KEYS.AGENDAMENTOS, {});
+  const ficha = ags[data]?.[de];
+  if (!ficha) return;
+  if (ags[data][para]) return alert(`Já existe uma ficha às ${para}. Mude primeiro essa ficha e depois volte aqui.`);
+  if (!confirm(`A cliente concordou? Mudar ${ficha.clienteNome} de ${de} para ${para}?`)) return;
+  ags[data][para] = { ...ficha, reagendadoDe: de, reagendadoPara: para };
+  delete ags[data][de];
+  writeLS(KEYS.AGENDAMENTOS, ags);
+  renderGrade(); pintarAtraso();
+}
+
 // Situação agora, para quem quer ligar: estimativa pela agenda (duração dos serviços, ou 1 hora)
 function duracaoDe(a) {
   const cadastro = readLS(KEYS.SERVICOS, []);
@@ -4840,6 +5074,7 @@ function apitar() {
 }
 const jaApitou = new Set();
 function conferirAvisos() {
+  pintarParametros();
   pintarSituacao();
   pintarPendentes();
   atualizarAvisoProximo();
@@ -4851,7 +5086,7 @@ function conferirAvisos() {
 setInterval(conferirAvisos, 20000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) conferirAvisos(); });
 const desenharGradeOriginal = renderGrade;
-renderGrade = function () { desenharGradeOriginal(); pintarSituacao(); pintarPendentes(); };
+renderGrade = function () { desenharGradeOriginal(); pintarParametros(); pintarSituacao(); pintarPendentes(); };
 window.addEventListener('load', () => setTimeout(conferirAvisos, 1500));
 
 // Alarme que toca mesmo com a agenda fechada: evento na Agenda do Google do celular
