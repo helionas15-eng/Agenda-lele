@@ -1,4 +1,4 @@
-<!-- Agenda Manicure Lelê — Versão 1.30.3 | Arquivo: index.html -->
+<!-- Agenda Manicure Lelê — Versão 1.30.4 | Arquivo: index.html -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -143,6 +143,7 @@ input, select { max-width: 100%; min-width: 0; }
   <!-- CABEÇALHO EM VERDE ESCURO -->
   <header id="cabecalhoPrincipal" class="bg-[#022c22] text-white border-b border-emerald-900 shadow-md">
     <div class="max-w-5xl mx-auto px-3 py-1.5 flex flex-col items-center justify-center text-center gap-1">
+      <button type="button" onclick="abrirModalBackupAvancado()" title="Cópias e ajustes" aria-label="Cópias e ajustes" style="align-self:flex-end;width:42px;height:38px;display:flex;align-items:center;justify-content:center;border:1.5px solid #34d399;border-radius:10px;background:#064e3b"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="#d1fae5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 20a7 7 0 0 1 1-13 10 10 0 0 1 19-1 8 8 0 0 1 2 15" fill="#0369a1"/><path d="M9 29h11v15H9z" fill="#fff" stroke="#064e3b"/><path d="M27 25h11v15H27z" fill="#fff" stroke="#064e3b"/><path d="M12 34h5M12 38h5M30 30h5M30 34h5" stroke="#064e3b" stroke-width="2"/><path d="M24 23V11m-5 5 5-5 5 5" stroke="#fde68a" stroke-width="3.4"/></svg></button>
       <div class="flex items-center justify-center gap-2.5">
         <img
           id="imgIconeLele"
@@ -153,7 +154,7 @@ input, select { max-width: 100%; min-width: 0; }
         />
         <span id="fallbackEmojiLele" class="hidden text-2xl">💅</span>
         <h1 class="font-extrabold text-xl sm:text-2xl text-emerald-100 tracking-tight">Agenda Manicure Lelê</h1>
-        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.30.2">v1.30.2</span>
+        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.30.4">v1.30.4</span>
       </div>
       <p id="statusNuvem" class="text-[11px] font-bold text-amber-200"></p>
     </div>
@@ -167,7 +168,6 @@ input, select { max-width: 100%; min-width: 0; }
       <button type="button" data-tab="gastos" onclick="mudarAba('gastos')" class="tab-btn px-1 py-1.5 text-[11px] font-bold rounded-lg bg-[#064e3b] text-emerald-100 hover:bg-emerald-800 border border-emerald-700/60"><span class="block text-lg leading-tight">💸</span>Gastos</button>
       <button type="button" data-tab="fluxo" onclick="mudarAba('fluxo')" class="tab-btn px-1 py-1.5 text-[11px] font-bold rounded-lg bg-[#064e3b] text-emerald-100 hover:bg-emerald-800 border border-emerald-700/60"><span class="block text-lg leading-tight">🛑</span>Fluxo</button>
       <button type="button" data-tab="relatorios" onclick="mudarAba('relatorios')" class="tab-btn px-1 py-1.5 text-[11px] font-bold rounded-lg bg-[#064e3b] text-emerald-100 hover:bg-emerald-800 border border-emerald-700/60"><span class="block text-lg leading-tight">📄</span>Relatórios</button>
-      <button type="button" onclick="abrirModalBackupAvancado()" class="px-1 py-1.5 text-[11px] font-bold rounded-lg bg-amber-950/80 text-amber-200 border border-amber-500/50"><span class="block text-lg leading-tight">⚙️</span>Ajustes</button>
       <input type="file" id="inputArquivoRestaurar" accept=".json" onchange="importarBackup(event)" class="hidden" />
     </nav>
   </header>
@@ -221,6 +221,7 @@ input, select { max-width: 100%; min-width: 0; }
       </div>
 
       <!-- FICHINHAS DE HORÁRIOS -->
+      <p id="legendaTempo" class="hidden text-[10px] font-bold text-slate-700 text-center"><span style="color:#dc2626">■</span> já gasto &nbsp; <span style="color:#f97316">■</span> previsto &nbsp; <span style="color:#16a34a">■</span> livre</p>
       <div id="listaHorarios" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
 
       <div id="avisosDoDia" class="space-y-3">
@@ -784,80 +785,55 @@ input, select { max-width: 100%; min-width: 0; }
     <div id="modalBackupAvancado" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-3 z-[60]">
     <div class="bg-white rounded-2xl max-w-lg w-full p-4 space-y-3 shadow-2xl max-h-[92vh] overflow-y-auto text-xs">
       <div class="flex items-center justify-between border-b pb-2" style="position:sticky;top:-16px;background:#fff;z-index:5;padding-top:8px">
-        <h3 class="font-extrabold text-base text-emerald-950">⚙️ Ajustes e Backup</h3>
+        <h3 class="font-extrabold text-base text-emerald-950">☁️ Cópias e ajustes</h3>
         <button type="button" onclick="fecharModalBackupAvancado()" aria-label="Fechar" class="px-3 py-1 rounded-lg border border-slate-300 bg-slate-100 text-slate-800 text-xs font-bold">✕ Fechar</button>
       </div>
 
-      <button type="button" onclick="fecharModalBackupAvancado(); abrirModalPix()" class="w-full py-3 rounded-xl bg-emerald-700 text-white font-extrabold text-sm">🔑 Minhas chaves Pix</button>
-
-      <div class="bg-pink-50 border-2 border-pink-300 rounded-xl p-3 space-y-2">
-        <p class="font-extrabold text-pink-900 text-sm">📇 Meu cartão de visita</p>
-        <label class="block font-semibold text-slate-700">Telefone (WhatsApp) com DDD
-          <input type="tel" id="cartaoFone" placeholder="(18) 99999-9999" class="w-full border rounded-lg px-2.5 py-2 text-sm" />
-        </label>
-        <label class="block font-semibold text-slate-700">Endereço
-          <input type="text" id="cartaoEndereco" placeholder="Rua, número, bairro, cidade" class="w-full border rounded-lg px-2.5 py-2 text-sm" />
-        </label>
-        <label class="flex items-center gap-2 font-bold text-pink-900">
-          <input type="checkbox" id="cartaoPublicar" class="w-5 h-5" /> Publicar o endereço para as clientes
-        </label>
-        <button type="button" onclick="salvarCartao()" class="w-full py-2 rounded-lg bg-pink-700 text-white font-extrabold">✔ Salvar cartão</button>
-        <p id="statusCartao" class="font-bold text-slate-700"></p>
-        <a href="https://lele-manicure.github.io/?imprimir=1" target="_blank" rel="noopener" class="block text-center underline font-bold text-pink-900">Ver e imprimir o cartão</a>
+      <div id="avisoBackupTelaAgenda" class="hidden"></div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="subirCopiaAgora()" class="py-2.5 rounded-xl bg-emerald-700 text-white font-extrabold">☁️ Subir cópia</button>
+        <button type="button" onclick="exportarBackup('Backup manual')" class="py-2.5 rounded-xl border-2 border-emerald-700 bg-white font-extrabold">💾 No celular</button>
       </div>
-
-      <div class="bg-slate-50 border-2 border-slate-300 rounded-xl p-3 space-y-2">
-        <p class="font-extrabold text-slate-900 text-sm">⏱️ Parâmetros</p>
-        <label class="block font-semibold text-slate-700">Minutos de percurso entre uma cliente e outra
-          <input type="number" inputmode="numeric" min="0" max="180" id="paramPercurso" onchange="guardarParametros()" class="w-full border rounded-lg px-2.5 py-2 text-sm font-bold" />
-        </label>
-        <label class="block font-semibold text-slate-700">Minutos de tolerância de atraso em cada atendimento
-          <input type="number" inputmode="numeric" min="0" max="120" id="paramTolerancia" onchange="guardarParametros()" class="w-full border rounded-lg px-2.5 py-2 text-sm font-bold" />
-        </label>
-        <label class="flex items-center gap-2 font-bold text-slate-900">
-          <input type="checkbox" id="paramReagendar" onchange="guardarParametros()" class="w-5 h-5" /> Recalcular a agenda por atraso ou adiantamento
-        </label>
-      </div>
-
-      <div id="caixaPastaBackup" class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2">
-        <p class="font-bold text-emerald-950">Pasta de Backup no Aparelho / PC</p>
-        <p id="statusPastaBackupAgenda" class="text-[11px] text-emerald-800">Nenhuma pasta vinculada (salvando na pasta Downloads).</p>
-        <div class="flex flex-wrap gap-1.5 pt-1">
-          <button type="button" id="btnEscolherPastaAgenda" onclick="escolherPastaBackupAgenda()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold">
-            📁 Escolher Pasta
-          </button>
-          <button type="button" id="btnSoltarPastaAgenda" onclick="soltarPastaBackupAgenda()" class="hidden px-3 py-1.5 rounded-lg bg-slate-500 hover:bg-slate-600 text-white font-bold">
-            Desvincular Pasta
-          </button>
+      <p id="statusCopia" class="font-bold text-center"></p>
+      <details class="border border-emerald-700/40 rounded-xl bg-white">
+        <summary class="px-3 py-2.5 font-extrabold text-sm cursor-pointer">↩️ Restaurar uma cópia</summary>
+        <div class="px-3 pb-3 space-y-2">
+          <p class="font-bold">Da nuvem (7 dias)</p>
+          <div id="listaCopiasNuvem" class="space-y-1.5 text-[11px]"></div>
+          <p class="font-bold pt-1">Deste celular</p>
+          <div id="listaBackupsAgenda" class="space-y-1.5"></div>
+          <label class="block py-2 rounded-lg border border-slate-400 font-bold text-center cursor-pointer">📂 Abrir arquivo<input type="file" accept=".json,application/json" onchange="importarBackup(event)" class="hidden" /></label>
+          <div id="caixaPastaBackup" class="space-y-1">
+            <p id="statusPastaBackupAgenda" class="text-[11px]">Nenhuma pasta vinculada (salvando na pasta Downloads).</p>
+            <button type="button" id="btnEscolherPastaAgenda" onclick="escolherPastaBackupAgenda()" class="px-3 py-1.5 rounded-lg border border-slate-400 font-bold">📁 Escolher pasta</button>
+            <button type="button" id="btnSoltarPastaAgenda" onclick="soltarPastaBackupAgenda()" class="hidden px-3 py-1.5 rounded-lg border border-slate-400 font-bold">Desvincular</button>
+          </div>
         </div>
-      </div>
-
-      <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <button type="button" onclick="exportarBackup('Backup manual')" class="py-2 px-3 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-extrabold">
-            💾 Salvar Backup Agora
-          </button>
-          <label class="py-2 px-3 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-extrabold text-center cursor-pointer">
-            📂 Restaurar Arquivo (.json)
-            <input type="file" accept=".json,application/json" onchange="importarBackup(event)" class="hidden" />
-          </label>
+      </details>
+      <details class="border border-emerald-700/40 rounded-xl bg-white">
+        <summary class="px-3 py-2.5 font-extrabold text-sm cursor-pointer">📇 Cartão de visita</summary>
+        <div class="px-3 pb-3 space-y-2">
+          <label class="block font-semibold">WhatsApp com DDD<input type="tel" id="cartaoFone" placeholder="(18) 99999-9999" class="w-full border rounded-lg px-2.5 py-2 text-sm" /></label>
+          <label class="block font-semibold">Endereço<input type="text" id="cartaoEndereco" placeholder="Rua, número, bairro, cidade" class="w-full border rounded-lg px-2.5 py-2 text-sm" /></label>
+          <label class="flex items-center gap-2 font-bold"><input type="checkbox" id="cartaoPublicar" class="w-5 h-5" /> Mostrar endereço às clientes</label>
+          <button type="button" onclick="salvarCartao()" class="w-full py-2 rounded-lg bg-emerald-700 text-white font-extrabold">✔ Salvar cartão</button>
+          <p id="statusCartao" class="font-bold"></p>
+          <a href="https://lele-manicure.github.io/?imprimir=1" target="_blank" rel="noopener" class="block text-center underline font-bold">Ver e imprimir</a>
         </div>
+      </details>
+      <details class="border border-emerald-700/40 rounded-xl bg-white">
+        <summary class="px-3 py-2.5 font-extrabold text-sm cursor-pointer">⏱️ Tempos</summary>
+        <div class="px-3 pb-3 space-y-2">
+          <label class="flex items-center justify-between gap-2 font-semibold">Deslocamento (min)<input type="number" inputmode="numeric" min="0" max="180" id="paramPercurso" onchange="guardarParametros()" class="w-20 border rounded-lg px-2 py-1.5 text-center font-bold" /></label>
+          <label class="flex items-center justify-between gap-2 font-semibold">Tolerância (min)<input type="number" inputmode="numeric" min="0" max="120" id="paramTolerancia" onchange="guardarParametros()" class="w-20 border rounded-lg px-2 py-1.5 text-center font-bold" /></label>
+          <label class="flex items-center gap-2 font-semibold"><input type="checkbox" id="paramReagendar" onchange="guardarParametros()" class="w-5 h-5" /> Recalcular por atraso ou adiantamento</label>
+        </div>
+      </details>
+      <button type="button" onclick="fecharModalBackupAvancado(); abrirModalPix()" class="w-full text-left px-3 py-2.5 rounded-xl border border-emerald-700/40 bg-white font-extrabold text-sm">🔑 Chaves Pix</button>
+      <div class="flex justify-between pt-1">
+        <a href="https://github.com/helionas15-eng/Agenda-lele/upload/main" target="_blank" rel="noopener" class="underline text-slate-600">Enviar nova versão</a>
+        <button type="button" onclick="sairDaAgenda()" class="underline text-slate-600">Sair da conta</button>
       </div>
-
-      <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 space-y-2">
-        <p class="font-bold text-sky-950">☁️ Cópias diárias na nuvem (últimos 7 dias)</p>
-        <div id="listaCopiasNuvem" class="space-y-1.5 text-[11px]"></div>
-      </div>
-
-      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
-        <p class="font-bold text-slate-900">Últimos 3 backups neste celular</p>
-        <div id="avisoBackupTelaAgenda" class="hidden"></div>
-        <div id="listaBackupsAgenda" class="space-y-1.5"></div>
-      </div>
-
-      <a href="https://github.com/helionas15-eng/Agenda-lele/upload/main" target="_blank" rel="noopener" class="block w-full py-2 rounded-lg border-2 border-emerald-700 text-emerald-950 font-extrabold text-center">🛠️ Enviar nova versão do app</a>
-      <button type="button" onclick="sairDaAgenda()" class="block mx-auto text-xs underline text-slate-600">🚪 Sair da conta</button>
-
     </div>
   </div>
 
@@ -1126,7 +1102,7 @@ input, select { max-width: 100%; min-width: 0; }
 // Atualizado em: 2026-12-21
 // ==========================================
 
-const APP_VERSION = '1.30.3';
+const APP_VERSION = '1.30.4';
 const APP_BUILD_DATE = '2026-12-25';
 
 const KEYS = {
@@ -1331,16 +1307,24 @@ let esperaCopia = null;
 let copiasNaTela = [];
 const mesDeCorte = () => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 3); return d.toLocaleDateString('sv-SE').slice(0, 7); };
 
+function gravarCopia() {
+  const dia = hojeISO(), corte = mesDeCorte();
+  const payload = montarPayloadBackup({ tipo: 'nuvem' });
+  payload.data[KEYS.AGENDAMENTOS] = Object.fromEntries(Object.entries(payload.data[KEYS.AGENDAMENTOS]).filter(([d]) => d >= corte));
+  return nuvem.fs.setDoc(nuvem.fs.doc(nuvem.db, COPIAS, dia), { day: dia, corte, json: JSON.stringify(payload), em: new Date().toISOString() });
+}
+async function subirCopiaAgora() {
+  const aviso = document.getElementById('statusCopia');
+  if (!nuvem || !navigator.onLine) { aviso.textContent = 'Sem internet agora. Tente de novo com sinal.'; return; }
+  aviso.textContent = '⬆️ Subindo...';
+  try { await gravarCopia(); aviso.textContent = `✔ Cópia na nuvem às ${horaAtualHHMM()}`; listarCopiasNuvem(); }
+  catch { aviso.textContent = '⚠️ Não subiu. Tente de novo.'; }
+}
 function agendarCopiaDoDia() {
   clearTimeout(esperaCopia);
   esperaCopia = setTimeout(() => {
     if (!nuvem) return;
-    const dia = hojeISO(), corte = mesDeCorte();
-    const payload = montarPayloadBackup({ tipo: 'nuvem' });
-    // os meses antigos continuam na agenda; a cópia leva os 3 últimos meses e o futuro
-    payload.data[KEYS.AGENDAMENTOS] = Object.fromEntries(Object.entries(payload.data[KEYS.AGENDAMENTOS]).filter(([d]) => d >= corte));
-    nuvem.fs.setDoc(nuvem.fs.doc(nuvem.db, COPIAS, dia), { day: dia, corte, json: JSON.stringify(payload), em: new Date().toISOString() })
-      .catch(() => {});
+    gravarCopia().catch(() => {});
   }, 3000);
 }
 
@@ -5317,6 +5301,37 @@ function desfazerTempo(hora) {
     else delete a.inicioReal;
   });
 }
+// Degradê da esquerda para a direita: gasto de verdade (vermelho), previsto (laranja) e livre (verde)
+function pintarTomado(cartao, { h, ini, fimJanela, ate, dono, cadeia, data, agora }) {
+  // outra cliente já marcada dentro desta hora encurta o que sobra
+  const depois = cadeia.filter(c => c.ini >= ate && c.ini < fimJanela).map(c => c.ini);
+  const limite = depois.length ? Math.min(...depois) : fimJanela;
+  const sobra = Math.max(0, limite - ate);
+  const pct = m => Math.round(Math.max(0, Math.min(1, (m - ini) / 60)) * 100);
+  const a = dono.a;
+  const gastoAte = !a.inicioReal ? ini : a.fimReal ? emMinutos(a.fimReal) : data === hojeISO() ? agora : ini;
+  const real = Math.min(pct(gastoAte), pct(ate)), prev = pct(ate);
+  const faixas = [];
+  if (real > 0) faixas.push(`#f87171 0%`, `#fca5a5 ${real}%`);
+  if (prev > real) faixas.push(`#fb923c ${real}%`, `#fed7aa ${prev}%`);
+  if (prev < 100) faixas.push(`#bbf7d0 ${prev}%`, `#86efac 100%`);
+  cartao.style.background = `linear-gradient(90deg, ${faixas.join(', ')})`;
+  cartao.style.borderStyle = 'solid';
+  cartao.style.borderColor = sobra ? '#16a34a' : '#c2410c';
+  [...cartao.children].forEach(el => el.style.background = 'transparent');
+  const textos = cartao.querySelectorAll('span');
+  textos[1].textContent = sobra ? `SÓ ${sobra} MIN` : 'BLOQUEADO';
+  const aviso = sobra ? `Livre das ${emHora(ate)} às ${emHora(limite)}`
+    : ate >= fimJanela ? `${a.clienteNome} passa deste horário. Livre ${emHora(ate)}` : 'Sem tempo livre nesta hora';
+  if (textos.length > 3) { textos[2].textContent = sobra ? `Liberado só ${sobra} min` : '⛔ Horário bloqueado'; textos[3].textContent = aviso; }
+  else textos[2].textContent = aviso;
+  [...textos].slice(2).forEach(t => t.style.cssText = 'color:#111;font-weight:800');
+  cartao.onclick = () => {
+    if (data === hojeISO() && horaPassouHoje(emHora(Math.min(ate, 1439)))) return alert('Esse tempo já passou.');
+    if (sobra) return abrirModalSlot(emHora(ate));
+    alert(`⛔ ${h} bloqueado. O atendimento de ${a.clienteNome} vai até ${emHora(dono.fim)}, mais o deslocamento. Livre a partir de ${emHora(ate)}.`);
+  };
+}
 function decorarGrade() {
   const data = document.getElementById('dataSelecionada').value || hojeISO();
   const dia = readLS(KEYS.AGENDAMENTOS, {})[data] || {};
@@ -5327,21 +5342,20 @@ function decorarGrade() {
   cartoes.forEach((cartao, i) => {
     const h = horas[i], item = cadeia.find(c => c.hora === h);
     if (!dia[h]) {
+      // tempo deste horário tomado por atendimento anterior (previsto + deslocamento)
+      const ini = emMinutos(h), fimJanela = ini + 60, agora = emMinutos(horaAtualHHMM());
+      let ate = ini, dono = null;
+      cadeia.forEach(c => { if (c.ini <= ate && c.proxima > ate) { ate = c.proxima; dono = c; } });
+      const passou = data === hojeISO() && horaPassouHoje(h);
+      if (dono && !(passou && agora >= ate)) { pintarTomado(cartao, { h, ini, fimJanela, ate, dono, cadeia, data, agora }); return; }
       // horário de hoje que já passou: diz se a mesma hora está disponível amanhã
-      if (data === hojeISO() && horaPassouHoje(h)) {
+      if (passou) {
         const livre = livresAmanha.includes(h), textos = cartao.querySelectorAll('span'), curta = formatarDataBR(amanha).slice(0, 5);
         textos[1].textContent = 'PASSOU';
         textos[textos.length - 1].textContent = livre ? `Disponível amanhã ${curta}` : `Amanhã ${curta} sem vaga`;
         if (textos.length > 3) { textos[2].textContent = 'Já passou da hora'; }
-        cartao.style.opacity = '.75';
+        [textos[1], textos.length > 3 ? textos[2] : null].forEach(t => t && (t.style.cssText = 'background:#facc15;color:#000;font-weight:900;padding:1px 8px;border-radius:6px'));
         if (!livre) cartao.onclick = () => { document.getElementById('dataSelecionada').value = amanha; renderGrade(); };
-        return;
-      }
-      const dentro = cadeia.find(c => c.ini <= emMinutos(h) && emMinutos(h) < c.proxima);
-      if (dentro) {
-        cartao.style.opacity = '.6';
-        const texto = [...cartao.querySelectorAll('span')].pop();
-        texto.textContent = `Ocupado • livre ${emHora(dentro.proxima)}`;
       }
       return;
     }
@@ -5756,7 +5770,7 @@ function conferirAvisos() {
 setInterval(conferirAvisos, 20000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) conferirAvisos(); });
 const desenharGradeOriginal = renderGrade;
-renderGrade = function () { desenharGradeOriginal(); decorarGrade(); pintarAvisoPacotes(); pintarParametros(); pintarSituacao(); pintarPendentes(); };
+renderGrade = function () { desenharGradeOriginal(); decorarGrade(); pintarAvisoPacotes(); pintarParametros(); pintarSituacao(); pintarPendentes(); document.getElementById('legendaTempo').classList.toggle('hidden', !document.querySelector('#listaHorarios [style*=gradient]')); };
 window.addEventListener('load', () => setTimeout(conferirAvisos, 1500));
 
 // Alarme que toca mesmo com a agenda fechada: evento na Agenda do Google do celular
