@@ -1,4 +1,4 @@
-<!-- Agenda Manicure Lelê — Versão 1.30.0 | Arquivo: index.html -->
+<!-- Agenda Manicure Lelê — Versão 1.30.1 | Arquivo: index.html -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -141,7 +141,7 @@ input, select { max-width: 100%; min-width: 0; }
   </div>
 
   <!-- CABEÇALHO EM VERDE ESCURO -->
-  <header id="cabecalhoPrincipal" style="position:relative" class="bg-[#022c22] text-white border-b border-emerald-900 shadow-md">
+  <header id="cabecalhoPrincipal" class="bg-[#022c22] text-white border-b border-emerald-900 shadow-md">
     <div class="max-w-5xl mx-auto px-3 py-1.5 flex flex-col items-center justify-center text-center gap-1">
       <div class="flex items-center justify-center gap-2.5">
         <img
@@ -153,9 +153,8 @@ input, select { max-width: 100%; min-width: 0; }
         />
         <span id="fallbackEmojiLele" class="hidden text-2xl">💅</span>
         <h1 class="font-extrabold text-xl sm:text-2xl text-emerald-100 tracking-tight">Agenda Manicure Lelê</h1>
-        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.30.0">v1.30.0</span>
+        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.30.1">v1.30.1</span>
       </div>
-      <button type="button" onclick="fecharAgenda()" aria-label="Fechar a agenda" title="Fechar" style="position:absolute;top:6px;right:8px;width:28px;height:28px;border-radius:8px;border:1px solid #6ee7b7;color:#d1fae5;font-weight:800;line-height:1">✕</button>
       <p id="statusNuvem" class="text-[11px] font-bold text-amber-200"></p>
     </div>
 
@@ -187,11 +186,12 @@ input, select { max-width: 100%; min-width: 0; }
           <button type="button" onclick="abrirVagas()" class="px-4 py-1.5 text-sm font-extrabold rounded-lg bg-emerald-700 text-white">📆 Vagas</button>
         </div>
         <div id="fitaSemanal" class="grid grid-cols-7 gap-1 text-center"></div>
-        <div style="display:flex;justify-content:center;gap:10px">
-          <button type="button" onclick="abrirEnvioCartao()" title="Enviar meu cartão" aria-label="Enviar meu cartão" style="width:58px;height:48px;display:flex;align-items:center;justify-content:center;border:1.5px solid #047857;border-radius:12px;background:#fff" ><svg width="38" height="38" viewBox="0 0 48 48" fill="none" stroke="#064e3b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="19" y="8" width="24" height="16" rx="2.5" fill="#fbcfe8"/><path d="M24 14h9M24 18h14"/><path d="M3 30h7v13H3z" fill="#a7f3d0"/><path d="M10 32c5-4 9-5 13-3l6 2c3 1 2 5-1 5h-8"/><path d="M29 33l9-5c3-2 6 2 3 4l-11 9c-2 2-5 2-8 1l-12-1"/></svg></button>
-          <a href="ajuda.html" title="Como usar a agenda" aria-label="Como usar a agenda" style="width:58px;height:48px;display:flex;align-items:center;justify-content:center;border:1.5px solid #047857;border-radius:12px;background:#fff" ><svg width="38" height="38" viewBox="0 0 48 48" fill="none" stroke="#064e3b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 13C19 9 11 9 5 11v27c6-2 14-2 19 2 5-4 13-4 19-2V11c-6-2-14-2-19 2z" fill="#d1fae5"/><path d="M24 13v27"/><path d="M30 20c0-5 8-5 8 0 0 3-4 3-4 7"/><path d="M34 32v.5"/></svg></a>
-          <button type="button" id="btnCalcularAtraso" onclick="abrirAtraso()" class="hidden-atraso" title="Quanto vou me atrasar" aria-label="Quanto vou me atrasar" style="width:58px;height:48px;display:flex;align-items:center;justify-content:center;border:1.5px solid #047857;border-radius:12px;background:#fff" ><svg width="38" height="38" viewBox="0 0 48 48" fill="none" stroke="#064e3b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="8" fill="#fde68a"/><path d="M12 6v4l3 2"/><circle cx="10" cy="24" r="3.4" fill="#064e3b"/><path d="M10 29v9M10 38l-4 8M10 38l5 8M10 31l-5 5M10 31l7-6"/><rect x="23" y="20" width="23" height="19" rx="3" fill="#bae6fd"/><path d="M27 25h6v5h-6zM36 25h6v5h-6z" fill="#fff"/><circle cx="29" cy="41" r="2.8" fill="#064e3b"/><circle cx="40" cy="41" r="2.8" fill="#064e3b"/></svg></button>
-          <button type="button" onclick="abrirPacotes()" title="Pacotes" aria-label="Pacotes" style="width:58px;height:48px;display:flex;align-items:center;justify-content:center;border:1.5px solid #047857;border-radius:12px;background:#fff"><svg width="38" height="38" viewBox="0 0 48 48" fill="none" stroke="#064e3b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20h32v22H8z" fill="#ddd6fe"/><path d="M5 13h38v7H5z" fill="#c4b5fd"/><path d="M24 13v29M24 13c-3-9-14-7-10-1 2 2 6 1 10 1zm0 0c3-9 14-7 10-1-2 2-6 1-10 1z"/></svg></button>
+        <div style="display:flex;justify-content:center;gap:6px">
+          <button type="button" onclick="abrirEnvioCartao()" title="Enviar meu cartão" aria-label="Enviar meu cartão" style="width:52px;height:46px;display:flex;align-items:center;justify-content:center;border:1.5px solid #047857;border-radius:12px;background:#fff" ><svg width="38" height="38" viewBox="0 0 48 48" fill="none" stroke="#064e3b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="19" y="8" width="24" height="16" rx="2.5" fill="#fbcfe8"/><path d="M24 14h9M24 18h14"/><path d="M3 30h7v13H3z" fill="#a7f3d0"/><path d="M10 32c5-4 9-5 13-3l6 2c3 1 2 5-1 5h-8"/><path d="M29 33l9-5c3-2 6 2 3 4l-11 9c-2 2-5 2-8 1l-12-1"/></svg></button>
+          <a href="ajuda.html" title="Como usar a agenda" aria-label="Como usar a agenda" style="width:52px;height:46px;display:flex;align-items:center;justify-content:center;border:1.5px solid #047857;border-radius:12px;background:#fff" ><svg width="38" height="38" viewBox="0 0 48 48" fill="none" stroke="#064e3b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 13C19 9 11 9 5 11v27c6-2 14-2 19 2 5-4 13-4 19-2V11c-6-2-14-2-19 2z" fill="#d1fae5"/><path d="M24 13v27"/><path d="M30 20c0-5 8-5 8 0 0 3-4 3-4 7"/><path d="M34 32v.5"/></svg></a>
+          <button type="button" id="btnCalcularAtraso" onclick="abrirAtraso()" class="hidden-atraso" title="Quanto vou me atrasar" aria-label="Quanto vou me atrasar" style="width:52px;height:46px;display:flex;align-items:center;justify-content:center;border:1.5px solid #047857;border-radius:12px;background:#fff" ><svg width="38" height="38" viewBox="0 0 48 48" fill="none" stroke="#064e3b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="8" fill="#fde68a"/><path d="M12 6v4l3 2"/><circle cx="10" cy="24" r="3.4" fill="#064e3b"/><path d="M10 29v9M10 38l-4 8M10 38l5 8M10 31l-5 5M10 31l7-6"/><rect x="23" y="20" width="23" height="19" rx="3" fill="#bae6fd"/><path d="M27 25h6v5h-6zM36 25h6v5h-6z" fill="#fff"/><circle cx="29" cy="41" r="2.8" fill="#064e3b"/><circle cx="40" cy="41" r="2.8" fill="#064e3b"/></svg></button>
+          <button type="button" onclick="abrirPacotes()" title="Pacotes" aria-label="Pacotes" style="width:52px;height:46px;display:flex;align-items:center;justify-content:center;border:1.5px solid #047857;border-radius:12px;background:#fff"><svg width="38" height="38" viewBox="0 0 48 48" fill="none" stroke="#064e3b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20h32v22H8z" fill="#ddd6fe"/><path d="M5 13h38v7H5z" fill="#c4b5fd"/><path d="M24 13v29M24 13c-3-9-14-7-10-1 2 2 6 1 10 1zm0 0c3-9 14-7 10-1-2 2-6 1-10 1z"/></svg></button>
+          <button type="button" onclick="abrirModalServicosRapido()" title="Serviços" aria-label="Serviços" style="width:52px;height:46px;display:flex;align-items:center;justify-content:center;border:1.5px solid #047857;border-radius:12px;background:#fff"><svg width="34" height="34" viewBox="0 0 48 48" fill="none" stroke="#064e3b" stroke-linecap="round" stroke-linejoin="round"><path d="M11 41 28 24" stroke-width="5"/><path d="M28 24c-3-6 1-15 10-15l-5 6 1 6 6 1 6-5c0 9-9 13-15 10" stroke-width="3" transform="translate(-2 -1)"/><path d="m7 7 6 2 3 6-2 2-6-3z" stroke-width="3"/><path d="m16 16 12 12" stroke-width="3"/><path d="m29 29 10 10" stroke="#be185d" stroke-width="7"/></svg></button>
         </div>
       </div>
 
@@ -755,8 +755,9 @@ input, select { max-width: 100%; min-width: 0; }
   <!-- MODAL RÁPIDO DE SERVIÇOS (DENTRO DA FICHA) -->
   <div id="modalServicosRapido" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-3 z-[60]">
     <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b pb-2">
-        <h3 class="font-bold text-base text-emerald-900">💅 Editar Serviços & Valores</h3>
+      <div class="flex items-center justify-between border-b pb-2" style="position:sticky;top:-16px;background:#fff;z-index:5;padding-top:8px">
+        <h3 class="font-bold text-base text-emerald-900">💅 Serviços & Valores</h3>
+        <button type="button" onclick="fecharModalServicosRapido()" aria-label="Fechar" class="px-3 py-1 rounded-lg border border-slate-300 bg-slate-100 text-slate-800 text-xs font-bold">✕ Fechar</button>
       </div>
 
       <form onsubmit="salvarServicoRapido(event)" class="space-y-2 text-xs bg-emerald-50 p-3 rounded-xl border border-emerald-200">
@@ -768,13 +769,13 @@ input, select { max-width: 100%; min-width: 0; }
         </div>
         <label class="flex items-center gap-2 text-xs font-bold text-slate-800"><input type="checkbox" id="srvRapPacote" class="w-4 h-4" /> Usar em pacotes</label>
             
-        <button type="submit" class="w-full py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold">Salvar e Marcar</button>
+        <button type="submit" class="w-full py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold">Salvar serviço</button>
       </form>
 
       <div id="listaServicosRapido" class="divide-y divide-slate-200 border rounded-xl p-2 bg-slate-50 max-h-60 overflow-y-auto text-xs"></div>
 
       <button type="button" onclick="fecharModalServicosRapido()" class="w-full py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs">
-        Concluir e Voltar para a Ficha
+        Concluir
       </button>
     </div>
   </div>
@@ -973,14 +974,6 @@ input, select { max-width: 100%; min-width: 0; }
     </div>
   </div>
 
-  <div id="modalSair" class="fixed inset-0 hidden items-center justify-center p-4" style="z-index:95;background:#022c22">
-    <div class="bg-white rounded-2xl max-w-xs w-full p-4 space-y-3 text-center text-sm">
-      <p id="sairSituacao" class="font-extrabold text-emerald-900"></p>
-      <p class="text-slate-700">Para fechar, use o botão <b>início</b> do celular (o do meio) ou arraste a tela de baixo para cima.</p>
-      <button type="button" onclick="voltarDaSaida()" class="w-full py-2 rounded-lg bg-emerald-700 text-white font-extrabold">Voltar para a agenda</button>
-    </div>
-  </div>
-
   <div id="modalEnvioCartao" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-3" style="z-index:45">
     <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl">
       <h3 class="font-extrabold text-base text-pink-900">📇 Enviar meu cartão</h3>
@@ -1133,7 +1126,7 @@ input, select { max-width: 100%; min-width: 0; }
 // Atualizado em: 2026-12-21
 // ==========================================
 
-const APP_VERSION = '1.30.0';
+const APP_VERSION = '1.30.1';
 const APP_BUILD_DATE = '2026-12-25';
 
 const KEYS = {
@@ -5640,15 +5633,6 @@ function pintarAvisoPacotes() {
   box.classList.toggle('hidden', !lista.length);
   lista.forEach(t => { const b = botaoPacote(t, abrirPacotes, 'border-violet-500 text-violet-900'); b.style.width = '100%'; box.append(b); });
 }
-
-// Um site instalado nem sempre pode se fechar sozinho: tenta e, se não der, mostra como fechar
-function fecharAgenda() {
-  const n = Object.keys(lerPendentes()).length;
-  document.getElementById('sairSituacao').textContent = n ? `⬆️ Guardado no celular, ${n} ainda por enviar à nuvem. Abra de novo com internet.` : 'Pode fechar ✔';
-  window.close();
-  const m = document.getElementById('modalSair'); m.classList.remove('hidden'); m.classList.add('flex');
-}
-function voltarDaSaida() { const m = document.getElementById('modalSair'); m.classList.add('hidden'); m.classList.remove('flex'); }
 
 // Situação agora, para quem quer ligar: estimativa pela agenda (duração dos serviços, ou 1 hora)
 function duracaoDe(a) {
