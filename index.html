@@ -1,4 +1,4 @@
-<!-- Agenda Manicure Lelê — Versão 1.22.0 | Arquivo: index.html -->
+<!-- Agenda Manicure Lelê — Versão 1.24.0 | Arquivo: index.html -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -153,7 +153,7 @@ input, select { max-width: 100%; min-width: 0; }
         />
         <span id="fallbackEmojiLele" class="hidden text-2xl">💅</span>
         <h1 class="font-extrabold text-xl sm:text-2xl text-emerald-100 tracking-tight">Agenda Manicure Lelê</h1>
-        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.22.0">v1.22.0</span>
+        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.24.0">v1.24.0</span>
       </div>
       <p id="statusNuvem" class="text-[11px] font-bold text-amber-200"></p>
     </div>
@@ -186,15 +186,18 @@ input, select { max-width: 100%; min-width: 0; }
           <button type="button" onclick="abrirVagas()" class="px-4 py-1.5 text-sm font-extrabold rounded-lg bg-emerald-700 text-white">📆 Vagas</button>
         </div>
         <div id="fitaSemanal" class="grid grid-cols-7 gap-1 text-center"></div>
-        <button type="button" onclick="abrirEnvioCartao()" class="w-full py-2 text-sm font-extrabold rounded-lg bg-pink-700 text-white">📇 Enviar meu cartão</button>
-        <a href="ajuda.html" class="block w-full py-2 text-center text-sm font-extrabold rounded-lg border-2 border-emerald-700 text-emerald-900">❓ Como usar a agenda</a>
+        <div style="display:flex;justify-content:center;gap:10px">
+          <button type="button" onclick="abrirEnvioCartao()" title="Enviar meu cartão" aria-label="Enviar meu cartão" style="width:58px;height:48px;display:flex;align-items:center;justify-content:center;border:1.5px solid #047857;border-radius:12px;background:#fff" ><svg width="38" height="38" viewBox="0 0 48 48" fill="none" stroke="#064e3b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="19" y="8" width="24" height="16" rx="2.5" fill="#fbcfe8"/><path d="M24 14h9M24 18h14"/><path d="M3 30h7v13H3z" fill="#a7f3d0"/><path d="M10 32c5-4 9-5 13-3l6 2c3 1 2 5-1 5h-8"/><path d="M29 33l9-5c3-2 6 2 3 4l-11 9c-2 2-5 2-8 1l-12-1"/></svg></button>
+          <a href="ajuda.html" title="Como usar a agenda" aria-label="Como usar a agenda" style="width:58px;height:48px;display:flex;align-items:center;justify-content:center;border:1.5px solid #047857;border-radius:12px;background:#fff" ><svg width="38" height="38" viewBox="0 0 48 48" fill="none" stroke="#064e3b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 13C19 9 11 9 5 11v27c6-2 14-2 19 2 5-4 13-4 19-2V11c-6-2-14-2-19 2z" fill="#d1fae5"/><path d="M24 13v27"/><path d="M30 20c0-5 8-5 8 0 0 3-4 3-4 7"/><path d="M34 32v.5"/></svg></a>
+          <button type="button" id="btnCalcularAtraso" onclick="abrirAtraso()" class="hidden-atraso" title="Quanto vou me atrasar" aria-label="Quanto vou me atrasar" style="width:58px;height:48px;display:flex;align-items:center;justify-content:center;border:1.5px solid #047857;border-radius:12px;background:#fff" ><svg width="38" height="38" viewBox="0 0 48 48" fill="none" stroke="#064e3b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="8" fill="#fde68a"/><path d="M12 6v4l3 2"/><circle cx="10" cy="24" r="3.4" fill="#064e3b"/><path d="M10 29v9M10 38l-4 8M10 38l5 8M10 31l-5 5M10 31l7-6"/><rect x="23" y="20" width="23" height="19" rx="3" fill="#bae6fd"/><path d="M27 25h6v5h-6zM36 25h6v5h-6z" fill="#fff"/><circle cx="29" cy="41" r="2.8" fill="#064e3b"/><circle cx="40" cy="41" r="2.8" fill="#064e3b"/></svg></button>
+        </div>
       </div>
 
       <button type="button" id="avisoDoDia" class="hidden w-full py-2 rounded-xl bg-amber-100 border-2 border-amber-400 text-amber-950 text-xs font-extrabold" onclick="document.getElementById('avisosDoDia').scrollIntoView({behavior:'smooth'})"></button>
 
       <div id="situacaoAgora" class="rounded-xl border-2 p-2 text-sm font-extrabold text-center"></div>
 
-      <button type="button" id="btnCalcularAtraso" onclick="abrirAtraso()" class="hidden w-full py-2 rounded-lg bg-slate-800 text-white text-sm font-extrabold">⏱️ Quanto vou atrasar?</button>
+      
 
       <div id="avisoPendentes" class="hidden rounded-xl bg-orange-50 border-2 border-orange-500 p-2 space-y-2"></div>
 
@@ -612,6 +615,7 @@ input, select { max-width: 100%; min-width: 0; }
           <select id="agClienteNome" onchange="atualizarHistoricoCliente()" class="w-full border rounded-lg px-2.5 py-1.5 bg-white font-semibold">
             <option value="">Selecione a cliente...</option>
           </select>
+          <p id="pontosFicha" class="hidden mt-0.5 text-[11px] text-slate-500"></p>
           <p id="avisoBloqueio" class="hidden mt-1 rounded-lg bg-rose-100 border-2 border-rose-500 text-rose-900 text-xs font-extrabold p-2"></p>
         </div>
 
@@ -700,6 +704,13 @@ input, select { max-width: 100%; min-width: 0; }
         </div>
         </div>
 
+        <div class="grid grid-cols-3 gap-2">
+          <label class="block text-[11px] font-semibold text-slate-600">Tempo (min)<input type="number" inputmode="numeric" min="0" id="ag_tempo" class="w-full border rounded-lg px-2 py-1 text-sm" /></label><label class="block text-[11px] font-semibold text-slate-600">Tolerância<input type="number" inputmode="numeric" min="0" id="ag_tolerancia" class="w-full border rounded-lg px-2 py-1 text-sm" /></label><label class="block text-[11px] font-semibold text-slate-600">Deslocamento<input type="number" inputmode="numeric" min="0" id="ag_percurso" class="w-full border rounded-lg px-2 py-1 text-sm" /></label>
+        </div>
+        <p id="agPrevisao" class="text-[11px] text-center font-bold text-emerald-900"></p>
+        <label class="flex items-center justify-center gap-1.5 text-[11px] text-slate-600">
+          <input type="checkbox" id="agFezEsperar" class="w-4 h-4" /> A cliente me fez esperar
+        </label>
         <button type="submit" class="w-full py-3 rounded-xl bg-rose-600 text-white font-extrabold text-sm">✔ Salvar</button>
         <label class="flex items-center justify-center gap-2 text-xs font-bold text-emerald-900">
           <input type="checkbox" id="agZapAuto" onchange="guardarZapAuto(this.checked)" class="w-5 h-5" /> Abrir o WhatsApp sozinho ao marcar, remarcar ou cancelar
@@ -789,6 +800,9 @@ input, select { max-width: 100%; min-width: 0; }
         <p class="font-extrabold text-slate-900 text-sm">⏱️ Parâmetros</p>
         <label class="block font-semibold text-slate-700">Minutos de percurso entre uma cliente e outra
           <input type="number" inputmode="numeric" min="0" max="180" id="paramPercurso" onchange="guardarParametros()" class="w-full border rounded-lg px-2.5 py-2 text-sm font-bold" />
+        </label>
+        <label class="block font-semibold text-slate-700">Minutos de tolerância de atraso em cada atendimento
+          <input type="number" inputmode="numeric" min="0" max="120" id="paramTolerancia" onchange="guardarParametros()" class="w-full border rounded-lg px-2.5 py-2 text-sm font-bold" />
         </label>
         <label class="flex items-center gap-2 font-bold text-slate-900">
           <input type="checkbox" id="paramReagendar" onchange="guardarParametros()" class="w-5 h-5" /> Recalcular a agenda por atraso ou adiantamento
@@ -1063,7 +1077,7 @@ input, select { max-width: 100%; min-width: 0; }
 // Atualizado em: 2026-12-21
 // ==========================================
 
-const APP_VERSION = '1.22.0';
+const APP_VERSION = '1.24.0';
 const APP_BUILD_DATE = '2026-12-25';
 
 const KEYS = {
@@ -1984,6 +1998,9 @@ function abrirModalSlot(hora, item, encaixe = false) {
       document.getElementById('agReagendadoDe').value = item?.reagendadoDe || '';
       document.getElementById('agReagendadoPara').value = item?.reagendadoPara || '';
       document.getElementById('agStatus').value = item?.status || 'AGENDADO';
+      document.getElementById('agFezEsperar').checked = !!item?.fezEsperar;
+      window._itemAberto = item || {};
+      ['tempo', 'tolerancia', 'percurso'].forEach(k => document.getElementById('ag_' + k).value = Number.isFinite(item?.[k]) ? item[k] : '');
       document.getElementById('agClienteNome').value = item?.clienteNome || '';
       document.getElementById('agValor').value = (item?.valor !== undefined && item?.valor !== null && item?.valor !== '') ? formatarMoedaBRSemSimbolo(item.valor) : '';
       document.getElementById('agPagamento').value = item?.pagamento || 'Dinheiro';
@@ -1999,6 +2016,7 @@ function abrirModalSlot(hora, item, encaixe = false) {
       atualizarHistoricoCliente();
 
       renderCheckboxesServicosModal(item?.servicos || []);
+      pintarPrevisao();
 
       const m = document.getElementById('modalAgendamento');
       m.classList.remove('hidden');
@@ -2086,6 +2104,16 @@ function confirmarAgendamento(e) {
 
       const mudouLugar = origem && (origem.data !== dataStr || origem.hora !== horaNova);
       const statusAntes = origem ? ags[origem.data]?.[origem.hora]?.status : null;
+      const anterior = origem ? { ...(ags[origem.data]?.[origem.hora] || {}) } : {};
+      if (anterior.travado) {
+        // atendimento encerrado: só o pagamento ainda pode ser acertado
+        const ficha = ags[origem.data][origem.hora];
+        ficha.pago = pagamento === 'Fiado / Agendado' ? Boolean(document.getElementById('agPagoFiado')?.checked) : true;
+        writeLS(KEYS.AGENDAMENTOS, ags);
+        fecharModalAgendamento(); renderGrade();
+        return alert('Este atendimento já foi encerrado e não pode ser alterado. Só o pagamento do fiado é atualizado.');
+      }
+      const tempos = lerTempos();
       if ((!origem || mudouLugar) && ags[dataStr][horaNova]) {
         if (!confirm(`Já existe uma ficha em ${formatarDataBR(dataStr)} às ${horaNova} (${ags[dataStr][horaNova].clienteNome || 'sem cliente'}). Substituir?`)) return;
       }
@@ -2100,11 +2128,11 @@ function confirmarAgendamento(e) {
         const bloqueio = bloqueioDe(clienteNome);
         if (bloqueio && (!origem || mudouLugar || mudouCliente))
           return alert(`🚫 Não dá para marcar. ${textoBloqueio(clienteNome, bloqueio)}\n\nPara atender de novo, desbloqueie em 👩 Clientes.`);
-        const mudouServicos = !antes || String(antes.servicos || []) !== String(servicos);
-        if (!origem || mudouLugar || mudouServicos) {
-          const novo = { clienteNome, servicos, local: document.getElementById('agLocal')?.value };
+        const mudouServicos = !antes || String(antes.servicos || []) !== String(servicos) || ['tempo', 'tolerancia', 'percurso'].some(k => antes[k] !== tempos[k]);
+        if ((!origem || mudouLugar || mudouServicos) && !antes?.inicioReal) {
+          const novo = { clienteNome, servicos, local: document.getElementById('agLocal')?.value, ...tempos };
           const aviso = conflitoDeHorario(dataStr, horaNova, novo, origem);
-          if (aviso && !confirm(aviso + '\n\nSalvar assim mesmo?')) return;
+          if (aviso) return alert(aviso);
         }
       }
       writeLS(KEYS.GRADE, grade);
@@ -2122,8 +2150,15 @@ function confirmarAgendamento(e) {
         pago: pagamento === 'Fiado / Agendado' ? Boolean(document.getElementById('agPagoFiado')?.checked) : true,
         local: document.getElementById('agLocal')?.value || 'Domicílio (Casa da cliente)',
         reagendadoDe,
-        reagendadoPara
+        reagendadoPara,
+        fezEsperar: document.getElementById('agFezEsperar').checked,
+        ...tempos
       };
+      // mantém o início e o término reais, a não ser que mude de dia ou horário
+      const ficha = ags[dataStr][horaNova];
+      if (!mudouLugar) ['inicioReal', 'fimReal', 'justificativa'].forEach(k => { if (anterior[k]) ficha[k] = anterior[k]; });
+      if (ficha.status !== 'CONCLUIDO') delete ficha.fimReal;
+      if (!origem) travarEncerrados(ags);
       writeLS(KEYS.AGENDAMENTOS, ags);
       if (document.getElementById('dataSelecionada')) document.getElementById('dataSelecionada').value = dataStr;
       // WhatsApp já preenchido, só quando marca, muda de horário ou cancela
@@ -2138,6 +2173,8 @@ function confirmarAgendamento(e) {
     }
 
 function limparSlot() {
+      const fo = window._fichaOrigem;
+      if (fo && readLS(KEYS.AGENDAMENTOS, {})[fo.data]?.[fo.hora]?.travado) return alert('Atendimento encerrado não pode ser apagado.');
       const dataStr = document.getElementById('dataSelecionada').value || hojeISO();
       const horaOrig = document.getElementById('agHoraOriginal').value;
       const horaAtual = document.getElementById('agHora').value;
@@ -3281,6 +3318,7 @@ function renderRepo() {
       <div>
         <button type="button" onclick="selecionarClienteCadastro('${c.id}')" class="font-extrabold text-[#022c22] hover:underline text-left">${c.nome}</button>
         ${seloBloqueio(c)}
+        ${seloPontos(c.nome)}
         <p class="text-slate-700">${c.fone || 'Sem WhatsApp'} • ${c.endereco || 'Sem endereço'}</p>
         ${linhaAniv}
         ${linhaGps}
@@ -4779,7 +4817,7 @@ function atendimentosPendentes() {
   Object.keys(ags).forEach(data => Object.keys(ags[data]).forEach(hora => {
     const a = ags[data][hora];
     const passou = agora - new Date(`${data}T${hora}:00`).getTime();
-    if (a.clienteNome && ['AGENDADO', 'ENCAIXE'].includes(a.status || 'AGENDADO') && passou >= 15 * 60000 && passou <= 30 * 86400000)
+    if (a.clienteNome && !(a.inicioReal && data === hojeISO()) && ['AGENDADO', 'ENCAIXE'].includes(a.status || 'AGENDADO') && passou >= 15 * 60000 && passou <= 30 * 86400000)
       lista.push({ data, hora, ...a });
   }));
   return lista.sort((x, y) => (y.data + y.hora).localeCompare(x.data + x.hora));
@@ -4865,17 +4903,19 @@ function foneDaCliente(nome) {
 // ===== Parâmetros, bloqueio de cliente e atraso =====
 function parametros() {
   const p = readLS(KEYS.PARAM, {}) || {};
-  return { percurso: Number.isFinite(p.percurso) ? p.percurso : 10, reagendar: p.reagendar !== false };
+  return { percurso: Number.isFinite(p.percurso) ? p.percurso : 10, tolerancia: Number.isFinite(p.tolerancia) ? p.tolerancia : 15, reagendar: p.reagendar !== false };
 }
 function pintarParametros() {
   const p = parametros();
   if (document.activeElement?.id !== 'paramPercurso') document.getElementById('paramPercurso').value = p.percurso;
   document.getElementById('paramReagendar').checked = p.reagendar;
-  document.getElementById('btnCalcularAtraso').classList.toggle('hidden', !p.reagendar);
+  if (document.activeElement?.id !== 'paramTolerancia') document.getElementById('paramTolerancia').value = p.tolerancia;
+  document.getElementById('btnCalcularAtraso').style.display = p.reagendar ? 'flex' : 'none';
 }
 function guardarParametros() {
   const n = parseInt(document.getElementById('paramPercurso').value, 10);
-  writeLS(KEYS.PARAM, { percurso: n >= 0 ? Math.min(n, 180) : 10, reagendar: document.getElementById('paramReagendar').checked });
+  const t = parseInt(document.getElementById('paramTolerancia').value, 10);
+  writeLS(KEYS.PARAM, { percurso: n >= 0 ? Math.min(n, 180) : 10, tolerancia: t >= 0 ? Math.min(t, 120) : 15, reagendar: document.getElementById('paramReagendar').checked });
   pintarParametros();
 }
 
@@ -4928,6 +4968,30 @@ function desbloquearCliente(id) {
   if (obs === null) return;
   mudarBloqueio(id, null, { acao: 'desbloqueio', obs: obs.trim(), em: new Date().toISOString() });
 }
+// Pontos da cliente (só para a Lelê): calculados dos últimos 6 meses da agenda
+function pontosDe(nome) {
+  const limite = new Date(Date.now() - 183 * 86400000).toLocaleDateString('en-CA');
+  const alvo = (nome || '').trim().toLowerCase();
+  let feitos = 0, desistiu = 0, esperou = 0, devendo = 0;
+  Object.entries(readLS(KEYS.AGENDAMENTOS, {})).forEach(([data, dia]) => Object.values(dia).forEach(a => {
+    if ((a.clienteNome || '').trim().toLowerCase() !== alvo) return;
+    if (a.pagamento === 'Fiado / Agendado' && !a.pago && a.status !== 'CANCELADO' && a.pagamentoData && a.pagamentoData < hojeISO()) devendo++;
+    if (data < limite) return;
+    if (a.status === 'CONCLUIDO') feitos++;
+    if (a.status === 'CANCELADO') desistiu++;
+    if (a.fezEsperar) esperou++;
+  }));
+  if (!(feitos + desistiu + esperou + devendo)) return null;
+  const pontos = Math.max(0, Math.min(100, 70 + Math.min(feitos * 3, 30) - desistiu * 10 - esperou * 5 - devendo * 25));
+  const nivel = pontos >= 80 ? '⭐⭐⭐ Ótima' : pontos >= 60 ? '⭐⭐ Boa' : '⭐ Atenção';
+  return { pontos, nivel, detalhe: `Atendimentos: ${feitos} • Desistências: ${desistiu} • Fez esperar: ${esperou} • Pagamentos vencidos: ${devendo}` };
+}
+function seloPontos(nome) {
+  const r = pontosDe(nome);
+  return r ? `<details class="text-[11px] text-slate-500"><summary>${r.nivel} • ${r.pontos} pontos</summary>${r.detalhe}</details>`
+    : '<p class="text-[11px] text-slate-400">Sem histórico ainda</p>';
+}
+
 const historicoOriginal = atualizarHistoricoCliente;
 atualizarHistoricoCliente = function () {
   historicoOriginal();
@@ -4935,21 +4999,50 @@ atualizarHistoricoCliente = function () {
   const b = bloqueioDe(nome), el = document.getElementById('avisoBloqueio');
   el.classList.toggle('hidden', !b);
   el.textContent = b ? '🚫 ' + textoBloqueio(nome, b) : '';
+  const r = nome ? pontosDe(nome) : null, linha = document.getElementById('pontosFicha');
+  linha.classList.toggle('hidden', !r);
+  linha.textContent = r ? `${r.nivel} • ${r.pontos} pontos` : '';
 };
 
 const emMinutos = h => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
 const emHora = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-const percursoEntre = (a, b) => !a || a.clienteNome === b.clienteNome || (a.local === 'Salão da Lelê' && b.local === 'Salão da Lelê') ? 0 : parametros().percurso;
+const tolDe = a => Number.isFinite(a.tolerancia) ? a.tolerancia : parametros().tolerancia;
+const viagemDe = a => Number.isFinite(a.percurso) ? a.percurso : parametros().percurso;
+const percursoEntre = (a, b) => !a || a.clienteNome === b.clienteNome || (a.local === 'Salão da Lelê' && b.local === 'Salão da Lelê') ? 0 : viagemDe(a);
+const inicioDe = (a, h) => emMinutos(a.inicioReal || h);
+const fimDe = (a, h) => a.fimReal ? emMinutos(a.fimReal) : inicioDe(a, h) + duracaoDe(a) + tolDe(a);
+const ocupa = a => a.clienteNome && !['CANCELADO', 'INDISPONIVEL'].includes(a.status);
+// Previsão do dia em cadeia: o atraso de um empurra os seguintes (o horário marcado não muda)
+function cadeiaDoDia(data) {
+  const dia = readLS(KEYS.AGENDAMENTOS, {})[data] || {};
+  const agora = data === hojeISO() ? emMinutos(horaAtualHHMM()) : -1;
+  let anterior = null, livre = 0;
+  return Object.keys(dia).sort().filter(h => ocupa(dia[h])).map(h => {
+    const a = dia[h], total = duracaoDe(a) + tolDe(a);
+    let ini = a.inicioReal ? emMinutos(a.inicioReal) : Math.max(emMinutos(h), anterior ? livre + percursoEntre(anterior, a) : 0);
+    if (!a.inicioReal && a.status !== 'CONCLUIDO' && ini < agora && agora < ini + total) ini = agora;
+    let fim = a.fimReal ? emMinutos(a.fimReal) : ini + total;
+    if (a.inicioReal && !a.fimReal && agora > fim) fim = agora;
+    anterior = a; livre = fim;
+    return { hora: h, a, ini, fim, proxima: fim + viagemDe(a) };
+  });
+}
 const ativo = a => a.clienteNome && ['AGENDADO', 'ENCAIXE'].includes(a.status || 'AGENDADO');
 function conflitoDeHorario(data, hora, novo, origem) {
   const dia = readLS(KEYS.AGENDAMENTOS, {})[data] || {};
-  const inicio = emMinutos(hora), fim = inicio + duracaoDe(novo);
-  const batem = Object.keys(dia).sort().filter(h => h !== hora && !(origem && origem.data === data && origem.hora === h) && ativo(dia[h]))
-    .filter(h => inicio < emMinutos(h) + duracaoDe(dia[h]) + percursoEntre(dia[h], novo) && emMinutos(h) < fim + percursoEntre(novo, dia[h]));
+  const inicio = emMinutos(hora), fim = inicio + duracaoDe(novo) + tolDe(novo);
+  const batem = Object.keys(dia).sort()
+    .filter(h => h !== hora && !(origem && origem.data === data && origem.hora === h) && ocupa(dia[h]))
+    .filter(h => inicioDe(dia[h], h) <= inicio
+      ? inicio < fimDe(dia[h], h) + percursoEntre(dia[h], novo)
+      : inicioDe(dia[h], h) < fim + percursoEntre(novo, dia[h]));
   if (!batem.length) return '';
-  return `⏱️ Os horários se atropelam.\nEste atendimento vai das ${hora} até perto das ${emHora(fim)}.\n` +
-    batem.map(h => `${dia[h].clienteNome}: ${h} até ${emHora(emMinutos(h) + duracaoDe(dia[h]))}`).join('\n') +
-    `\nPercurso considerado: ${parametros().percurso} min.`;
+  const antes = batem.filter(h => inicioDe(dia[h], h) <= inicio);
+  const minimo = antes.length ? Math.max(...antes.map(h => fimDe(dia[h], h) + percursoEntre(dia[h], novo))) : null;
+  return `⏱️ Esse horário não cabe.\nEste atendimento iria de ${hora} até ${emHora(fim)} (com a tolerância).\n` +
+    batem.map(h => `${dia[h].clienteNome}: ${emHora(inicioDe(dia[h], h))} até ${emHora(fimDe(dia[h], h))}, mais ${viagemDe(dia[h])} min de deslocamento`).join('\n') +
+    (minimo !== null ? `\nMarque a partir de ${emHora(minimo)}.` : '') +
+    '\n\nPara caber antes, reduza o tempo, a tolerância ou o deslocamento na ficha do atendimento anterior.';
 }
 
 function calcularAtraso(fim) {
@@ -4957,13 +5050,13 @@ function calcularAtraso(fim) {
   const agora = emMinutos(horaAtualHHMM());
   const lista = Object.keys(dia).sort().filter(h => ativo(dia[h])).map(h => ({ hora: h, ...dia[h] }));
   const atual = lista.filter(a => emMinutos(a.hora) <= agora).pop();
-  const sugerido = atual ? Math.max(agora, emMinutos(atual.hora) + duracaoDe(atual)) : agora;
+  const sugerido = atual ? Math.max(agora, fimDe(atual, atual.hora)) : agora;
   let livre = fim ? emMinutos(fim) : sugerido, anterior = atual;
   const proximos = lista.filter(a => emMinutos(a.hora) > (atual ? emMinutos(atual.hora) : agora - 1)).map((a, i) => {
     const marcado = emMinutos(a.hora);
     const chegada = Math.ceil((livre + percursoEntre(anterior, a)) / 5) * 5;
     const previsto = Math.max(marcado, chegada);
-    livre = previsto + duracaoDe(a); anterior = a;
+    livre = previsto + duracaoDe(a) + tolDe(a); anterior = a;
     return { ...a, atraso: previsto - marcado, previsto: emHora(previsto), cabe: previsto < 1440,
       adiantar: i === 0 && marcado - chegada >= 15 && chegada > agora ? emHora(chegada) : '' };
   });
@@ -5027,8 +5120,117 @@ function mudarHorarioDeHoje(de, para) {
   renderGrade(); pintarAtraso();
 }
 
+// ===== Controle do tempo: previsão na ficha, início e término reais =====
+function lerTempos() {
+  const t = {};
+  ['tempo', 'tolerancia', 'percurso'].forEach(k => {
+    const n = parseInt(document.getElementById('ag_' + k).value, 10);
+    if (n >= 0 && !(k === 'tempo' && n === 0)) t[k] = n;
+  });
+  return t;
+}
+function pintarPrevisao() {
+  const hora = document.getElementById('agHora').value, el = document.getElementById('agPrevisao');
+  if (!hora) return (el.textContent = '');
+  const servicos = [...document.querySelectorAll('#agCheckboxesServicos input:checked')].map(c => c.value);
+  const a = { servicos, ...lerTempos() }, item = window._itemAberto || {};
+  document.getElementById('ag_tempo').placeholder = duracaoDe({ servicos });
+  document.getElementById('ag_tolerancia').placeholder = parametros().tolerancia;
+  document.getElementById('ag_percurso').placeholder = parametros().percurso;
+  const fim = emMinutos(item.inicioReal || hora) + duracaoDe(a) + tolDe(a);
+  el.textContent = item.fimReal ? `Feito: ${item.inicioReal || hora} até ${item.fimReal}${item.justificativa ? ' • ' + item.justificativa : ''}${item.travado ? ' • 🔒 encerrado' : ''}`
+    : `Término previsto ${emHora(fim)} • próxima a partir de ${emHora(fim + viagemDe(a))}`;
+}
+document.addEventListener('input', e => { if (e.target.closest?.('#modalAgendamento')) pintarPrevisao(); });
+document.addEventListener('change', e => { if (e.target.closest?.('#modalAgendamento')) pintarPrevisao(); });
+
+// Depois que se segue adiante (nova marcação ou próximo início), o que terminou fica fechado
+function travarEncerrados(ags) {
+  Object.values(ags).forEach(dia => Object.values(dia).forEach(a => { if (a.fimReal && a.status === 'CONCLUIDO') a.travado = true; }));
+}
+function mexerNoDia(hora, fazer) {
+  const ags = readLS(KEYS.AGENDAMENTOS, {});
+  const a = ags[hojeISO()]?.[hora];
+  if (!a || fazer(a, ags) === false) return;
+  writeLS(KEYS.AGENDAMENTOS, ags);
+  renderGrade();
+}
+function iniciarAtendimento(hora) {
+  mexerNoDia(hora, (a, ags) => {
+    const aberto = Object.values(ags[hojeISO()]).find(x => x.inicioReal && !x.fimReal && ['AGENDADO', 'ENCAIXE'].includes(x.status));
+    if (aberto) { alert(`Primeiro toque em Terminar no atendimento de ${aberto.clienteNome}.`); return false; }
+    travarEncerrados(ags);
+    a.inicioReal = horaAtualHHMM();
+  });
+}
+function terminarAtendimento(hora) {
+  mexerNoDia(hora, a => {
+    const agora = horaAtualHHMM();
+    if (emMinutos(agora) > emMinutos(a.inicioReal) + duracaoDe(a) + tolDe(a)) {
+      const motivo = prompt('Passou do tempo previsto. Qual o motivo? (ex.: refazer uma unha)', a.justificativa || '');
+      if (motivo === null) return false;
+      if (!motivo.trim()) { alert('Escreva o motivo para terminar.'); return false; }
+      a.justificativa = motivo.trim();
+    }
+    a.fimReal = agora; a.statusAntes = a.status; a.status = 'CONCLUIDO';
+  });
+}
+function desfazerTempo(hora) {
+  mexerNoDia(hora, a => {
+    if (a.travado) return false;
+    if (a.fimReal) { delete a.fimReal; a.status = a.statusAntes || 'AGENDADO'; }
+    else delete a.inicioReal;
+  });
+}
+function decorarGrade() {
+  const data = document.getElementById('dataSelecionada').value || hojeISO();
+  const dia = readLS(KEYS.AGENDAMENTOS, {})[data] || {};
+  const horas = [...new Set([...readLS(KEYS.GRADE, GRADE_PADRAO), ...Object.keys(dia)])].sort();
+  const cadeia = cadeiaDoDia(data);
+  const cartoes = [...document.getElementById('listaHorarios').children].slice(0, horas.length);
+  cartoes.forEach((cartao, i) => {
+    const h = horas[i], item = cadeia.find(c => c.hora === h);
+    if (!dia[h]) {
+      const dentro = cadeia.find(c => c.ini <= emMinutos(h) && emMinutos(h) < c.proxima);
+      if (dentro) {
+        cartao.style.opacity = '.6';
+        const texto = [...cartao.querySelectorAll('span')].pop();
+        texto.textContent = `Ocupado • livre ${emHora(dentro.proxima)}`;
+      }
+      return;
+    }
+    if (!item) return;
+    const a = item.a, caixa = document.createElement('div');
+    cartao.replaceWith(caixa); caixa.append(cartao);
+    cartao.style.width = '100%';
+    const linha = document.createElement('p');
+    const atraso = !a.inicioReal && !a.fimReal && a.status !== 'CONCLUIDO' && item.ini > emMinutos(h);
+    linha.className = `text-[10px] font-bold text-center pt-0.5 ${atraso ? 'text-orange-700' : 'text-slate-600'}`;
+    linha.textContent = a.fimReal ? `✔ ${a.inicioReal} às ${a.fimReal}${a.travado ? ' 🔒' : ''}`
+      : a.inicioReal ? `▶ ${a.inicioReal} • termina ${emHora(item.fim)}`
+      : `${atraso ? 'Começa ~' + emHora(item.ini) + ' • ' : ''}Fim ${emHora(item.fim)} • próx. ${emHora(item.proxima)}`;
+    caixa.append(linha);
+    if (data !== hojeISO() || a.travado) return;
+    const botoes = document.createElement('div');
+    botoes.style.cssText = 'display:flex;gap:4px;justify-content:center';
+    const bt = (texto, acao) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = texto; b.onclick = () => acao(h);
+      b.className = 'px-3 py-1 rounded-lg border border-emerald-700 bg-white text-emerald-900 text-[11px] font-extrabold';
+      botoes.append(b);
+    };
+    if (a.fimReal) bt('↩ Continuar', desfazerTempo);
+    else if (['AGENDADO', 'ENCAIXE'].includes(a.status)) {
+      if (a.inicioReal) { bt('■ Terminar', terminarAtendimento); bt('↩', desfazerTempo); }
+      else bt('▶ Iniciar', iniciarAtendimento);
+    }
+    caixa.append(botoes);
+  });
+}
+setInterval(() => { if (!janelaAberta()) renderGrade(); }, 60000);
+
 // Situação agora, para quem quer ligar: estimativa pela agenda (duração dos serviços, ou 1 hora)
 function duracaoDe(a) {
+  if (Number(a.tempo) > 0) return Number(a.tempo);
   const cadastro = readLS(KEYS.SERVICOS, []);
   const total = (a.servicos || []).reduce((t, n) => t + (Number(cadastro.find(x => x.nome === n)?.duracao) || 60), 0);
   return total || 60;
@@ -5040,8 +5242,8 @@ function situacaoAgora() {
   const agora = min(horaAtualHHMM());
   const horas = Object.keys(doDia).sort();
   const atende = h => doDia[h].clienteNome && ['AGENDADO', 'ENCAIXE'].includes(doDia[h].status || 'AGENDADO');
-  const atual = horas.filter(h => atende(h) && min(h) <= agora && agora < min(h) + duracaoDe(doDia[h])).pop();
-  if (atual) return { cor: 'vermelho', texto: `🔴 Em atendimento desde ${atual}. Deve liberar perto das ${hhmm(min(atual) + duracaoDe(doDia[atual]))}` };
+  const atual = horas.filter(h => atende(h) && (doDia[h].inicioReal || (inicioDe(doDia[h], h) <= agora && agora < fimDe(doDia[h], h)))).pop();
+  if (atual) return { cor: 'vermelho', texto: `🔴 Em atendimento desde ${doDia[atual].inicioReal || atual}. Deve liberar perto das ${hhmm(Math.max(agora, fimDe(doDia[atual], atual)))}` };
   // passou do tempo previsto há menos de 1 hora e ninguém marcou como concluído
   const atrasado = horas.filter(h => atende(h) && agora >= min(h) && agora < min(h) + duracaoDe(doDia[h]) + 60).pop();
   if (atrasado) return { cor: 'amarelo', texto: `🟡 Talvez ainda atendendo (horário das ${atrasado})` };
@@ -5086,7 +5288,7 @@ function conferirAvisos() {
 setInterval(conferirAvisos, 20000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) conferirAvisos(); });
 const desenharGradeOriginal = renderGrade;
-renderGrade = function () { desenharGradeOriginal(); pintarParametros(); pintarSituacao(); pintarPendentes(); };
+renderGrade = function () { desenharGradeOriginal(); decorarGrade(); pintarParametros(); pintarSituacao(); pintarPendentes(); };
 window.addEventListener('load', () => setTimeout(conferirAvisos, 1500));
 
 // Alarme que toca mesmo com a agenda fechada: evento na Agenda do Google do celular
@@ -5133,8 +5335,11 @@ async function compartilharCartao() {
 function vagasDoDia(dia) {
   const grade = readLS(KEYS.GRADE, GRADE_PADRAO);
   const doDia = readLS(KEYS.AGENDAMENTOS, {})[dia] || {};
-  return [...new Set([...grade, ...Object.keys(doDia)])].sort()
-    .filter(h => (!doDia[h] || doDia[h].status === 'CANCELADO') && !(dia === hojeISO() && horaPassouHoje(h)));
+  const ultima = [...grade].sort().pop();
+  const proximas = cadeiaDoDia(dia).map(c => emHora(Math.ceil(c.proxima / 5) * 5)).filter(h => h <= ultima);
+  const novo = { clienteNome: '?', servicos: [], local: 'Domicílio (Casa da cliente)' };
+  return [...new Set([...grade, ...Object.keys(doDia), ...proximas])].sort()
+    .filter(h => (!doDia[h] || doDia[h].status === 'CANCELADO') && !(dia === hojeISO() && horaPassouHoje(h)) && !conflitoDeHorario(dia, h, novo, null));
 }
 function abrirVagas() {
   const semana = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
