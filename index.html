@@ -1,4 +1,4 @@
-<!-- Agenda Manicure Lelê — Versão 1.28.0 | Arquivo: index.html -->
+<!-- Agenda Manicure Lelê — Versão 1.29.0 | Arquivo: index.html -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -153,7 +153,7 @@ input, select { max-width: 100%; min-width: 0; }
         />
         <span id="fallbackEmojiLele" class="hidden text-2xl">💅</span>
         <h1 class="font-extrabold text-xl sm:text-2xl text-emerald-100 tracking-tight">Agenda Manicure Lelê</h1>
-        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.28.0">v1.28.0</span>
+        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.29.0">v1.29.0</span>
       </div>
       <button type="button" onclick="fecharAgenda()" aria-label="Fechar a agenda" title="Fechar" style="position:absolute;top:6px;right:8px;width:28px;height:28px;border-radius:8px;border:1px solid #6ee7b7;color:#d1fae5;font-weight:800;line-height:1">✕</button>
       <p id="statusNuvem" class="text-[11px] font-bold text-amber-200"></p>
@@ -345,8 +345,9 @@ input, select { max-width: 100%; min-width: 0; }
               <input type="text" inputmode="numeric" id="srvValor" oninput="mascaraMoedaInput(this)" placeholder="Valor R$ (ex: 55,00) *" required class="bg-white border-2 border-emerald-600 text-slate-900 placeholder-slate-500 rounded-lg px-3 py-2 text-sm font-medium" />
               <input type="number" id="srvDuracao" placeholder="Duração (min)" value="60" class="bg-white border-2 border-emerald-600 text-slate-900 placeholder-slate-500 rounded-lg px-3 py-2 text-sm font-medium" />
             </div>
+            <label class="flex items-center gap-2 text-xs font-bold text-slate-800"><input type="checkbox" id="srvPacote" class="w-4 h-4" /> Usar em pacotes</label>
             <div class="flex gap-2">
-              <button type="submit" id="btnSalvarServico" class="flex-1 py-2.5 rounded-lg bg-[#064e3b] text-white text-sm font-extrabold hover:bg-emerald-900 shadow-sm">Salvar Serviço</button>
+            <button type="submit" id="btnSalvarServico" class="flex-1 py-2.5 rounded-lg bg-[#064e3b] text-white text-sm font-extrabold hover:bg-emerald-900 shadow-sm">Salvar Serviço</button>
               <button type="button" id="btnCancelarEdicaoServico" onclick="limparFormServico()" class="hidden px-3 py-2.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold">Cancelar</button>
             </div>
           </form></div>
@@ -765,6 +766,8 @@ input, select { max-width: 100%; min-width: 0; }
           <input type="text" inputmode="numeric" id="srvRapValor" oninput="mascaraMoedaInput(this)" placeholder="Valor R$ (ex: 55,00) *" required class="bg-white border rounded-lg px-2.5 py-1.5" />
           <input type="number" id="srvRapDuracao" placeholder="Duração (min)" value="60" class="bg-white border rounded-lg px-2.5 py-1.5" />
         </div>
+        <label class="flex items-center gap-2 text-xs font-bold text-slate-800"><input type="checkbox" id="srvRapPacote" class="w-4 h-4" /> Usar em pacotes</label>
+            
         <button type="submit" class="w-full py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold">Salvar e Marcar</button>
       </form>
 
@@ -960,12 +963,11 @@ input, select { max-width: 100%; min-width: 0; }
         <div class="space-y-2 pt-2">
           <div id="listaTipos" class="space-y-1"></div>
           <input type="text" id="tpNome" placeholder="Nome do pacote" class="w-full border rounded-lg px-2 py-1.5 text-sm" />
-          <div class="grid grid-cols-3 gap-2">
-            <label class="block font-semibold">Mãos<input type="number" inputmode="numeric" min="0" id="tpMaos" class="w-full border rounded-lg px-2 py-1.5 text-sm" /></label>
-            <label class="block font-semibold">Pés<input type="number" inputmode="numeric" min="0" id="tpPes" class="w-full border rounded-lg px-2 py-1.5 text-sm" /></label>
-            <label class="block font-semibold">Preço R$<input type="text" inputmode="numeric" id="tpValor" oninput="mascaraMoedaInput(this)" class="w-full border rounded-lg px-2 py-1.5 text-sm" /></label>
-          </div>
-          <button type="button" onclick="salvarTipo()" class="w-full py-2 rounded-lg border-2 border-emerald-700 text-emerald-900 font-extrabold">+ Salvar tipo</button>
+          <p class="font-semibold">Marque os serviços e a quantidade no pacote:</p>
+          <div id="tpItens" class="space-y-1"></div>
+          <button type="button" onclick="incluirServicosSugeridos()" class="text-[11px] font-bold text-emerald-800 underline">+ Incluir a lista de serviços do salão</button>
+          <label class="block font-semibold">Preço R$<input type="text" inputmode="numeric" id="tpValor" oninput="mascaraMoedaInput(this)" class="w-full border rounded-lg px-2 py-1.5 text-sm" /></label>
+          <button type="button" id="btnSalvarTipo" onclick="salvarTipo()" class="w-full py-2 rounded-lg border-2 border-emerald-700 text-emerald-900 font-extrabold">+ Salvar tipo</button>
         </div>
       </details>
     </div>
@@ -1131,7 +1133,7 @@ input, select { max-width: 100%; min-width: 0; }
 // Atualizado em: 2026-12-21
 // ==========================================
 
-const APP_VERSION = '1.28.0';
+const APP_VERSION = '1.29.0';
 const APP_BUILD_DATE = '2026-12-25';
 
 const KEYS = {
@@ -2220,7 +2222,7 @@ function confirmarAgendamento(e) {
       if (!mudouLugar) ['inicioReal', 'fimReal', 'justificativa'].forEach(k => { if (anterior[k]) ficha[k] = anterior[k]; });
       if (ficha.status !== 'CONCLUIDO') delete ficha.fimReal;
       if (anterior.pacoteId && anterior.clienteNome === clienteNome)
-        ['pacoteId', 'parte', 'maos', 'pes', 'tempoPacote'].forEach(k => ficha[k] = anterior[k]);
+        ['pacoteId', 'parte', 'itens', 'maos', 'pes', 'tempoPacote'].forEach(k => ficha[k] = anterior[k]);
       if (!origem) travarEncerrados(ags);
       writeLS(KEYS.AGENDAMENTOS, ags);
       if (document.getElementById('dataSelecionada')) document.getElementById('dataSelecionada').value = dataStr;
@@ -2395,29 +2397,26 @@ function renderListaServicosRapido() {
       wrap.innerHTML = servicos.length ? servicos.map(s => `
         <div class="py-2 flex items-center justify-between gap-2">
           <div>
-            <p class="font-bold text-slate-800">${s.nome}</p>
+            <p class="font-bold text-slate-800">${s.nome}${s.pacote ? ' 📦' : ''}</p>
             <p class="text-[11px] text-slate-500">${fmtBRL(s.valor)} • ${s.duracao || 60} min</p>
           </div>
           <div class="flex items-center gap-1.5">
-            <button type="button" onclick="editarValorServicoRapido('${s.id}')" class="px-2 py-1 rounded bg-amber-100 text-amber-900 font-bold">Valor</button>
-            <button type="button" onclick="excluirServicoRapido('${s.id}')" class="px-2 py-1 rounded bg-rose-100 text-rose-700 font-bold">✕</button>
+            <button type="button" onclick="editarValorServicoRapido('${s.id}')" title="Editar" aria-label="Editar" class="px-2 py-1 rounded-lg border border-amber-300 bg-white">✏️</button>
+            <button type="button" onclick="excluirServicoRapido('${s.id}')" title="Excluir" aria-label="Excluir" class="px-2 py-1 rounded-lg border border-rose-300 bg-white">🗑️</button>
           </div>
         </div>
       `).join('') : '<p class="py-3 text-slate-400 text-center">Nenhum serviço cadastrado.</p>';
     }
 
 function editarValorServicoRapido(id) {
-      const servicos = readLS(KEYS.SERVICOS, []);
-      const srv = servicos.find(s => s.id === id);
+      const srv = readLS(KEYS.SERVICOS, []).find(s => s.id === id);
       if (!srv) return;
-      const atualFmt = typeof formatarMoedaBRSemSimbolo === 'function' ? formatarMoedaBRSemSimbolo(srv.valor ?? 0) : String(srv.valor ?? 0);
-      const novoValorStr = prompt(`Novo valor para "${srv.nome}" (R$ — pode digitar sem vírgula, ex: 5500 ou 55,00):`, atualFmt);
-      if (novoValorStr === null) return;
-      const novoValor = typeof parseMoedaBR === 'function' ? parseMoedaBR(novoValorStr) : Number(String(novoValorStr).replace(',', '.'));
-      if (Number.isNaN(novoValor) || novoValor < 0) return alert('Valor inválido.');
-      srv.valor = novoValor;
-      writeLS(KEYS.SERVICOS, servicos);
-      renderListaServicosRapido();
+      window._srvRapEdit = id;
+      document.getElementById('srvRapNome').value = srv.nome;
+      document.getElementById('srvRapValor').value = formatarMoedaBRSemSimbolo(srv.valor ?? 0);
+      document.getElementById('srvRapDuracao').value = srv.duracao || 60;
+      document.getElementById('srvRapPacote').checked = !!srv.pacote;
+      document.getElementById('srvRapNome').focus();
     }
 
 function excluirServicoRapido(id) {
@@ -2434,12 +2433,16 @@ function salvarServicoRapido(e) {
       const duracao = Number(document.getElementById('srvRapDuracao').value) || 60;
       if (!nome) return;
       const servicos = readLS(KEYS.SERVICOS, []);
-      servicos.push({ id: 's_' + Date.now(), nome, valor, duracao });
+      const pacote = document.getElementById('srvRapPacote').checked;
+      const atual = servicos.find(x => x.id === window._srvRapEdit);
+      if (atual) Object.assign(atual, { nome, valor, duracao, pacote });
+      else servicos.push({ id: 's_' + Date.now(), nome, valor, duracao, pacote });
+      window._srvRapEdit = null;
       writeLS(KEYS.SERVICOS, servicos);
       e.target.reset();
       document.getElementById('srvRapDuracao').value = '60';
       const marcados = [...document.querySelectorAll('#agCheckboxesServicos input[type="checkbox"]:checked')].map(cb => cb.value);
-      marcados.push(nome);
+      if (!atual) marcados.push(nome);
       renderCheckboxesServicosModal(marcados);
       renderListaServicosRapido();
     }
@@ -3164,6 +3167,7 @@ function editarServico(id) {
   document.getElementById('srvNome').value = s.nome || '';
   document.getElementById('srvValor').value = formatarMoedaBRSemSimbolo(s.valor);
   document.getElementById('srvDuracao').value = s.duracao || 60;
+  document.getElementById('srvPacote').checked = !!s.pacote;
   const btn = document.getElementById('btnSalvarServico');
   if (btn) btn.textContent = 'Atualizar Serviço';
   const btnCancel = document.getElementById('btnCancelarEdicaoServico');
@@ -3261,16 +3265,18 @@ function salvarServico(e) {
   const valor = parseMoedaBR(document.getElementById('srvValor').value);
   const duracao = Number(document.getElementById('srvDuracao').value) || 60;
 
+  const pacote = document.getElementById('srvPacote').checked;
   if (editId) {
     const idx = servicos.findIndex(s => s.id === editId);
     if (idx >= 0) {
-      servicos[idx] = { ...servicos[idx], nome, valor, duracao };
+      servicos[idx] = { ...servicos[idx], nome, valor, duracao, pacote };
     }
   } else {
-    servicos.push({ id: 's_' + Date.now(), nome, valor, duracao });
+    servicos.push({ id: 's_' + Date.now(), nome, valor, duracao, pacote });
   }
   writeLS(KEYS.SERVICOS, servicos);
   limparFormServico();
+  document.getElementById('srvPacote').checked = false;
   renderRepo();
 }
 
@@ -3390,7 +3396,7 @@ function renderRepo() {
       <div class="flex items-center gap-1 shrink-0">
         ${botaoBloqueio(c)}
         <button type="button" onclick="editarCliente('${c.id}')" class="px-2 py-1 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-bold" title="Editar cliente">✏️ Editar</button>
-        <button type="button" onclick="excluirCliente('${c.id}')" class="text-rose-700 font-extrabold px-2" title="Excluir cliente">✕</button>
+        <button type="button" onclick="excluirCliente('${c.id}')" title="Excluir" aria-label="Excluir" class="px-2 py-1 rounded-lg border border-rose-300 bg-white">🗑️</button>
       </div>
     </div>`;
   }).join('') : '<p class="py-3 text-slate-600 font-medium">Nenhuma cliente cadastrada ainda.</p>';
@@ -3399,10 +3405,10 @@ function renderRepo() {
   document.getElementById('listaServicos').innerHTML = servicos.length ? servicos.map(s => `
     <div class="py-2 flex items-center justify-between gap-2">
       <button type="button" onclick="editarServico('${s.id}')" class="flex-1 text-left hover:bg-emerald-100 rounded-lg px-1.5 py-1 transition" title="Clique para editar este serviço">
-        <p class="font-extrabold text-[#022c22]">${s.nome}</p>
+        <p class="font-extrabold text-[#022c22]">${s.nome}${s.pacote ? ' 📦' : ''}</p>
         <p class="text-slate-700">${fmtBRL(s.valor)} • ${s.duracao} min <span class="text-[10px] font-bold text-emerald-700 ml-1">✏️ Editar</span></p>
       </button>
-      <button type="button" onclick="excluirServico('${s.id}')" class="text-rose-700 font-extrabold px-2" title="Excluir serviço">✕</button>
+      <button type="button" onclick="excluirServico('${s.id}')" title="Excluir" aria-label="Excluir" class="px-2 py-1 rounded-lg border border-rose-300 bg-white">🗑️</button>
     </div>
   `).join('') : '<p class="py-3 text-slate-600 font-medium">Nenhum serviço cadastrado.</p>';
 }
@@ -3766,7 +3772,7 @@ function renderCompras() {
           <div class="flex items-center gap-1.5">
             <button type="button" onclick="editarCompra('${c.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 font-bold text-xs hover:bg-amber-200">✏️ Editar</button>
               <button onclick="comprarAgora('${c.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">Comprar ✅</button>
-            <button onclick="removerCompra('${c.id}')" class="px-2 py-1.5 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold">✕</button>
+            <button onclick="removerCompra('${c.id}')" title="Excluir" aria-label="Excluir" class="px-2 py-1 rounded-lg border border-rose-300 bg-white">🗑️</button>
           </div>
         </div>
       `).join('') : '<div class="bg-white p-4 rounded-xl border text-center text-xs text-slate-400">Nenhum item na lista de compras.</div>';
@@ -3902,7 +3908,7 @@ function renderGastos() {
             <div class="flex items-center gap-2">
               <span class="font-extrabold text-sm text-slate-900">${fmtBRL(g.valor)}</span>
               <button type="button" onclick="editarGasto('${g.id}')" class="px-2 py-1 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-bold">✏️ Editar</button>
-              <button onclick="excluirGasto('${g.id}')" class="text-rose-600 font-bold px-1.5">✕</button>
+              <button onclick="excluirGasto('${g.id}')" title="Excluir" aria-label="Excluir" class="px-2 py-1 rounded-lg border border-rose-300 bg-white">🗑️</button>
             </div>
           </div>
         `;
@@ -5318,11 +5324,25 @@ function pacotes() {
   return { tipos: p.tipos || [TIPO_INICIAL], lista: p.lista || [] };
 }
 const gravarPacotes = p => writeLS(KEYS.PACOTES, p);
-// Os pés são espalhados entre as visitas: 4 mãos e 2 pés = pé na 1ª e na 3ª
+// Pacotes antigos tinham só mãos e pés; os novos têm a lista de serviços
+const itensDe = t => t.itens || [t.maos && { nome: 'Mão', qtd: t.maos }, t.pes && { nome: 'Pé', qtd: t.pes }].filter(Boolean);
+const itensDaFicha = a => a.itens || [a.maos && 'Mão', a.pes && 'Pé'].filter(Boolean);
+const minutosDe = nome => Number(readLS(KEYS.SERVICOS, []).find(x => x.nome.toLowerCase() === nome.toLowerCase())?.duracao) || 60;
+// Visitas = a maior quantidade; os demais serviços vão para as visitas mais leves, espaçados
 function visitasDoTipo(t) {
-  const total = Math.max(t.maos, t.pes);
-  const tem = (qtd, i) => Math.ceil((i + 1) * qtd / total) > Math.ceil(i * qtd / total);
-  return Array.from({ length: total }, (_, i) => ({ maos: tem(t.maos, i) ? 1 : 0, pes: tem(t.pes, i) ? 1 : 0 }));
+  const itens = [...itensDe(t)].sort((a, b) => b.qtd - a.qtd);
+  const total = Math.max(0, ...itens.map(i => i.qtd));
+  const visitas = Array.from({ length: total }, () => ({ itens: [], minutos: 0 }));
+  itens.forEach(({ nome, qtd }) => {
+    let melhor = null;
+    for (let inicio = 0; inicio < total; inicio++) {
+      const onde = Array.from({ length: qtd }, (_, k) => (inicio + Math.floor(k * total / qtd)) % total);
+      const peso = onde.reduce((soma, i) => soma + visitas[i].minutos, 0);
+      if (!melhor || peso < melhor.peso) melhor = { onde, peso };
+    }
+    melhor.onde.forEach(i => { visitas[i].itens.push(nome); visitas[i].minutos += minutosDe(nome); });
+  });
+  return visitas;
 }
 function fichasDoPacote(id) {
   return Object.entries(readLS(KEYS.AGENDAMENTOS, {})).flatMap(([data, dia]) =>
@@ -5332,13 +5352,15 @@ function fichasDoPacote(id) {
 function contarPacote(p) {
   const fichas = fichasDoPacote(p.id), feitas = fichas.filter(a => a.status === 'CONCLUIDO');
   const marcadas = fichas.filter(a => ['AGENDADO', 'ENCAIXE'].includes(a.status));
-  const antes = visitasDoTipo(p).slice(0, p.ja || 0), soma = k => [...antes, ...feitas].reduce((t, a) => t + (a[k] || 0), 0);
-  return { feitas: antes.length + feitas.length, marcadas, maos: soma('maos'), pes: soma('pes') };
+  const antes = visitasDoTipo(p).slice(0, p.ja || 0);
+  const porItem = {};
+  [...antes.flatMap(v => v.itens), ...feitas.flatMap(itensDaFicha)].forEach(n => porItem[n] = (porItem[n] || 0) + 1);
+  return { feitas: antes.length + feitas.length, marcadas, porItem };
 }
 function fichaDePacote(p, visita) {
-  const parte = [visita.maos && 'Mão', visita.pes && 'Pé'].filter(Boolean).join(' + ');
+  const parte = visita.itens.join(' + ');
   return { status: 'AGENDADO', clienteNome: p.cliente, servicos: [], valor: 0, pagamento: 'Pacote', pago: true,
-    local: 'Domicílio (Casa da cliente)', pacoteId: p.id, parte, maos: visita.maos, pes: visita.pes, tempoPacote: (visita.maos + visita.pes) * 60 };
+    local: 'Domicílio (Casa da cliente)', pacoteId: p.id, parte, itens: visita.itens, tempoPacote: visita.minutos };
 }
 function motivoNaoCabe(data, hora, ficha) {
   const atual = readLS(KEYS.AGENDAMENTOS, {})[data]?.[hora];
@@ -5347,7 +5369,7 @@ function motivoNaoCabe(data, hora, ficha) {
 }
 function criarPacote({ cliente, tipo, inicio, hora, cada, vence, ja = 0, jaPago = false }) {
   if (bloqueioDe(cliente)) { alert(`${cliente} está bloqueada.`); return false; }
-  const p = { id: 'p_' + Date.now(), cliente, nome: tipo.nome, valor: tipo.valor, maos: tipo.maos, pes: tipo.pes, total: visitasDoTipo(tipo).length, hora, cada, inicio, vence: vence || inicio, pago: jaPago, ja: Math.max(0, Math.min(ja, visitasDoTipo(tipo).length - 1)) };
+  const p = { id: 'p_' + Date.now(), cliente, nome: tipo.nome, valor: tipo.valor, itens: itensDe(tipo), total: visitasDoTipo(tipo).length, hora, cada, inicio, vence: vence || inicio, pago: jaPago, ja: Math.max(0, Math.min(ja, visitasDoTipo(tipo).length - 1)) };
   // pago antes de usar a agenda: aparece como pago, sem entrar de novo no caixa
   if (jaPago) Object.assign(p, { pagoEm: '', forma: 'antes da agenda' });
   const cabem = [], fora = [];
@@ -5377,7 +5399,7 @@ function criarPacoteDoFormulario() {
 function proximaQueFalta(p) {
   const usadas = fichasDoPacote(p.id).filter(a => a.status !== 'CANCELADO');
   const restam = visitasDoTipo(p).slice(p.ja || 0);
-  usadas.forEach(a => { const i = restam.findIndex(v => v.maos === a.maos && v.pes === a.pes); if (i >= 0) restam.splice(i, 1); });
+  usadas.forEach(a => { const chave = l => [...l].sort().join('|'), i = restam.findIndex(v => chave(v.itens) === chave(itensDaFicha(a))); if (i >= 0) restam.splice(i, 1); });
   return { quantas: restam.length, visita: restam[0] };
 }
 function marcarQueFalta(id, data, hora) {
@@ -5413,7 +5435,7 @@ function renovarPacote(id) {
   let inicio = adicionarDiasISO(ultima?.data || hojeISO(), p.cada);
   while (inicio < hojeISO()) inicio = adicionarDiasISO(inicio, p.cada);
   if (!confirm(`Novo pacote de ${p.cliente}, a partir de ${formatarDataBR(inicio)} às ${p.hora}?`)) return;
-  const tipo = { nome: p.nome, valor: p.valor, maos: p.maos, pes: p.pes };
+  const tipo = { nome: p.nome, valor: p.valor, itens: itensDe(p) };
   if (criarPacote({ cliente: p.cliente, tipo, inicio, hora: p.hora, cada: p.cada })) mudarPacote(id, { encerrado: true });
 }
 function avisarPacote(id, assunto) {
@@ -5434,9 +5456,14 @@ function botaoPacote(texto, acao, cor) {
 function cartaoDoPacote(p) {
   const c = contarPacote(p), falta = proximaQueFalta(p), acabou = c.feitas >= p.total;
   const item = novoEl('div', 'rounded-xl border p-2 space-y-1 border-violet-300 bg-violet-50');
-  item.append(novoEl('p', 'font-extrabold text-sm', p.cliente));
+  const topo = novoEl('div', 'flex items-center justify-between gap-2');
+  const icones = novoEl('div', 'flex gap-1.5');
+  icones.append(iconeBotao('✏️', 'Editar', () => editarPacoteCliente(p.id, item)), iconeBotao('🗑️', 'Excluir', () => excluirPacoteCliente(p.id)));
+  topo.append(novoEl('p', 'font-extrabold text-sm', p.cliente), icones);
+  item.append(topo);
   item.append(novoEl('p', '', `${p.nome} • ${fmtBRL(p.valor)}`));
-  item.append(novoEl('p', 'font-bold', `Feitas ${c.feitas} de ${p.total} visitas • mãos ${c.maos}/${p.maos} • pés ${c.pes}/${p.pes}`));
+  item.append(novoEl('p', 'font-bold', `Feitas ${c.feitas} de ${p.total} visitas`));
+  item.append(novoEl('p', '', itensDe(p).map(i => `${i.nome} ${c.porItem[i.nome] || 0}/${i.qtd}`).join(' • ')));
   if (c.marcadas[0]) item.append(novoEl('p', '', `Próxima: ${formatarDataBR(c.marcadas[0].data)} às ${c.marcadas[0].hora}`));
   item.append(novoEl('p', `font-bold ${p.pago ? 'text-emerald-800' : p.vence < hojeISO() ? 'text-rose-700' : 'text-slate-700'}`,
     p.pago ? (p.pagoEm ? `Pago em ${formatarDataBR(p.pagoEm)} (${p.forma})` : 'Já estava pago') : `${p.vence < hojeISO() ? 'ATRASADO, venceu' : 'Vence'} ${formatarDataBR(p.vence)}`));
@@ -5471,21 +5498,123 @@ function pintarPacotes() {
   tipos.textContent = '';
   todos.tipos.forEach(t => {
     const linha = novoEl('div', 'flex items-center justify-between gap-2 border-b pb-1');
-    linha.append(novoEl('span', '', `${t.nome}: ${t.maos} mãos, ${t.pes} pés, ${fmtBRL(t.valor)}`),
-      botaoPacote('✕', () => { if (confirm(`Excluir o tipo ${t.nome}?`)) { const x = pacotes(); x.tipos = x.tipos.filter(y => y.id !== t.id); gravarPacotes(x); pintarPacotes(); } }, 'border-rose-600 text-rose-800'));
+    const icones = novoEl('div', 'flex gap-1.5 shrink-0');
+    icones.append(iconeBotao('✏️', 'Editar', () => editarTipo(t.id)), iconeBotao('🗑️', 'Excluir', () => {
+      if (!confirm(`Excluir o tipo ${t.nome}? Os pacotes já vendidos não mudam.`)) return;
+      const x = pacotes(); x.tipos = x.tipos.filter(y => y.id !== t.id); gravarPacotes(x); pintarPacotes();
+    }));
+    linha.append(novoEl('span', '', `${t.nome}: ${itensDe(t).map(i => `${i.qtd}x ${i.nome}`).join(', ')} • ${fmtBRL(t.valor)}`), icones);
     tipos.append(linha);
   });
+  pintarItensDoTipo();
   const sel = (id, opcoes) => { const e = document.getElementById(id), antes = e.value; e.textContent = ''; e.append(new Option('Escolha...', '')); opcoes.forEach(([v, t]) => e.append(new Option(t, v))); e.value = antes; };
   sel('pcCliente', readLS(KEYS.CLIENTES, []).filter(c => !c.bloqueio).map(c => [c.nome, c.nome]).sort());
   sel('pcTipo', todos.tipos.map(t => [t.id, `${t.nome} (${fmtBRL(t.valor)})`]));
 }
+function iconeBotao(desenho, rotulo, acao) {
+  const b = novoEl('button', 'px-2 py-1 rounded-lg border border-slate-300 bg-white', desenho);
+  b.type = 'button'; b.title = rotulo; b.setAttribute('aria-label', rotulo); b.onclick = acao; return b;
+}
+const marcadosDoTipo = () => [...document.querySelectorAll('#tpItens .linha')].filter(l => l.querySelector('[type=checkbox]').checked)
+  .map(l => ({ nome: l.dataset.nome, qtd: parseInt(l.querySelector('[type=number]').value, 10) || 0 }));
+function pintarItensDoTipo(escolhidos = marcadosDoTipo()) {
+  const box = document.getElementById('tpItens');
+  const nomes = [...new Set([...readLS(KEYS.SERVICOS, []).filter(x => x.pacote).map(x => x.nome), ...escolhidos.map(x => x.nome)])];
+  box.textContent = '';
+  if (!nomes.length) box.append(novoEl('p', 'text-slate-500', 'Marque "Usar em pacotes" no cadastro dos serviços.'));
+  nomes.forEach(nome => {
+    const atual = escolhidos.find(x => x.nome === nome);
+    const linha = novoEl('div', 'linha flex items-center gap-2'); linha.dataset.nome = nome;
+    const marca = novoEl('input', 'w-4 h-4'); marca.type = 'checkbox'; marca.checked = !!atual;
+    const qtd = novoEl('input', 'w-14 border rounded-lg px-1.5 py-1 text-center'); qtd.type = 'number'; qtd.min = 0; qtd.inputMode = 'numeric'; qtd.value = atual?.qtd || '';
+    qtd.oninput = () => marca.checked = Number(qtd.value) > 0;
+    marca.onchange = () => { if (marca.checked && !qtd.value) qtd.value = 1; };
+    linha.append(marca, novoEl('span', 'flex-1', nome), qtd); box.append(linha);
+  });
+}
+const SUGERIDOS = ['Mão', 'Pé', 'Cortar/Tingir Sobrancelhas', 'Tingir Cabelos', 'Lixar Pés com Massagem', 'Lixar Pés sem Massagem', 'Alisamento', 'Pelos da Face e Buço', 'Delinear Cílios', 'Alongamento de Cílios'];
+function incluirServicosSugeridos() {
+  if (!confirm('Incluir no cadastro os serviços que faltam e marcar todos para pacotes? Depois ajuste preço e tempo de cada um no lápis.')) return;
+  const servicos = readLS(KEYS.SERVICOS, []);
+  SUGERIDOS.forEach((nome, i) => {
+    const ja = servicos.find(x => x.nome.trim().toLowerCase() === nome.toLowerCase());
+    if (ja) ja.pacote = true; else servicos.push({ id: `s_${Date.now()}_${i}`, nome, valor: 0, duracao: 60, pacote: true });
+  });
+  writeLS(KEYS.SERVICOS, servicos);
+  pintarItensDoTipo(); renderRepo();
+}
+let tipoEditando = null;
+function limparFormTipo() {
+  tipoEditando = null;
+  ['tpNome', 'tpValor'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('btnSalvarTipo').textContent = '+ Salvar tipo';
+  pintarItensDoTipo([]);
+}
+function editarTipo(id) {
+  const t = pacotes().tipos.find(x => x.id === id);
+  if (!t) return;
+  tipoEditando = id;
+  document.getElementById('tpNome').value = t.nome;
+  document.getElementById('tpValor').value = formatarMoedaBRSemSimbolo(t.valor);
+  document.getElementById('btnSalvarTipo').textContent = '✔ Atualizar tipo';
+  pintarItensDoTipo(itensDe(t));
+  document.getElementById('tpNome').scrollIntoView({ block: 'center' });
+}
 function salvarTipo() {
-  const v = id => document.getElementById(id).value.trim();
-  const t = { id: 't_' + Date.now(), nome: v('tpNome'), maos: parseInt(v('tpMaos'), 10) || 0, pes: parseInt(v('tpPes'), 10) || 0, valor: parseMoedaBR(v('tpValor')) };
-  if (!t.nome || !(t.maos + t.pes) || !(t.valor > 0)) return alert('Informe o nome, as quantidades e o preço.');
-  const x = pacotes(); x.tipos.push(t); gravarPacotes(x);
-  ['tpNome', 'tpMaos', 'tpPes', 'tpValor'].forEach(id => document.getElementById(id).value = '');
-  pintarPacotes();
+  const nome = document.getElementById('tpNome').value.trim(), valor = parseMoedaBR(document.getElementById('tpValor').value);
+  const itens = marcadosDoTipo();
+  if (!nome || !itens.length || itens.some(i => !(i.qtd > 0 && i.qtd <= 31)) || !(valor > 0)) return alert('Informe o nome, marque os serviços com a quantidade e o preço.');
+  const x = pacotes(), t = { id: tipoEditando || 't_' + Date.now(), nome, itens, valor };
+  const i = x.tipos.findIndex(y => y.id === tipoEditando);
+  if (i >= 0) x.tipos[i] = t; else x.tipos.push(t);
+  gravarPacotes(x); limparFormTipo(); pintarPacotes();
+}
+
+// lápis do pacote da cliente: preço, vencimento e horário
+function editarPacoteCliente(id, cartao) {
+  const p = pacotes().lista.find(x => x.id === id);
+  if (!p || cartao.querySelector('.edicao')) return;
+  const box = novoEl('div', 'edicao grid grid-cols-3 gap-1.5 pt-1');
+  const campo = (rotulo, tipo, valor) => {
+    const l = novoEl('label', 'block font-semibold', rotulo), e = novoEl('input', 'w-full border rounded-lg px-1 py-1');
+    e.type = tipo; e.value = valor; l.append(e); box.append(l); return e;
+  };
+  const preco = campo('Preço', 'text', formatarMoedaBRSemSimbolo(p.valor)), vence = campo('Vence', 'date', p.vence), hora = campo('Horário', 'time', p.hora);
+  preco.inputMode = 'numeric'; preco.oninput = () => mascaraMoedaInput(preco);
+  const salvar = botaoPacote('✔ Salvar', () => salvarPacoteCliente(id, parseMoedaBR(preco.value), vence.value, hora.value));
+  salvar.classList.add('col-span-3'); box.append(salvar);
+  if (p.pago) {
+    const desfazer = botaoPacote('Desfazer pagamento', () => { if (confirm('Voltar para não pago? O valor sai do Caixa.')) mudarPacote(id, { pago: false, pagoEm: '', forma: '' }); }, 'border-rose-600 text-rose-800');
+    desfazer.classList.add('col-span-3'); box.append(desfazer);
+  }
+  cartao.append(box);
+}
+function salvarPacoteCliente(id, valor, vence, hora) {
+  const p = pacotes().lista.find(x => x.id === id);
+  if (!p || !(valor > 0) || !vence || !hora) return alert('Preencha preço, vencimento e horário.');
+  if (hora !== p.hora) {
+    const futuras = fichasDoPacote(id).filter(a => a.status === 'AGENDADO' && a.data >= hojeISO() && !a.inicioReal);
+    const problemas = futuras.map(a => {
+      const atual = readLS(KEYS.AGENDAMENTOS, {})[a.data]?.[hora];
+      if (atual && atual.status !== 'CANCELADO') return `${formatarDataBR(a.data)}: já tem ${atual.clienteNome || 'bloqueio'} às ${hora}`;
+      return conflitoDeHorario(a.data, hora, a, { data: a.data, hora: a.hora }) ? `${formatarDataBR(a.data)}: atropela outro atendimento` : '';
+    }).filter(Boolean);
+    if (problemas.length) return alert('Não dá para mudar o horário:\n' + problemas.join('\n'));
+    const ags = readLS(KEYS.AGENDAMENTOS, {});
+    futuras.forEach(a => { ags[a.data][hora] = ags[a.data][a.hora]; delete ags[a.data][a.hora]; });
+    writeLS(KEYS.AGENDAMENTOS, ags);
+  }
+  mudarPacote(id, { valor, vence, hora });
+  mostrarToast('Pacote atualizado ✔', 'success');
+}
+function excluirPacoteCliente(id) {
+  const p = pacotes().lista.find(x => x.id === id);
+  if (!p || !confirm(`Excluir o pacote de ${p.cliente}? Os horários não feitos serão apagados.${p.pago && p.pagoEm ? ' O valor recebido sai do Caixa.' : ''}`)) return;
+  const ags = readLS(KEYS.AGENDAMENTOS, {});
+  Object.values(ags).forEach(dia => Object.entries(dia).forEach(([h, a]) => { if (a.pacoteId === id && a.status !== 'CONCLUIDO') delete dia[h]; }));
+  writeLS(KEYS.AGENDAMENTOS, ags);
+  const todos = pacotes(); todos.lista = todos.lista.filter(x => x.id !== id); gravarPacotes(todos);
+  renderGrade(); pintarPacotes();
 }
 function abrirPacotes() { pintarPacotes(); const m = document.getElementById('modalPacotes'); m.classList.remove('hidden'); m.classList.add('flex'); }
 function fecharPacotes() { const m = document.getElementById('modalPacotes'); m.classList.add('hidden'); m.classList.remove('flex'); }
