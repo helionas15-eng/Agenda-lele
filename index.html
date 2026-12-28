@@ -1,4 +1,4 @@
-<!-- Agenda Manicure Lelê — Versão 1.30.4 | Arquivo: index.html -->
+<!-- Agenda Manicure Lelê — Versão 1.30.7 | Arquivo: index.html -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -143,7 +143,6 @@ input, select { max-width: 100%; min-width: 0; }
   <!-- CABEÇALHO EM VERDE ESCURO -->
   <header id="cabecalhoPrincipal" class="bg-[#022c22] text-white border-b border-emerald-900 shadow-md">
     <div class="max-w-5xl mx-auto px-3 py-1.5 flex flex-col items-center justify-center text-center gap-1">
-      <button type="button" onclick="abrirModalBackupAvancado()" title="Cópias e ajustes" aria-label="Cópias e ajustes" style="align-self:flex-end;width:42px;height:38px;display:flex;align-items:center;justify-content:center;border:1.5px solid #34d399;border-radius:10px;background:#064e3b"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="#d1fae5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 20a7 7 0 0 1 1-13 10 10 0 0 1 19-1 8 8 0 0 1 2 15" fill="#0369a1"/><path d="M9 29h11v15H9z" fill="#fff" stroke="#064e3b"/><path d="M27 25h11v15H27z" fill="#fff" stroke="#064e3b"/><path d="M12 34h5M12 38h5M30 30h5M30 34h5" stroke="#064e3b" stroke-width="2"/><path d="M24 23V11m-5 5 5-5 5 5" stroke="#fde68a" stroke-width="3.4"/></svg></button>
       <div class="flex items-center justify-center gap-2.5">
         <img
           id="imgIconeLele"
@@ -154,7 +153,7 @@ input, select { max-width: 100%; min-width: 0; }
         />
         <span id="fallbackEmojiLele" class="hidden text-2xl">💅</span>
         <h1 class="font-extrabold text-xl sm:text-2xl text-emerald-100 tracking-tight">Agenda Manicure Lelê</h1>
-        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.30.4">v1.30.4</span>
+        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.30.7">v1.30.7</span>
       </div>
       <p id="statusNuvem" class="text-[11px] font-bold text-amber-200"></p>
     </div>
@@ -168,6 +167,7 @@ input, select { max-width: 100%; min-width: 0; }
       <button type="button" data-tab="gastos" onclick="mudarAba('gastos')" class="tab-btn px-1 py-1.5 text-[11px] font-bold rounded-lg bg-[#064e3b] text-emerald-100 hover:bg-emerald-800 border border-emerald-700/60"><span class="block text-lg leading-tight">💸</span>Gastos</button>
       <button type="button" data-tab="fluxo" onclick="mudarAba('fluxo')" class="tab-btn px-1 py-1.5 text-[11px] font-bold rounded-lg bg-[#064e3b] text-emerald-100 hover:bg-emerald-800 border border-emerald-700/60"><span class="block text-lg leading-tight">🛑</span>Fluxo</button>
       <button type="button" data-tab="relatorios" onclick="mudarAba('relatorios')" class="tab-btn px-1 py-1.5 text-[11px] font-bold rounded-lg bg-[#064e3b] text-emerald-100 hover:bg-emerald-800 border border-emerald-700/60"><span class="block text-lg leading-tight">📄</span>Relatórios</button>
+      <button type="button" onclick="abrirModalBackupAvancado()" class="px-1 py-1.5 text-[11px] font-bold rounded-lg bg-amber-950/80 text-amber-200 border border-amber-500/50"><span class="block text-lg leading-tight">⚙️</span>Ajustes</button>
       <input type="file" id="inputArquivoRestaurar" accept=".json" onchange="importarBackup(event)" class="hidden" />
     </nav>
   </header>
@@ -187,11 +187,12 @@ input, select { max-width: 100%; min-width: 0; }
         </div>
         <div id="fitaSemanal" class="grid grid-cols-7 gap-1 text-center"></div>
         <div style="display:flex;justify-content:center;gap:6px">
-          <button type="button" onclick="abrirEnvioCartao()" title="Enviar meu cartão" aria-label="Enviar meu cartão" style="width:52px;height:46px;display:flex;align-items:center;justify-content:center;border:1.5px solid #047857;border-radius:12px;background:#fff" ><svg width="38" height="38" viewBox="0 0 48 48" fill="none" stroke="#064e3b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="19" y="8" width="24" height="16" rx="2.5" fill="#fbcfe8"/><path d="M24 14h9M24 18h14"/><path d="M3 30h7v13H3z" fill="#a7f3d0"/><path d="M10 32c5-4 9-5 13-3l6 2c3 1 2 5-1 5h-8"/><path d="M29 33l9-5c3-2 6 2 3 4l-11 9c-2 2-5 2-8 1l-12-1"/></svg></button>
-          <a href="ajuda.html" title="Como usar a agenda" aria-label="Como usar a agenda" style="width:52px;height:46px;display:flex;align-items:center;justify-content:center;border:1.5px solid #047857;border-radius:12px;background:#fff" ><svg width="38" height="38" viewBox="0 0 48 48" fill="none" stroke="#064e3b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 13C19 9 11 9 5 11v27c6-2 14-2 19 2 5-4 13-4 19-2V11c-6-2-14-2-19 2z" fill="#d1fae5"/><path d="M24 13v27"/><path d="M30 20c0-5 8-5 8 0 0 3-4 3-4 7"/><path d="M34 32v.5"/></svg></a>
-          <button type="button" id="btnCalcularAtraso" onclick="abrirAtraso()" class="hidden-atraso" title="Quanto vou me atrasar" aria-label="Quanto vou me atrasar" style="width:52px;height:46px;display:flex;align-items:center;justify-content:center;border:1.5px solid #047857;border-radius:12px;background:#fff" ><svg width="38" height="38" viewBox="0 0 48 48" fill="none" stroke="#064e3b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="8" fill="#fde68a"/><path d="M12 6v4l3 2"/><circle cx="10" cy="24" r="3.4" fill="#064e3b"/><path d="M10 29v9M10 38l-4 8M10 38l5 8M10 31l-5 5M10 31l7-6"/><rect x="23" y="20" width="23" height="19" rx="3" fill="#bae6fd"/><path d="M27 25h6v5h-6zM36 25h6v5h-6z" fill="#fff"/><circle cx="29" cy="41" r="2.8" fill="#064e3b"/><circle cx="40" cy="41" r="2.8" fill="#064e3b"/></svg></button>
-          <button type="button" onclick="abrirPacotes()" title="Pacotes" aria-label="Pacotes" style="width:52px;height:46px;display:flex;align-items:center;justify-content:center;border:1.5px solid #047857;border-radius:12px;background:#fff"><svg width="38" height="38" viewBox="0 0 48 48" fill="none" stroke="#064e3b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20h32v22H8z" fill="#ddd6fe"/><path d="M5 13h38v7H5z" fill="#c4b5fd"/><path d="M24 13v29M24 13c-3-9-14-7-10-1 2 2 6 1 10 1zm0 0c3-9 14-7 10-1-2 2-6 1-10 1z"/></svg></button>
-          <button type="button" onclick="abrirModalServicosRapido()" title="Serviços" aria-label="Serviços" style="width:52px;height:46px;display:flex;align-items:center;justify-content:center;border:1.5px solid #047857;border-radius:12px;background:#fff"><svg width="34" height="34" viewBox="0 0 48 48" fill="none" stroke="#064e3b" stroke-linecap="round" stroke-linejoin="round"><path d="M11 41 28 24" stroke-width="5"/><path d="M28 24c-3-6 1-15 10-15l-5 6 1 6 6 1 6-5c0 9-9 13-15 10" stroke-width="3" transform="translate(-2 -1)"/><path d="m7 7 6 2 3 6-2 2-6-3z" stroke-width="3"/><path d="m16 16 12 12" stroke-width="3"/><path d="m29 29 10 10" stroke="#be185d" stroke-width="7"/></svg></button>
+          <button type="button" onclick="abrirEnvioCartao()" title="Enviar meu cartão" aria-label="Enviar meu cartão" style="flex:0 1 52px;min-width:0;width:52px;height:46px;display:flex;align-items:center;justify-content:center;border:1.5px solid #047857;border-radius:12px;background:#fff" ><svg width="38" height="38" viewBox="0 0 48 48" fill="none" stroke="#064e3b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="19" y="8" width="24" height="16" rx="2.5" fill="#fbcfe8"/><path d="M24 14h9M24 18h14"/><path d="M3 30h7v13H3z" fill="#a7f3d0"/><path d="M10 32c5-4 9-5 13-3l6 2c3 1 2 5-1 5h-8"/><path d="M29 33l9-5c3-2 6 2 3 4l-11 9c-2 2-5 2-8 1l-12-1"/></svg></button>
+          <a href="ajuda.html" title="Como usar a agenda" aria-label="Como usar a agenda" style="flex:0 1 52px;min-width:0;width:52px;height:46px;display:flex;align-items:center;justify-content:center;border:1.5px solid #047857;border-radius:12px;background:#fff" ><svg width="38" height="38" viewBox="0 0 48 48" fill="none" stroke="#064e3b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 13C19 9 11 9 5 11v27c6-2 14-2 19 2 5-4 13-4 19-2V11c-6-2-14-2-19 2z" fill="#d1fae5"/><path d="M24 13v27"/><path d="M30 20c0-5 8-5 8 0 0 3-4 3-4 7"/><path d="M34 32v.5"/></svg></a>
+          <button type="button" id="btnCalcularAtraso" onclick="abrirAtraso()" class="hidden-atraso" title="Quanto vou me atrasar" aria-label="Quanto vou me atrasar" style="flex:0 1 52px;min-width:0;width:52px;height:46px;display:flex;align-items:center;justify-content:center;border:1.5px solid #047857;border-radius:12px;background:#fff" ><svg width="38" height="38" viewBox="0 0 48 48" fill="none" stroke="#064e3b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="8" fill="#fde68a"/><path d="M12 6v4l3 2"/><circle cx="10" cy="24" r="3.4" fill="#064e3b"/><path d="M10 29v9M10 38l-4 8M10 38l5 8M10 31l-5 5M10 31l7-6"/><rect x="23" y="20" width="23" height="19" rx="3" fill="#bae6fd"/><path d="M27 25h6v5h-6zM36 25h6v5h-6z" fill="#fff"/><circle cx="29" cy="41" r="2.8" fill="#064e3b"/><circle cx="40" cy="41" r="2.8" fill="#064e3b"/></svg></button>
+          <button type="button" onclick="abrirPacotes()" title="Pacotes" aria-label="Pacotes" style="flex:0 1 52px;min-width:0;width:52px;height:46px;display:flex;align-items:center;justify-content:center;border:1.5px solid #047857;border-radius:12px;background:#fff"><svg width="38" height="38" viewBox="0 0 48 48" fill="none" stroke="#064e3b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20h32v22H8z" fill="#ddd6fe"/><path d="M5 13h38v7H5z" fill="#c4b5fd"/><path d="M24 13v29M24 13c-3-9-14-7-10-1 2 2 6 1 10 1zm0 0c3-9 14-7 10-1-2 2-6 1-10 1z"/></svg></button>
+          <button type="button" onclick="abrirModalServicosRapido()" title="Serviços" aria-label="Serviços" style="flex:0 1 52px;min-width:0;width:52px;height:46px;display:flex;align-items:center;justify-content:center;border:1.5px solid #047857;border-radius:12px;background:#fff"><svg width="34" height="34" viewBox="0 0 48 48" fill="none" stroke="#064e3b" stroke-linecap="round" stroke-linejoin="round"><path d="M11 41 28 24" stroke-width="5"/><path d="M28 24c-3-6 1-15 10-15l-5 6 1 6 6 1 6-5c0 9-9 13-15 10" stroke-width="3" transform="translate(-2 -1)"/><path d="m7 7 6 2 3 6-2 2-6-3z" stroke-width="3"/><path d="m16 16 12 12" stroke-width="3"/><path d="m29 29 10 10" stroke="#be185d" stroke-width="7"/></svg></button>
+          <button type="button" onclick="abrirCopias()" title="Cópias na nuvem" aria-label="Cópias na nuvem" style="flex:0 1 52px;min-width:0;width:52px;height:46px;display:flex;align-items:center;justify-content:center;border:1.5px solid #047857;border-radius:12px;background:#fff"><svg width="38" height="38" viewBox="0 0 48 48" fill="none" stroke="#064e3b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 20a7 7 0 0 1 1-13 10 10 0 0 1 19-1 8 8 0 0 1 2 15" fill="#bae6fd"/><path d="M9 29h11v15H9z" fill="#fff" stroke="#064e3b"/><path d="M27 25h11v15H27z" fill="#fff" stroke="#064e3b"/><path d="M12 34h5M12 38h5M30 30h5M30 34h5" stroke="#064e3b" stroke-width="2"/><path d="M24 23V11m-5 5 5-5 5 5" stroke="#be185d" stroke-width="3.4"/></svg></button>
         </div>
       </div>
 
@@ -785,17 +786,17 @@ input, select { max-width: 100%; min-width: 0; }
     <div id="modalBackupAvancado" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-3 z-[60]">
     <div class="bg-white rounded-2xl max-w-lg w-full p-4 space-y-3 shadow-2xl max-h-[92vh] overflow-y-auto text-xs">
       <div class="flex items-center justify-between border-b pb-2" style="position:sticky;top:-16px;background:#fff;z-index:5;padding-top:8px">
-        <h3 class="font-extrabold text-base text-emerald-950">☁️ Cópias e ajustes</h3>
+        <h3 id="tituloAjustes" class="font-extrabold text-base text-emerald-950">⚙️ Ajustes</h3>
         <button type="button" onclick="fecharModalBackupAvancado()" aria-label="Fechar" class="px-3 py-1 rounded-lg border border-slate-300 bg-slate-100 text-slate-800 text-xs font-bold">✕ Fechar</button>
       </div>
 
       <div id="avisoBackupTelaAgenda" class="hidden"></div>
-      <div class="grid grid-cols-2 gap-2">
+      <div data-parte="copia" class="grid grid-cols-2 gap-2">
         <button type="button" onclick="subirCopiaAgora()" class="py-2.5 rounded-xl bg-emerald-700 text-white font-extrabold">☁️ Subir cópia</button>
         <button type="button" onclick="exportarBackup('Backup manual')" class="py-2.5 rounded-xl border-2 border-emerald-700 bg-white font-extrabold">💾 No celular</button>
       </div>
-      <p id="statusCopia" class="font-bold text-center"></p>
-      <details class="border border-emerald-700/40 rounded-xl bg-white">
+      <p data-parte="copia" id="statusCopia" class="font-bold text-center"></p>
+      <details data-parte="copia" class="border border-emerald-700/40 rounded-xl bg-white">
         <summary class="px-3 py-2.5 font-extrabold text-sm cursor-pointer">↩️ Restaurar uma cópia</summary>
         <div class="px-3 pb-3 space-y-2">
           <p class="font-bold">Da nuvem (7 dias)</p>
@@ -810,7 +811,7 @@ input, select { max-width: 100%; min-width: 0; }
           </div>
         </div>
       </details>
-      <details class="border border-emerald-700/40 rounded-xl bg-white">
+      <details data-parte="ajuste" class="border border-emerald-700/40 rounded-xl bg-white">
         <summary class="px-3 py-2.5 font-extrabold text-sm cursor-pointer">📇 Cartão de visita</summary>
         <div class="px-3 pb-3 space-y-2">
           <label class="block font-semibold">WhatsApp com DDD<input type="tel" id="cartaoFone" placeholder="(18) 99999-9999" class="w-full border rounded-lg px-2.5 py-2 text-sm" /></label>
@@ -821,7 +822,7 @@ input, select { max-width: 100%; min-width: 0; }
           <a href="https://lele-manicure.github.io/?imprimir=1" target="_blank" rel="noopener" class="block text-center underline font-bold">Ver e imprimir</a>
         </div>
       </details>
-      <details class="border border-emerald-700/40 rounded-xl bg-white">
+      <details data-parte="ajuste" class="border border-emerald-700/40 rounded-xl bg-white">
         <summary class="px-3 py-2.5 font-extrabold text-sm cursor-pointer">⏱️ Tempos</summary>
         <div class="px-3 pb-3 space-y-2">
           <label class="flex items-center justify-between gap-2 font-semibold">Deslocamento (min)<input type="number" inputmode="numeric" min="0" max="180" id="paramPercurso" onchange="guardarParametros()" class="w-20 border rounded-lg px-2 py-1.5 text-center font-bold" /></label>
@@ -829,8 +830,8 @@ input, select { max-width: 100%; min-width: 0; }
           <label class="flex items-center gap-2 font-semibold"><input type="checkbox" id="paramReagendar" onchange="guardarParametros()" class="w-5 h-5" /> Recalcular por atraso ou adiantamento</label>
         </div>
       </details>
-      <button type="button" onclick="fecharModalBackupAvancado(); abrirModalPix()" class="w-full text-left px-3 py-2.5 rounded-xl border border-emerald-700/40 bg-white font-extrabold text-sm">🔑 Chaves Pix</button>
-      <div class="flex justify-between pt-1">
+      <button data-parte="ajuste" type="button" onclick="fecharModalBackupAvancado(); abrirModalPix()" class="w-full text-left px-3 py-2.5 rounded-xl border border-emerald-700/40 bg-white font-extrabold text-sm">🔑 Chaves Pix</button>
+      <div data-parte="ajuste" class="flex justify-between pt-1">
         <a href="https://github.com/helionas15-eng/Agenda-lele/upload/main" target="_blank" rel="noopener" class="underline text-slate-600">Enviar nova versão</a>
         <button type="button" onclick="sairDaAgenda()" class="underline text-slate-600">Sair da conta</button>
       </div>
@@ -1102,7 +1103,7 @@ input, select { max-width: 100%; min-width: 0; }
 // Atualizado em: 2026-12-21
 // ==========================================
 
-const APP_VERSION = '1.30.4';
+const APP_VERSION = '1.30.7';
 const APP_BUILD_DATE = '2026-12-25';
 
 const KEYS = {
@@ -4790,7 +4791,16 @@ function renderModalBackupInfo() {
   `).join('');
 }
 
+function mostrarParte(parte) {
+  document.querySelectorAll('#modalBackupAvancado [data-parte]').forEach(e => e.style.display = e.dataset.parte === parte ? '' : 'none');
+  document.getElementById('tituloAjustes').textContent = parte === 'copia' ? '☁️ Cópias' : '⚙️ Ajustes';
+}
+function abrirCopias() {
+  abrirModalBackupAvancado();
+  mostrarParte('copia');
+}
 function abrirModalBackupAvancado() {
+  mostrarParte('ajuste');
   renderModalBackupInfo();
   listarCopiasNuvem();
   preencherCartao();
@@ -5303,18 +5313,24 @@ function desfazerTempo(hora) {
 }
 // Degradê da esquerda para a direita: gasto de verdade (vermelho), previsto (laranja) e livre (verde)
 function pintarTomado(cartao, { h, ini, fimJanela, ate, dono, cadeia, data, agora }) {
+  const hoje = data === hojeISO();
+  if (hoje && agora > ate) ate = Math.ceil(agora / 5) * 5;
   // outra cliente já marcada dentro desta hora encurta o que sobra
   const depois = cadeia.filter(c => c.ini >= ate && c.ini < fimJanela).map(c => c.ini);
   const limite = depois.length ? Math.min(...depois) : fimJanela;
-  const sobra = Math.max(0, limite - ate);
+  const sobra = Math.max(0, Math.min(limite, fimJanela) - ate);
   const pct = m => Math.round(Math.max(0, Math.min(1, (m - ini) / 60)) * 100);
-  const a = dono.a;
-  const gastoAte = !a.inicioReal ? ini : a.fimReal ? emMinutos(a.fimReal) : data === hojeISO() ? agora : ini;
+  const a = dono?.a;
+  const feito = !a?.inicioReal ? ini : a.fimReal ? emMinutos(a.fimReal) : hoje ? agora : ini;
+  const gastoAte = hoje ? Math.max(feito, agora) : feito;
   const real = Math.min(pct(gastoAte), pct(ate)), prev = pct(ate);
   const faixas = [];
   if (real > 0) faixas.push(`#f87171 0%`, `#fca5a5 ${real}%`);
   if (prev > real) faixas.push(`#fb923c ${real}%`, `#fed7aa ${prev}%`);
-  if (prev < 100) faixas.push(`#bbf7d0 ${prev}%`, `#86efac 100%`);
+  // verde só até onde dá para marcar; dali em diante já está tomado
+  const livreAte = sobra ? pct(limite) : prev;
+  if (livreAte > prev) faixas.push(`#bbf7d0 ${prev}%`, `#86efac ${livreAte}%`);
+  if (livreAte < 100) faixas.push(`#fb923c ${livreAte}%`, `#fed7aa 100%`);
   cartao.style.background = `linear-gradient(90deg, ${faixas.join(', ')})`;
   cartao.style.borderStyle = 'solid';
   cartao.style.borderColor = sobra ? '#16a34a' : '#c2410c';
@@ -5322,13 +5338,15 @@ function pintarTomado(cartao, { h, ini, fimJanela, ate, dono, cadeia, data, agor
   const textos = cartao.querySelectorAll('span');
   textos[1].textContent = sobra ? `SÓ ${sobra} MIN` : 'BLOQUEADO';
   const aviso = sobra ? `Livre das ${emHora(ate)} às ${emHora(limite)}`
-    : ate >= fimJanela ? `${a.clienteNome} passa deste horário. Livre ${emHora(ate)}` : 'Sem tempo livre nesta hora';
-  if (textos.length > 3) { textos[2].textContent = sobra ? `Liberado só ${sobra} min` : '⛔ Horário bloqueado'; textos[3].textContent = aviso; }
+    : a && ate >= fimJanela ? `${a.clienteNome} passa deste horário. Livre ${emHora(ate)}` : 'Sem tempo livre nesta hora';
+  if (textos.length > 3) { textos[2].textContent = sobra ? `Restam ${sobra} min` : '⛔ Horário bloqueado'; textos[3].textContent = aviso; }
   else textos[2].textContent = aviso;
   [...textos].slice(2).forEach(t => t.style.cssText = 'color:#111;font-weight:800');
   cartao.onclick = () => {
-    if (data === hojeISO() && horaPassouHoje(emHora(Math.min(ate, 1439)))) return alert('Esse tempo já passou.');
-    if (sobra) return abrirModalSlot(emHora(ate));
+    // o relógio andou desde que a tela foi desenhada: usa a hora de agora
+    const inicio = hoje ? Math.max(ate, Math.ceil(emMinutos(horaAtualHHMM()) / 5) * 5) : ate;
+    if (sobra && inicio < limite) return abrirModalSlot(emHora(inicio));
+    if (!a) return alert('Esse tempo já passou.');
     alert(`⛔ ${h} bloqueado. O atendimento de ${a.clienteNome} vai até ${emHora(dono.fim)}, mais o deslocamento. Livre a partir de ${emHora(ate)}.`);
   };
 }
@@ -5346,9 +5364,27 @@ function decorarGrade() {
       const ini = emMinutos(h), fimJanela = ini + 60, agora = emMinutos(horaAtualHHMM());
       let ate = ini, dono = null;
       cadeia.forEach(c => { if (c.ini <= ate && c.proxima > ate) { ate = c.proxima; dono = c; } });
-      const passou = data === hojeISO() && horaPassouHoje(h);
-      if (dono && !(passou && agora >= ate)) { pintarTomado(cartao, { h, ini, fimJanela, ate, dono, cadeia, data, agora }); return; }
+      // a hora só fecha quando passa inteira; enquanto corre, vai sendo pintada
+      const passou = data === hojeISO() && agora >= fimJanela;
+      const correndo = data === hojeISO() && agora > ini && !passou;
+      const diaPassado = data < hojeISO();
+      if (!diaPassado && !passou && (dono || correndo)) { pintarTomado(cartao, { h, ini, fimJanela, ate, dono, cadeia, data, agora }); return; }
       // horário de hoje que já passou: diz se a mesma hora está disponível amanhã
+      if (passou || diaPassado) {
+        cartao.style.background = 'linear-gradient(90deg, #f87171 0%, #fb923c 55%, #fed7aa 100%)';
+        cartao.style.borderStyle = 'solid';
+        cartao.style.borderColor = '#dc2626';
+        [...cartao.children].forEach(el => el.style.background = 'transparent');
+        [...cartao.querySelectorAll('span')].forEach(t => t.style.color = '#111');
+      }
+      if (diaPassado) {
+        const textos = cartao.querySelectorAll('span');
+        textos[1].textContent = 'PASSOU';
+        textos[1].style.cssText = 'background:#facc15;color:#000;font-weight:900;padding:1px 8px;border-radius:6px';
+        textos[textos.length - 1].textContent = 'Dia que já passou';
+        if (textos.length > 3) textos[2].textContent = 'Indisponível';
+        cartao.onclick = () => alert('Esse dia já passou.');
+      }
       if (passou) {
         const livre = livresAmanha.includes(h), textos = cartao.querySelectorAll('span'), curta = formatarDataBR(amanha).slice(0, 5);
         textos[1].textContent = 'PASSOU';
@@ -5820,6 +5856,11 @@ function vagasDoDia(dia) {
   const ultima = [...grade].sort().pop();
   const proximas = cadeiaDoDia(dia).map(c => emHora(Math.ceil(c.proxima / 5) * 5)).filter(h => h <= ultima);
   const novo = { clienteNome: '?', servicos: [], local: 'Domicílio (Casa da cliente)' };
+  // o que ainda resta da hora que está correndo (ex.: 08:30 dentro do horário das 08:00)
+  if (dia === hojeISO()) {
+    const agora = emMinutos(horaAtualHHMM()), resto = Math.ceil(agora / 5) * 5;
+    if (grade.some(g => emMinutos(g) < agora && resto < emMinutos(g) + 60 && (!doDia[g] || doDia[g].status === 'CANCELADO'))) proximas.push(emHora(resto));
+  }
   return [...new Set([...grade, ...Object.keys(doDia), ...proximas])].sort()
     .filter(h => (!doDia[h] || doDia[h].status === 'CANCELADO') && !(dia === hojeISO() && horaPassouHoje(h)) && !conflitoDeHorario(dia, h, novo, null));
 }
