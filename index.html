@@ -1,4 +1,4 @@
-<!-- Agenda Manicure Lelê — Versão 1.30.1 | Arquivo: index.html -->
+<!-- Agenda Manicure Lelê — Versão 1.30.2 | Arquivo: index.html -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -153,7 +153,7 @@ input, select { max-width: 100%; min-width: 0; }
         />
         <span id="fallbackEmojiLele" class="hidden text-2xl">💅</span>
         <h1 class="font-extrabold text-xl sm:text-2xl text-emerald-100 tracking-tight">Agenda Manicure Lelê</h1>
-        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.30.1">v1.30.1</span>
+        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.30.2">v1.30.2</span>
       </div>
       <p id="statusNuvem" class="text-[11px] font-bold text-amber-200"></p>
     </div>
@@ -1126,7 +1126,7 @@ input, select { max-width: 100%; min-width: 0; }
 // Atualizado em: 2026-12-21
 // ==========================================
 
-const APP_VERSION = '1.30.1';
+const APP_VERSION = '1.30.2';
 const APP_BUILD_DATE = '2026-12-25';
 
 const KEYS = {
@@ -5273,9 +5273,20 @@ function decorarGrade() {
   const horas = [...new Set([...readLS(KEYS.GRADE, GRADE_PADRAO), ...Object.keys(dia)])].sort();
   const cadeia = cadeiaDoDia(data);
   const cartoes = [...document.getElementById('listaHorarios').children].slice(0, horas.length);
+  const amanha = adicionarDiasISO(data, 1), livresAmanha = data === hojeISO() ? vagasDoDia(amanha) : [];
   cartoes.forEach((cartao, i) => {
     const h = horas[i], item = cadeia.find(c => c.hora === h);
     if (!dia[h]) {
+      // horário de hoje que já passou: diz se a mesma hora está disponível amanhã
+      if (data === hojeISO() && horaPassouHoje(h)) {
+        const livre = livresAmanha.includes(h), textos = cartao.querySelectorAll('span'), curta = formatarDataBR(amanha).slice(0, 5);
+        textos[1].textContent = 'PASSOU';
+        textos[textos.length - 1].textContent = livre ? `Disponível amanhã ${curta}` : `Amanhã ${curta} sem vaga`;
+        if (textos.length > 3) { textos[2].textContent = 'Já passou da hora'; }
+        cartao.style.opacity = '.75';
+        if (!livre) cartao.onclick = () => { document.getElementById('dataSelecionada').value = amanha; renderGrade(); };
+        return;
+      }
       const dentro = cadeia.find(c => c.ini <= emMinutos(h) && emMinutos(h) < c.proxima);
       if (dentro) {
         cartao.style.opacity = '.6';
