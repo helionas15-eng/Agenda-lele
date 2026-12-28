@@ -1,4 +1,4 @@
-<!-- Agenda Manicure Lelê — Versão 1.30.2 | Arquivo: index.html -->
+<!-- Agenda Manicure Lelê — Versão 1.30.3 | Arquivo: index.html -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -1126,7 +1126,7 @@ input, select { max-width: 100%; min-width: 0; }
 // Atualizado em: 2026-12-21
 // ==========================================
 
-const APP_VERSION = '1.30.2';
+const APP_VERSION = '1.30.3';
 const APP_BUILD_DATE = '2026-12-25';
 
 const KEYS = {
@@ -2372,6 +2372,8 @@ function abrirModalServicosRapido() {
     }
 
 function fecharModalServicosRapido() {
+      window._srvRapEdit = null;
+      document.getElementById('srvRapNome').form.reset();
       const m = document.getElementById('modalServicosRapido');
       if (m) {
         m.classList.add('hidden');
@@ -2438,13 +2440,16 @@ function salvarServicoRapido(e) {
       const servicos = readLS(KEYS.SERVICOS, []);
       const pacote = document.getElementById('srvRapPacote').checked;
       const atual = servicos.find(x => x.id === window._srvRapEdit);
+      if (nomeRepetido(servicos, nome, window._srvRapEdit)) return;
+      const nomeAntigo = atual?.nome;
       if (atual) Object.assign(atual, { nome, valor, duracao, pacote });
       else servicos.push({ id: 's_' + Date.now(), nome, valor, duracao, pacote });
       window._srvRapEdit = null;
       writeLS(KEYS.SERVICOS, servicos);
+      trocarNomeServico(nomeAntigo, nome);
       e.target.reset();
       document.getElementById('srvRapDuracao').value = '60';
-      const marcados = [...document.querySelectorAll('#agCheckboxesServicos input[type="checkbox"]:checked')].map(cb => cb.value);
+      const marcados = [...document.querySelectorAll('#agCheckboxesServicos input[type="checkbox"]:checked')].map(cb => (cb.value === nomeAntigo ? nome : cb.value));
       if (!atual) marcados.push(nome);
       renderCheckboxesServicosModal(marcados);
       renderListaServicosRapido();
@@ -3219,6 +3224,39 @@ function limparFormsRepo() {
   limparFormServico();
 }
 
+// ===== Trocar nome: o novo vale na agenda, nos pacotes e nas fichas =====
+const igualNome = (a, b) => (a || '').trim().toLowerCase() === (b || '').trim().toLowerCase();
+function nomeRepetido(lista, nome, id) {
+  const atual = lista.find(x => x.id === id);
+  if (atual && igualNome(atual.nome, nome)) return false; // não mudou o nome
+  if (!lista.some(x => x.id !== id && igualNome(x.nome, nome))) return false;
+  alert(`Já existe um cadastro com o nome "${nome}". Use outro, por exemplo com o sobrenome.`);
+  return true;
+}
+function trocarNomeCliente(antigo, novo) {
+  if (!antigo || antigo === novo) return;
+  const ags = readLS(KEYS.AGENDAMENTOS, {});
+  Object.values(ags).forEach(dia => Object.values(dia).forEach(a => { if (igualNome(a.clienteNome, antigo)) a.clienteNome = novo; }));
+  writeLS(KEYS.AGENDAMENTOS, ags);
+  const x = pacotes();
+  x.lista.forEach(p => { if (igualNome(p.cliente, antigo)) p.cliente = novo; });
+  gravarPacotes(x);
+}
+function trocarNomeServico(antigo, novo) {
+  if (!antigo || antigo === novo) return;
+  const t = n => (igualNome(n, antigo) ? novo : n);
+  const ags = readLS(KEYS.AGENDAMENTOS, {});
+  Object.values(ags).forEach(dia => Object.values(dia).forEach(a => {
+    if (a.servicos) a.servicos = a.servicos.map(t);
+    if (a.itens) a.itens = a.itens.map(t);
+    if (a.parte) a.parte = a.parte.split(' + ').map(t).join(' + ');
+  }));
+  writeLS(KEYS.AGENDAMENTOS, ags);
+  const x = pacotes();
+  [...x.tipos, ...x.lista].forEach(p => { p.itens = itensDe(p).map(i => ({ ...i, nome: t(i.nome) })); });
+  gravarPacotes(x);
+}
+
 function salvarCliente(e) {
   e.preventDefault();
   const nomeSalvo = document.getElementById('cliNome').value.trim();
@@ -3235,6 +3273,9 @@ function salvarCliente(e) {
     anivMes: (document.getElementById('cliAnivMes')?.value || '').trim()
   };
 
+  if (nomeRepetido(clientes, nomeSalvo, editId)) return;
+  const nomeAntigo = clientes.find(c => c.id === editId)?.nome;
+
   if (editId) {
     const idx = clientes.findIndex(c => c.id === editId);
     if (idx >= 0) {
@@ -3244,6 +3285,7 @@ function salvarCliente(e) {
     clientes.push({ id: 'c_' + Date.now(), ...dados });
   }
   writeLS(KEYS.CLIENTES, clientes);
+  trocarNomeCliente(nomeAntigo, nomeSalvo);
   limparFormCliente();
   renderRepo();
 
@@ -3269,6 +3311,8 @@ function salvarServico(e) {
   const duracao = Number(document.getElementById('srvDuracao').value) || 60;
 
   const pacote = document.getElementById('srvPacote').checked;
+  if (nomeRepetido(servicos, nome, editId)) return;
+  const nomeAntigo = servicos.find(x => x.id === editId)?.nome;
   if (editId) {
     const idx = servicos.findIndex(s => s.id === editId);
     if (idx >= 0) {
@@ -3278,13 +3322,19 @@ function salvarServico(e) {
     servicos.push({ id: 's_' + Date.now(), nome, valor, duracao, pacote });
   }
   writeLS(KEYS.SERVICOS, servicos);
+  trocarNomeServico(nomeAntigo, nome);
   limparFormServico();
   document.getElementById('srvPacote').checked = false;
   renderRepo();
 }
 
 function excluirCliente(id) {
-  if (!confirm('Excluir esta cliente?')) return;
+  const cli = readLS(KEYS.CLIENTES, []).find(c => c.id === id);
+  const marcados = Object.entries(readLS(KEYS.AGENDAMENTOS, {})).filter(([d]) => d >= hojeISO())
+    .flatMap(([, dia]) => Object.values(dia)).filter(a => cli && igualNome(a.clienteNome, cli.nome) && ['AGENDADO', 'ENCAIXE'].includes(a.status)).length;
+  const temPacote = cli && pacotes().lista.some(p => !p.encerrado && igualNome(p.cliente, cli.nome));
+  const aviso = (marcados ? `\nEla ainda tem ${marcados} horário(s) marcado(s).` : '') + (temPacote ? '\nEla tem pacote em andamento.' : '');
+  if (!confirm('Excluir esta cliente?' + aviso)) return;
   writeLS(KEYS.CLIENTES, readLS(KEYS.CLIENTES, []).filter(c => c.id !== id));
   renderRepo();
 }
@@ -5632,7 +5682,7 @@ function excluirPacoteCliente(id) {
   renderGrade(); pintarPacotes();
 }
 function abrirPacotes() { pintarPacotes(); const m = document.getElementById('modalPacotes'); m.classList.remove('hidden'); m.classList.add('flex'); }
-function fecharPacotes() { const m = document.getElementById('modalPacotes'); m.classList.add('hidden'); m.classList.remove('flex'); }
+function fecharPacotes() { limparFormTipo(); const m = document.getElementById('modalPacotes'); m.classList.add('hidden'); m.classList.remove('flex'); }
 // avisos na tela principal: pacote que acabou ou que está sem pagar
 function pintarAvisoPacotes() {
   const box = document.getElementById('avisoPacotes');
