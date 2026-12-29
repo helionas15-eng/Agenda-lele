@@ -1,4 +1,4 @@
-<!-- Agenda Manicure Lelê — Versão 1.31.7 | Arquivo: index.html -->
+<!-- Agenda Manicure Lelê — Versão 1.31.8 | Arquivo: index.html -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -161,7 +161,7 @@ input, select { max-width: 100%; min-width: 0; }
         />
         <span id="fallbackEmojiLele" class="hidden text-2xl">💅</span>
         <h1 class="font-extrabold text-xl sm:text-2xl text-emerald-100 tracking-tight">Agenda Manicure Lelê</h1>
-        <span id="seloVersao" role="button" tabindex="0" onclick="abrirNovidades()" style="cursor:pointer" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.31.7">v1.31.7</span>
+        <span id="seloVersao" role="button" tabindex="0" onclick="abrirNovidades()" style="cursor:pointer" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.31.8">v1.31.8</span>
       </div>
       <p id="statusNuvem" class="text-[11px] font-bold text-amber-200"></p>
     </div>
@@ -959,7 +959,7 @@ input, select { max-width: 100%; min-width: 0; }
   </div>
 
   <div id="modalEnvioCartao" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-3" style="z-index:45">
-    <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl">
+    <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl" style="max-height:90vh;overflow-y:auto">
       <h3 class="font-extrabold text-base text-pink-900">📇 Enviar meu cartão</h3>
       <label class="block text-sm font-bold text-slate-700">WhatsApp de quem vai receber (com DDD)
         <input type="tel" id="envioFone" placeholder="(18) 99999-9999" class="w-full border-2 border-pink-300 rounded-lg px-3 py-2 text-base font-bold" />
@@ -967,6 +967,23 @@ input, select { max-width: 100%; min-width: 0; }
       <button type="button" onclick="enviarCartaoWhatsApp()" class="w-full py-3 rounded-xl bg-emerald-700 text-white font-extrabold text-sm">💬 Enviar para este número</button>
       <button type="button" onclick="compartilharCartao()" class="w-full py-2.5 rounded-xl border-2 border-pink-700 text-pink-900 font-extrabold text-sm">📤 Escolher contato ou outro app</button>
       <p id="statusEnvio" class="text-xs font-bold text-rose-700"></p>
+      <details id="envioVarias" class="border-2 border-emerald-200 rounded-xl">
+        <summary class="px-3 py-2.5 font-extrabold text-sm cursor-pointer text-emerald-900">👩 Enviar para várias clientes</summary>
+        <div class="p-3 pt-0 space-y-2 text-sm">
+          <label class="flex items-center gap-2 font-extrabold"><input type="checkbox" id="envioTodas" onchange="marcarTodasEnvio(this.checked)" class="w-5 h-5" /> Marcar todas</label>
+          <div id="listaEnvio" class="border rounded-lg divide-y max-h-48 overflow-y-auto"></div>
+          <button type="button" id="btnEnvioVarias" onclick="pedirConfirmacaoEnvio()" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white font-extrabold">Enviar para as marcadas</button>
+          <div id="confirmaEnvio" class="hidden space-y-2 border-2 border-amber-400 bg-amber-50 rounded-xl p-2">
+            <p id="perguntaEnvio" class="font-extrabold text-center"></p>
+            <div class="flex gap-2">
+              <button type="button" onclick="iniciarFilaEnvio()" class="flex-1 py-2 rounded-lg bg-emerald-700 text-white font-extrabold">Sim</button>
+              <button type="button" onclick="limparFilaEnvio()" class="flex-1 py-2 rounded-lg bg-slate-200 font-extrabold">Não</button>
+            </div>
+          </div>
+          <button type="button" id="btnProximaEnvio" onclick="enviarProximaCliente()" class="hidden w-full py-3 rounded-xl bg-emerald-700 text-white font-extrabold"></button>
+          <p id="statusFila" class="text-xs font-bold"></p>
+        </div>
+      </details>
       <button type="button" onclick="fecharEnvioCartao()" class="w-full py-2 rounded-lg bg-slate-200 text-slate-800 font-bold text-xs">Fechar</button>
     </div>
   </div>
@@ -1110,7 +1127,7 @@ input, select { max-width: 100%; min-width: 0; }
 // Atualizado em: 2026-12-21
 // ==========================================
 
-const APP_VERSION = '1.31.7';
+const APP_VERSION = '1.31.8';
 const APP_BUILD_DATE = '2026-12-25';
 
 const KEYS = {
@@ -5408,6 +5425,7 @@ function pintarFolga() {
 }
 // O que mudou em cada versão (a mais nova em cima). Acrescentar a cada atualização.
 const NOVIDADES = [
+  ['1.31.8', 'Cartão para várias clientes marcadas e créditos no cartão.'],
   ['1.31.7', 'Toque na versão para ver o que mudou.'],
   ['1.31.6', 'Folga até o próximo atendimento em azul.'],
   ['1.31.5', 'Horários marcados mostram quanto falta ou o atraso.'],
@@ -5919,8 +5937,71 @@ const TEXTO_CARTAO = '👆 *Toque na foto para agendar o seu horário*\n\nOi! Aq
 function abrirEnvioCartao() {
   document.getElementById('envioFone').value = '';
   document.getElementById('statusEnvio').textContent = '';
+  montarListaEnvio();
   const m = document.getElementById('modalEnvioCartao');
   m.classList.remove('hidden'); m.classList.add('flex');
+}
+// Várias clientes: o WhatsApp não envia sozinho, então vai uma de cada vez
+let filaEnvio = [], posEnvio = 0;
+const foneEnvio = f => {
+  let n = (f || '').replace(/\D/g, '').replace(/^0+/, '');
+  if (n.length > 11 && n.startsWith('55')) n = n.slice(2);
+  return n.length === 10 || n.length === 11 ? n : '';
+};
+function montarListaEnvio() {
+  const lista = document.getElementById('listaEnvio');
+  const clientes = readLS(KEYS.CLIENTES, []).filter(c => !c.bloqueio && foneEnvio(c.fone))
+    .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  lista.textContent = clientes.length ? '' : 'Nenhuma cliente com WhatsApp cadastrado.';
+  clientes.forEach(c => {
+    const linha = document.createElement('label'), caixa = document.createElement('input'), nome = document.createElement('span');
+    linha.className = 'flex items-center gap-2 px-2 py-2 font-bold';
+    caixa.type = 'checkbox'; caixa.className = 'w-5 h-5'; caixa.value = foneEnvio(c.fone); caixa.dataset.nome = c.nome;
+    caixa.onchange = () => { document.getElementById('envioTodas').checked = !lista.querySelector('input:not(:checked)'); limparFilaEnvio(); };
+    nome.textContent = c.nome;
+    linha.append(caixa, nome); lista.append(linha);
+  });
+  document.getElementById('envioTodas').checked = false;
+  document.getElementById('envioVarias').open = false;
+  limparFilaEnvio();
+}
+function marcarTodasEnvio(sim) {
+  document.querySelectorAll('#listaEnvio input').forEach(c => c.checked = sim);
+  limparFilaEnvio();
+}
+function limparFilaEnvio() {
+  filaEnvio = []; posEnvio = 0;
+  document.getElementById('confirmaEnvio').classList.add('hidden');
+  document.getElementById('btnProximaEnvio').classList.add('hidden');
+  document.getElementById('btnEnvioVarias').classList.remove('hidden');
+  document.getElementById('statusFila').textContent = '';
+}
+function pedirConfirmacaoEnvio() {
+  limparFilaEnvio();
+  const n = document.querySelectorAll('#listaEnvio input:checked').length;
+  if (!n) { document.getElementById('statusFila').textContent = 'Marque pelo menos uma cliente.'; return; }
+  document.getElementById('perguntaEnvio').textContent = n === 1 ? 'Deseja enviar para a cliente marcada?' : `Deseja enviar para todas as ${n} marcadas?`;
+  document.getElementById('confirmaEnvio').classList.remove('hidden');
+  document.getElementById('btnEnvioVarias').classList.add('hidden');
+}
+function iniciarFilaEnvio() {
+  filaEnvio = [...document.querySelectorAll('#listaEnvio input:checked')].map(c => ({ fone: c.value, nome: c.dataset.nome }));
+  posEnvio = 0;
+  document.getElementById('confirmaEnvio').classList.add('hidden');
+  enviarProximaCliente();
+}
+function enviarProximaCliente() {
+  const atual = filaEnvio[posEnvio];
+  if (!atual) return;
+  abrirWhatsAppCartao('55' + atual.fone);
+  posEnvio++;
+  const prox = filaEnvio[posEnvio], botao = document.getElementById('btnProximaEnvio');
+  botao.classList.toggle('hidden', !prox);
+  if (prox) botao.textContent = `💬 Próxima: ${prox.nome} (${posEnvio + 1} de ${filaEnvio.length})`;
+  else document.getElementById('btnEnvioVarias').classList.remove('hidden');
+  document.getElementById('statusFila').textContent = prox
+    ? `Aberto para ${atual.nome}. Envie no WhatsApp, volte aqui e toque em Próxima.`
+    : `✔ WhatsApp aberto para ${filaEnvio.length === 1 ? atual.nome : 'as ' + filaEnvio.length + ' marcadas'}.`;
 }
 function fecharEnvioCartao() {
   const m = document.getElementById('modalEnvioCartao');
