@@ -33,6 +33,11 @@ button{background:#fff;color:#5b1a2b;border:2px solid #a8324f;max-width:380px;ma
 .credito a{color:inherit;text-decoration:none}
 .ouvir{background:#5b1a2b;color:#fff;border:0;margin-top:14px}
 .foto video{object-fit:contain;background:#f6d6d0}
+.linha{display:flex;gap:8px;align-items:stretch;margin-top:14px}
+.linha .ouvir{flex:1;width:auto;margin:0}
+button.partilhar{width:96px;flex:none;margin:0;padding:4px;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:1px solid #e6b3bd}
+.balao{position:relative;font-size:9px;font-weight:600;line-height:1.15;background:#fde8ea;border-radius:8px;padding:3px 5px;margin-bottom:3px}
+.balao::after{content:"";position:absolute;left:50%;bottom:-6px;border:3px solid transparent;border-top-color:#fde8ea}
 [hidden]{display:none!important}
 #folha{display:none}
 @media print{
@@ -52,7 +57,17 @@ button{background:#fff;color:#5b1a2b;border:2px solid #a8324f;max-width:380px;ma
 <main class="tela">
   <div class="cartao">
     <div class="foto"><img src="cartao-lele.jpg" alt="Desenho da Lelê"><video id="video" src="video-lele.mp4" preload="metadata" playsinline hidden></video><div class="dobra"></div></div>
-    <button type="button" class="ouvir" id="ouvir" onclick="assistir()">▶️ Ver a Lelê falar</button>
+    <div class="linha">
+      <button type="button" class="ouvir" id="ouvir" onclick="assistir()">▶️ Ver a Lelê falar</button>
+      <button type="button" class="partilhar" onclick="compartilhar()" aria-label="Compartilhar este cartão" title="Compartilhar este cartão">
+        <span class="balao">Estou compartilhando o cartão</span>
+        <svg viewBox="0 0 64 36" width="54" height="30" aria-hidden="true" fill="none" stroke="#a8324f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="10" cy="8" r="5"/><path d="M3 34v-9a7 7 0 0 1 14 0v9M16 23l9 2"/>
+          <circle cx="54" cy="8" r="5"/><path d="M47 34v-9a7 7 0 0 1 14 0v9M48 23l-9 2"/>
+          <rect x="24" y="19" width="16" height="11" rx="2" fill="#fde8ea"/><path d="M28 23h8M28 26h5"/>
+        </svg>
+      </button>
+    </div>
     <a class="botao zap" id="zap" hidden>📅 Agendar meu horário</a>
     <h1>Lelê</h1>
     <h2>Manicure e Pedicure</h2>
@@ -69,12 +84,11 @@ button{background:#fff;color:#5b1a2b;border:2px solid #a8324f;max-width:380px;ma
       <a class="botao mapa" id="mapa" target="_blank" rel="noopener">📍 Ver no mapa</a>
     </div>
   </div>
-  <p class="credito">Desenvolvido por Helio · <a href="https://wa.me/5518988092803" target="_blank" rel="noopener">WhatsApp (18) 98809-2803</a></p>
-  <button type="button" onclick="compartilhar()">📤 Compartilhar este cartão</button>
   <div id="soDona" hidden>
     <button type="button" onclick="window.print()">🖨️ Imprimir cartões de visita</button>
     <p class="dica">Para imprimir, abra esta página no Chrome. Saem 8 cartões em uma folha A4.</p>
   </div>
+  <p class="credito">Desenvolvido por Helio · <a href="https://wa.me/5518988092803?text=Ol%C3%A1!%20Gostaria%20de%20fazer%20contato%20sobre%20o%20cart%C3%A3o%20da%20Lel%C3%AA." target="_blank" rel="noopener">WhatsApp (18) 98809-2803</a></p>
 </main>
 <div id="folha"></div>
 <script>
