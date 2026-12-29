@@ -1,4 +1,4 @@
-<!-- Agenda Manicure Lelê — Versão 1.31.5 | Arquivo: index.html -->
+<!-- Agenda Manicure Lelê — Versão 1.31.6 | Arquivo: index.html -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -153,7 +153,7 @@ input, select { max-width: 100%; min-width: 0; }
         />
         <span id="fallbackEmojiLele" class="hidden text-2xl">💅</span>
         <h1 class="font-extrabold text-xl sm:text-2xl text-emerald-100 tracking-tight">Agenda Manicure Lelê</h1>
-        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.31.5">v1.31.5</span>
+        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.31.6">v1.31.6</span>
       </div>
       <p id="statusNuvem" class="text-[11px] font-bold text-amber-200"></p>
     </div>
@@ -222,7 +222,8 @@ input, select { max-width: 100%; min-width: 0; }
       </div>
 
       <!-- FICHINHAS DE HORÁRIOS -->
-      <p id="legendaTempo" class="hidden text-[10px] font-bold text-slate-700 text-center"><span style="color:#dc2626">■</span> já gasto &nbsp; <span style="color:#f97316">■</span> previsto &nbsp; <span style="color:#16a34a">■</span> livre</p>
+      <p id="legendaTempo" class="hidden text-[10px] font-bold text-slate-700 text-center"><span style="color:#dc2626">■</span> já gasto &nbsp; <span style="color:#f97316">■</span> previsto &nbsp; <span style="color:#16a34a">■</span> livre &nbsp; <span style="color:#2563eb">■</span> folga</p>
+      <p id="folgaLele" class="hidden rounded-xl px-3 py-2 text-xs font-extrabold text-center" style="background:linear-gradient(90deg,#60a5fa,#dbeafe);color:#0b1f4d"></p>
       <div id="listaHorarios" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
 
       <div id="avisosDoDia" class="space-y-3">
@@ -1101,7 +1102,7 @@ input, select { max-width: 100%; min-width: 0; }
 // Atualizado em: 2026-12-21
 // ==========================================
 
-const APP_VERSION = '1.31.5';
+const APP_VERSION = '1.31.6';
 const APP_BUILD_DATE = '2026-12-25';
 
 const KEYS = {
@@ -5364,6 +5365,39 @@ function pintarTomado(cartao, { h, ini, fimJanela, ate, dono, cadeia, data, agor
     alert(`⛔ ${h} bloqueado. O atendimento de ${a.clienteNome} vai até ${emHora(dono.fim)}, mais o deslocamento. Livre a partir de ${emHora(ate)}.`);
   };
 }
+// Folga da Lelê: o tempo livre de hoje até o próximo atendimento, em azul
+function pintarFolga() {
+  const data = document.getElementById('dataSelecionada').value || hojeISO();
+  const faixa = document.getElementById('folgaLele');
+  faixa.classList.add('hidden');
+  if (data !== hojeISO()) return;
+  const agora = emMinutos(horaAtualHHMM()), cadeia = cadeiaDoDia(data);
+  const prox = cadeia.find(c => ['AGENDADO', 'ENCAIXE'].includes(c.a.status) && !c.a.inicioReal && !c.a.fimReal && c.ini > agora);
+  if (!prox) return;
+  // começa agora, ou quando terminar (com o deslocamento) o atendimento de antes
+  const inicio = Math.max(agora, ...cadeia.filter(c => c.ini < prox.ini).map(c => c.proxima));
+  const folga = prox.ini - inicio;
+  if (folga <= 0) return;
+  const hs = Math.floor(folga / 60), tempo = `${hs ? hs + 'h ' : ''}${folga % 60}min`;
+  faixa.textContent = `☕ Folga de ${tempo}${inicio > agora ? ' a partir das ' + emHora(inicio) : ''}, até ${prox.a.clienteNome} às ${emHora(prox.ini)}`;
+  faixa.classList.remove('hidden');
+  const dia = readLS(KEYS.AGENDAMENTOS, {})[data] || {};
+  const horas = [...new Set([...readLS(KEYS.GRADE, GRADE_PADRAO), ...Object.keys(dia)])].sort();
+  const cartoes = [...document.getElementById('listaHorarios').children];
+  horas.forEach((h, i) => {
+    const cartao = cartoes[i], ini = emMinutos(h);
+    if (!cartao || dia[h] || ini >= prox.ini || ini + 60 <= inicio) return;
+    if (cartao.style.background.includes('gradient')) {
+      // já pintado com o tempo gasto: o que sobra (verde) vira azul
+      cartao.style.background = cartao.style.background.replaceAll('rgb(187, 247, 208)', '#bfdbfe').replaceAll('rgb(134, 239, 172)', '#60a5fa');
+    } else {
+      cartao.style.background = 'linear-gradient(90deg, #dbeafe 0%, #60a5fa 100%)';
+      [...cartao.children].forEach(el => el.style.background = 'transparent');
+    }
+    cartao.style.borderColor = '#2563eb';
+    [...cartao.querySelectorAll('span')].forEach(t => t.style.color = '#0b1f4d');
+  });
+}
 function decorarGrade() {
   const data = document.getElementById('dataSelecionada').value || hojeISO();
   const dia = readLS(KEYS.AGENDAMENTOS, {})[data] || {};
@@ -5834,7 +5868,7 @@ function conferirAvisos() {
 setInterval(conferirAvisos, 20000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) conferirAvisos(); });
 const desenharGradeOriginal = renderGrade;
-renderGrade = function () { desenharGradeOriginal(); decorarGrade(); pintarAvisoPacotes(); pintarParametros(); pintarSituacao(); pintarPendentes(); document.getElementById('legendaTempo').classList.toggle('hidden', !document.querySelector('#listaHorarios [style*=gradient]')); };
+renderGrade = function () { desenharGradeOriginal(); decorarGrade(); pintarFolga(); pintarAvisoPacotes(); pintarParametros(); pintarSituacao(); pintarPendentes(); document.getElementById('legendaTempo').classList.toggle('hidden', !document.querySelector('#listaHorarios [style*=gradient]')); };
 window.addEventListener('load', () => setTimeout(conferirAvisos, 1500));
 
 // Alarme que toca mesmo com a agenda fechada: evento na Agenda do Google do celular
