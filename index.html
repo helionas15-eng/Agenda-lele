@@ -1,4 +1,4 @@
-<!-- Agenda Manicure Lelê — Versão 1.31.6 | Arquivo: index.html -->
+<!-- Agenda Manicure Lelê — Versão 1.31.7 | Arquivo: index.html -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -141,6 +141,14 @@ input, select { max-width: 100%; min-width: 0; }
   </div>
 
   <!-- CABEÇALHO EM VERDE ESCURO -->
+  <dialog id="novidades" style="width:min(92vw,420px);max-height:80vh;border:2px solid #047857;border-radius:16px;padding:0;background:#fff;color:#111">
+    <div style="position:sticky;top:0;background:#ecfdf5;display:flex;justify-content:space-between;align-items:center;padding:10px 12px">
+      <b>✨ O que mudou</b>
+      <button type="button" onclick="document.getElementById('novidades').close()" class="px-3 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold">✕ Fechar</button>
+    </div>
+    <div id="listaNovidades" style="padding:4px 12px 12px;font-size:13px"></div>
+  </dialog>
+
   <header id="cabecalhoPrincipal" class="bg-[#022c22] text-white border-b border-emerald-900 shadow-md">
     <div class="max-w-5xl mx-auto px-3 py-1.5 flex flex-col items-center justify-center text-center gap-1">
       <div class="flex items-center justify-center gap-2.5">
@@ -153,7 +161,7 @@ input, select { max-width: 100%; min-width: 0; }
         />
         <span id="fallbackEmojiLele" class="hidden text-2xl">💅</span>
         <h1 class="font-extrabold text-xl sm:text-2xl text-emerald-100 tracking-tight">Agenda Manicure Lelê</h1>
-        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.31.6">v1.31.6</span>
+        <span id="seloVersao" role="button" tabindex="0" onclick="abrirNovidades()" style="cursor:pointer" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.31.7">v1.31.7</span>
       </div>
       <p id="statusNuvem" class="text-[11px] font-bold text-amber-200"></p>
     </div>
@@ -1102,7 +1110,7 @@ input, select { max-width: 100%; min-width: 0; }
 // Atualizado em: 2026-12-21
 // ==========================================
 
-const APP_VERSION = '1.31.6';
+const APP_VERSION = '1.31.7';
 const APP_BUILD_DATE = '2026-12-25';
 
 const KEYS = {
@@ -5397,6 +5405,28 @@ function pintarFolga() {
     cartao.style.borderColor = '#2563eb';
     [...cartao.querySelectorAll('span')].forEach(t => t.style.color = '#0b1f4d');
   });
+}
+// O que mudou em cada versão (a mais nova em cima). Acrescentar a cada atualização.
+const NOVIDADES = [
+  ['1.31.7', 'Toque na versão para ver o que mudou.'],
+  ['1.31.6', 'Folga até o próximo atendimento em azul.'],
+  ['1.31.5', 'Horários marcados mostram quanto falta ou o atraso.'],
+  ['1.31.4', 'Saiu o botão Auto-Compactar; a tela encolhe sozinha.'],
+  ['1.31.3', 'Manual atualizado.'],
+  ['1.31.2', 'Saiu o botão Restaurar Grade.'],
+  ['1.31.1', 'Inserir Novo Horário mostra quanto resta do dia. A tela passou a se atualizar sozinha.'],
+  ['1.31.0', 'Botão com o nome Inserir Novo Horário.'],
+  ['1.30.9', 'Dia que já passou não aceita horário novo.'],
+  ['1.30.8', 'PASSOU sem o fundo amarelo.'],
+  ['1.30.7', 'Vagas mostra o que resta da hora atual.'],
+  ['1.30.6', 'A hora vai sendo pintada conforme o relógio.'],
+  ['1.30.5', 'Ícone da nuvem junto dos outros; horários passados em vermelho e laranja.'],
+  ['1.30.4', 'Tela de cópias mais limpa e horários ocupados em degradê.'],
+  ['1.30.3', 'Trocar o nome de cliente ou serviço vale em tudo.'],
+];
+function abrirNovidades() {
+  document.getElementById('listaNovidades').innerHTML = NOVIDADES.map(([v, t]) => `<p style="margin:8px 0"><b>v${v}</b> — ${t}</p>`).join('');
+  document.getElementById('novidades').showModal();
 }
 function decorarGrade() {
   const data = document.getElementById('dataSelecionada').value || hojeISO();
