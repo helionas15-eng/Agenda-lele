@@ -1,4 +1,4 @@
-<!-- Agenda Manicure Lelê — Versão 1.30.8 | Arquivo: index.html -->
+<!-- Agenda Manicure Lelê — Versão 1.30.9 | Arquivo: index.html -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -153,7 +153,7 @@ input, select { max-width: 100%; min-width: 0; }
         />
         <span id="fallbackEmojiLele" class="hidden text-2xl">💅</span>
         <h1 class="font-extrabold text-xl sm:text-2xl text-emerald-100 tracking-tight">Agenda Manicure Lelê</h1>
-        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.30.8">v1.30.8</span>
+        <span id="seloVersao" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.30.9">v1.30.9</span>
       </div>
       <p id="statusNuvem" class="text-[11px] font-bold text-amber-200"></p>
     </div>
@@ -1103,7 +1103,7 @@ input, select { max-width: 100%; min-width: 0; }
 // Atualizado em: 2026-12-21
 // ==========================================
 
-const APP_VERSION = '1.30.8';
+const APP_VERSION = '1.30.9';
 const APP_BUILD_DATE = '2026-12-25';
 
 const KEYS = {
@@ -1947,6 +1947,11 @@ function renderGrade() {
       novo.onclick = abrirModalEncaixe;
       novo.className = `rounded-2xl border-2 border-dashed border-emerald-700 bg-white text-emerald-900 font-extrabold text-sm flex flex-col items-center justify-center ${usarCompacto ? 'min-h-[68px]' : 'min-h-[116px]'}`;
       novo.innerHTML = '<span class="text-2xl leading-none">＋</span><span>Novo horário</span>';
+      if (document.getElementById('dataSelecionada').value < hojeISO()) {
+        novo.onclick = () => alert('⛔ Esse dia já passou. Não é possível inserir horário.');
+        novo.style.cssText = 'background:linear-gradient(90deg,#f87171 0%,#fb923c 55%,#fed7aa 100%);border:2px solid #dc2626;color:#000';
+        novo.innerHTML = '<span class="text-2xl leading-none">🔒</span><span>Dia já passou</span>';
+      }
       wrap.appendChild(novo);
 
       atualizarAvisoProximo();
@@ -2105,6 +2110,10 @@ function confirmarAgendamento(e) {
 
       const origem = window._fichaOrigem;
       const statusNovo = document.getElementById('agStatus').value;
+      // dia que já passou não recebe marcação nova nem mudança para ele
+      if (dataStr < hojeISO() && (!origem || origem.data !== dataStr || origem.hora !== horaNova)) {
+        return alert(`⛔ ${formatarDataBR(dataStr)} já passou. Escolha de hoje em diante.`);
+      }
       // Só ajusta para amanhã quando é marcação NOVA; ficha já existente pode ser concluída depois do horário
       if (!origem && (statusNovo === 'AGENDADO' || statusNovo === 'ENCAIXE') && dataStr === hojeISO() && horaPassouHoje(horaNova)) {
         const agoraStr = horaAtualHHMM();
