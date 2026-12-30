@@ -1,4 +1,4 @@
-<!-- Agenda Manicure Lelê — Versão 1.32.2 | Arquivo: index.html -->
+<!-- Agenda Manicure Lelê — Versão 1.32.4 | Arquivo: index.html -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -126,6 +126,15 @@ form select:focus,
 #modalAgendamento input:not([type="checkbox"]), #modalAgendamento select { padding-top: 6px; padding-bottom: 6px; min-width: 0; width: 100%; }
 html, body { max-width: 100%; }
 summary { list-style: none; }
+/* Ajustes e Cópias: visual discreto */
+#modalBackupAvancado .cab { position: sticky; top: -16px; z-index: 5; background: #d1fae5; margin: -16px -16px 0; padding: 12px 16px 8px; border-bottom: 1px solid rgba(4,120,87,.25); }
+#modalBackupAvancado .fechar { padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(4,120,87,.4); font-size: 11px; font-weight: 700; }
+#modalBackupAvancado .grupo { background: #fff; border: 1px solid rgba(4,120,87,.25); border-radius: 12px; overflow: hidden; }
+#modalBackupAvancado .grupo > * + * { border-top: 1px solid rgba(4,120,87,.15); }
+#modalBackupAvancado .linha-aj { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 12px; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; }
+#modalBackupAvancado .linha-aj::after { content: '›'; margin-left: auto; font-size: 18px; line-height: 1; color: #047857; transition: transform .15s; }
+#modalBackupAvancado details[open] > .linha-aj::after { transform: rotate(90deg); }
+#modalBackupAvancado .grupo input:not([type="checkbox"]):not([type="file"]) { border-width: 1px !important; font-weight: 600 !important; margin-top: 2px; }
 input, select { max-width: 100%; min-width: 0; }
 </style>
 </head>
@@ -161,7 +170,7 @@ input, select { max-width: 100%; min-width: 0; }
         />
         <span id="fallbackEmojiLele" class="hidden text-2xl">💅</span>
         <h1 class="font-extrabold text-xl sm:text-2xl text-emerald-100 tracking-tight">Agenda Manicure Lelê</h1>
-        <span id="seloVersao" role="button" tabindex="0" onclick="abrirNovidades()" style="cursor:pointer" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.32.2">v1.32.2</span>
+        <span id="seloVersao" role="button" tabindex="0" onclick="abrirNovidades()" style="cursor:pointer" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.32.4">v1.32.4</span>
       </div>
       <p id="statusNuvem" class="text-[11px] font-bold text-amber-200"></p>
     </div>
@@ -796,10 +805,10 @@ input, select { max-width: 100%; min-width: 0; }
 
   <!-- MODAL BACKUP AVANÇADO, PERIODICIDADE & ARQUIVO MORTO -->
     <div id="modalBackupAvancado" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-3 z-[60]">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-4 space-y-3 shadow-2xl max-h-[92vh] overflow-y-auto text-xs">
-      <div class="flex items-center justify-between border-b pb-2" style="position:sticky;top:-16px;background:#fff;z-index:5;padding-top:8px">
-        <h3 id="tituloAjustes" class="font-extrabold text-base text-emerald-950">⚙️ Ajustes</h3>
-        <button type="button" onclick="fecharModalBackupAvancado()" aria-label="Fechar" class="px-3 py-1 rounded-lg border border-slate-300 bg-slate-100 text-slate-800 text-xs font-bold">✕ Fechar</button>
+    <div class="bg-white rounded-2xl max-w-sm w-full p-4 space-y-3 shadow-2xl max-h-[92vh] overflow-y-auto text-xs">
+      <div class="cab flex items-center justify-between">
+        <h3 id="tituloAjustes" class="font-bold text-sm text-emerald-950">⚙️ Ajustes</h3>
+        <button type="button" onclick="fecharModalBackupAvancado()" aria-label="Fechar" class="fechar">✕ Fechar</button>
       </div>
 
       <div id="avisoBackupTelaAgenda" class="hidden"></div>
@@ -823,8 +832,9 @@ input, select { max-width: 100%; min-width: 0; }
           </div>
         </div>
       </details>
-      <details data-parte="ajuste" class="border border-emerald-700/40 rounded-xl bg-white">
-        <summary class="px-3 py-2.5 font-extrabold text-sm cursor-pointer">📇 Cartão de visita</summary>
+      <div data-parte="ajuste" class="grupo">
+      <details name="ajuste">
+        <summary class="linha-aj">📇 Cartão de visita</summary>
         <div class="px-3 pb-3 space-y-2">
           <label class="block font-semibold">WhatsApp com DDD<input type="tel" id="cartaoFone" placeholder="(18) 99999-9999" class="w-full border rounded-lg px-2.5 py-2 text-sm" /></label>
           <label class="block font-semibold">Endereço<input type="text" id="cartaoEndereco" placeholder="Rua, número, bairro, cidade" class="w-full border rounded-lg px-2.5 py-2 text-sm" /></label>
@@ -834,18 +844,19 @@ input, select { max-width: 100%; min-width: 0; }
           <a href="https://lele-manicure.github.io/?imprimir=1" target="_blank" rel="noopener" class="block text-center underline font-bold">Ver e imprimir</a>
         </div>
       </details>
-      <details data-parte="ajuste" class="border border-emerald-700/40 rounded-xl bg-white">
-        <summary class="px-3 py-2.5 font-extrabold text-sm cursor-pointer">⏱️ Tempos</summary>
+      <details name="ajuste">
+        <summary class="linha-aj">⏱️ Tempos</summary>
         <div class="px-3 pb-3 space-y-2">
           <label class="flex items-center justify-between gap-2 font-semibold">Deslocamento (min)<input type="number" inputmode="numeric" min="0" max="180" id="paramPercurso" onchange="guardarParametros()" class="w-20 border rounded-lg px-2 py-1.5 text-center font-bold" /></label>
           <label class="flex items-center justify-between gap-2 font-semibold">Tolerância (min)<input type="number" inputmode="numeric" min="0" max="120" id="paramTolerancia" onchange="guardarParametros()" class="w-20 border rounded-lg px-2 py-1.5 text-center font-bold" /></label>
           <label class="flex items-center gap-2 font-semibold"><input type="checkbox" id="paramReagendar" onchange="guardarParametros()" class="w-5 h-5" /> Recalcular por atraso ou adiantamento</label>
         </div>
       </details>
-      <button data-parte="ajuste" type="button" onclick="fecharModalBackupAvancado(); abrirModalPix()" class="w-full text-left px-3 py-2.5 rounded-xl border border-emerald-700/40 bg-white font-extrabold text-sm">🔑 Chaves Pix</button>
-      <div data-parte="ajuste" class="flex justify-between pt-1">
-        <a href="https://github.com/helionas15-eng/Agenda-lele/upload/main" target="_blank" rel="noopener" class="underline text-slate-600">Enviar nova versão</a>
-        <button type="button" onclick="sairDaAgenda()" class="underline text-slate-600">Sair da conta</button>
+      <button type="button" onclick="fecharModalBackupAvancado(); abrirModalPix()" class="linha-aj">🔑 Chaves Pix</button>
+      </div>
+      <div data-parte="ajuste" class="flex justify-between px-1 text-[11px] opacity-70">
+        <a href="https://github.com/helionas15-eng/Agenda-lele/upload/main" target="_blank" rel="noopener" class="text-slate-600">⬆️ Enviar nova versão</a>
+        <button type="button" onclick="sairDaAgenda()" class="text-slate-600">Sair da conta</button>
       </div>
     </div>
   </div>
@@ -1138,7 +1149,7 @@ input, select { max-width: 100%; min-width: 0; }
 // Atualizado em: 2026-12-21
 // ==========================================
 
-const APP_VERSION = '1.32.2';
+const APP_VERSION = '1.32.4';
 const APP_BUILD_DATE = '2026-12-30';
 
 const KEYS = {
@@ -2189,7 +2200,16 @@ function confirmarAgendamento(e) {
       if (exigeDados && !clienteNome) {
         return alert('Selecione ou cadastre a cliente antes de salvar a ficha. Para bloquear horário, use "Indisponível" ou "Liberar".');
       }
-      if (exigeDados && valor <= 0 && pagamento !== 'Cortesia' && !(pagamento === 'Pacote' && window._itemAberto?.pacoteId)) {
+      // horário novo de quem tem visita de pacote para marcar: pode contar no pacote
+      let doPacote = null;
+      if (!origem && exigeDados) {
+        const pac = pacotes().lista.find(p => !p.encerrado && igualNome(p.cliente, clienteNome) && proximaQueFalta(p).visita);
+        if (pac && confirm(`📦 ${clienteNome} tem visita do pacote para marcar (${proximaQueFalta(pac).visita.itens.join(' + ')}).\n\nOK = contar no pacote${valor > 0 && pagamento !== 'Cortesia' ? ` (${fmtBRL(valor)} é cobrado à parte)` : ''}\nCancelar = atendimento fora do pacote`))
+          doPacote = { pac, visita: proximaQueFalta(pac).visita };
+        if (doPacote && statusAtual === 'CONCLUIDO' && !aceitaSemPagar({ pacoteId: pac.id })) return;
+      }
+      const formaFinal = doPacote && !(valor > 0) && pagamento !== 'Cortesia' ? 'Pacote' : pagamento;
+      if (exigeDados && !doPacote && valor <= 0 && pagamento !== 'Cortesia' && !(pagamento === 'Pacote' && window._itemAberto?.pacoteId)) {
         document.getElementById('agValor').focus();
         return alert('Digite o valor do serviço. Se for de graça, marque "🎁 Cortesia".');
       }
@@ -2226,7 +2246,7 @@ function confirmarAgendamento(e) {
           return alert(`🚫 Não dá para marcar. ${textoBloqueio(clienteNome, bloqueio)}\n\nPara atender de novo, desbloqueie em 👩 Clientes.`);
         const mudouServicos = !antes || String(antes.servicos || []) !== String(servicos) || ['tempo', 'tolerancia', 'percurso'].some(k => antes[k] !== tempos[k]);
         if ((!origem || mudouLugar || mudouServicos) && !antes?.inicioReal) {
-          const novo = { clienteNome, servicos, tempoPacote: anterior.tempoPacote, local: document.getElementById('agLocal')?.value, ...tempos };
+          const novo = { clienteNome, servicos, tempoPacote: anterior.tempoPacote || doPacote?.visita.minutos, local: document.getElementById('agLocal')?.value, ...tempos };
           const aviso = conflitoDeHorario(dataStr, horaNova, novo, origem);
           if (aviso) return alert(aviso);
         }
@@ -2238,7 +2258,7 @@ function confirmarAgendamento(e) {
         clienteNome,
         servicos,
         valor,
-        pagamento,
+        pagamento: formaFinal,
         pagamentoData: pagamento === 'Fiado / Agendado' ? (document.getElementById('agDataPagamento')?.value || '') : '',
         pagamentoHora: pagamento === 'Fiado / Agendado' ? (document.getElementById('agHoraPagamento')?.value || '') : '',
         pagamentoNotificado: false,
@@ -2256,6 +2276,7 @@ function confirmarAgendamento(e) {
       if (ficha.status !== 'CONCLUIDO') delete ficha.fimReal;
       if (anterior.pacoteId && anterior.clienteNome === clienteNome)
         ['pacoteId', 'parte', 'itens', 'maos', 'pes', 'tempoPacote'].forEach(k => ficha[k] = anterior[k]);
+      if (doPacote) Object.assign(ficha, { pacoteId: doPacote.pac.id, parte: doPacote.visita.itens.join(' + '), itens: doPacote.visita.itens, tempoPacote: doPacote.visita.minutos });
       if (!origem) travarEncerrados(ags);
       writeLS(KEYS.AGENDAMENTOS, ags);
       if (document.getElementById('dataSelecionada')) document.getElementById('dataSelecionada').value = dataStr;
@@ -3706,7 +3727,7 @@ function calcularReceita(fnData) {
     Object.values(slots || {}).forEach(item => {
       if (!item || item.status !== 'CONCLUIDO') return;
       if (item.pagamento === 'Fiado / Agendado' && !item.pago) return;
-      if (item.pacoteId && !Number(item.valor)) return;
+      if (item.pacoteId && !Number(item.valor)) { qtd += 1; return; } // conta o atendimento; o dinheiro é o do pacote
       const val = Number(item.valor) || 0;
       total += val;
       qtd += 1;
@@ -3716,7 +3737,7 @@ function calcularReceita(fnData) {
   });
 
   (readLS(KEYS.PACOTES, {}).lista || []).forEach(p => {
-    if (!p.pago || !fnData(p.pagoEm)) return;
+    if (!p.pago || !p.pagoEm || !fnData(p.pagoEm)) return;
     total += p.valor;
     porForma[p.forma] = (porForma[p.forma] || 0) + p.valor;
   });
@@ -5448,6 +5469,8 @@ function pintarFolga() {
 }
 // O que mudou em cada versão (a mais nova em cima). Acrescentar a cada atualização.
 const NOVIDADES = [
+  ['1.32.4', 'Pacotes revisados: reserva no dia certo, horário marcado pela ficha pode contar no pacote e aviso de visita que falta marcar.'],
+  ['1.32.3', 'Tela Ajustes mais limpa e organizada.'],
   ['1.32.2', 'Horário de pacote com borda lilás; a reserva mantém o dia combinado.'],
   ['1.32.1', 'Visão Todos ou Pacotes, e horário fixo reservado com 📌.'],
   ['1.32.0', 'Pacote não pago: a agenda avisa antes de concluir o segundo atendimento.'],
@@ -5571,12 +5594,10 @@ setInterval(() => { if (!janelaAberta()) renderGrade(); }, 60000);
 
 // ===== Horário fixo dos pacotes: reservado nas semanas que ainda não foram marcadas =====
 function proximaDataFixa(p, desde) {
-  const usadas = fichasDoPacote(p.id);
-  const visitas = Math.max(usadas.length, p.total - (p.ja || 0));
-  let data = p.inicio;
-  // pula as datas já cobertas pelas visitas marcadas, sempre no dia combinado
-  for (let i = 0; i < visitas; i++) data = adicionarDiasISO(data, p.cada);
-  while (data < desde) data = adicionarDiasISO(data, p.cada);
+  // depois das visitas do pacote e nunca antes da última marcada (falta remarcada não empurra a reserva)
+  const ultima = fichasDoPacote(p.id).filter(a => a.status !== 'CANCELADO').pop()?.data || '';
+  let data = adicionarDiasISO(p.inicio, Math.max(0, p.total - (p.ja || 0)) * p.cada);
+  while (data < desde || data <= ultima) data = adicionarDiasISO(data, p.cada);
   return data;
 }
 function reservasDoDia(data) {
@@ -5714,7 +5735,12 @@ function criarPacoteDoFormulario() {
   const tipo = pacotes().tipos.find(t => t.id === v('pcTipo'));
   if (!v('pcCliente') || !tipo || !v('pcData') || !v('pcHora')) return alert('Preencha cliente, pacote, primeiro dia e horário.');
   if (v('pcData') < hojeISO()) return alert('O primeiro dia não pode ser no passado.');
-  if (criarPacote({ cliente: v('pcCliente'), tipo, inicio: v('pcData'), hora: v('pcHora'), cada: Number(v('pcCada')), vence: v('pcVence'), ja: parseInt(v('pcJa'), 10) || 0, jaPago: document.getElementById('pcPago').checked })) {
+  const ja = parseInt(v('pcJa'), 10) || 0, visitas = visitasDoTipo(tipo).length;
+  if (ja >= visitas) return alert(`Este pacote tem ${visitas} visitas. Em "Visitas já feitas" coloque no máximo ${visitas - 1}.`);
+  if (v('pcData') === hojeISO() && horaPassouHoje(v('pcHora')) && !confirm(`Hoje às ${v('pcHora')} já passou. Criar assim mesmo?`)) return;
+  if (pacotes().lista.some(p => !p.encerrado && igualNome(p.cliente, v('pcCliente')) && contarPacote(p).feitas < p.total)
+    && !confirm(`${v('pcCliente')} já tem um pacote em andamento. Criar outro?`)) return;
+  if (criarPacote({ cliente: v('pcCliente'), tipo, inicio: v('pcData'), hora: v('pcHora'), cada: Number(v('pcCada')), vence: v('pcVence'), ja, jaPago: document.getElementById('pcPago').checked })) {
     pintarPacotes(); mostrarToast('Pacote criado e horários marcados ✔', 'success');
   }
 }
@@ -5729,6 +5755,8 @@ function marcarQueFalta(id, data, hora) {
   const p = pacotes().lista.find(x => x.id === id), falta = p && proximaQueFalta(p);
   if (!falta?.visita) return;
   if (!data || !hora || data < hojeISO()) return alert('Escolha um dia de hoje em diante e o horário.');
+  if (data === hojeISO() && horaPassouHoje(hora)) return alert('Esse horário de hoje já passou.');
+  if (bloqueioDe(p.cliente)) return alert(`${p.cliente} está bloqueada.`);
   const ficha = fichaDePacote(p, falta.visita), motivo = motivoNaoCabe(data, hora, ficha);
   if (motivo) return alert(motivo);
   const ags = readLS(KEYS.AGENDAMENTOS, {}); (ags[data] ||= {})[hora] = ficha;
@@ -5754,9 +5782,9 @@ function encerrarPacote(id) {
 function renovarPacote(id) {
   const p = pacotes().lista.find(x => x.id === id);
   if (!p) return;
-  const ultima = fichasDoPacote(id).filter(a => a.status === 'CONCLUIDO').pop();
-  let inicio = adicionarDiasISO(ultima?.data || hojeISO(), p.cada);
-  while (inicio < hojeISO()) inicio = adicionarDiasISO(inicio, p.cada);
+  let inicio = proximaDataFixa(p, hojeISO()); // mantém o dia fixo combinado
+  if (inicio === hojeISO() && horaPassouHoje(p.hora)) inicio = adicionarDiasISO(inicio, p.cada);
+  if (!p.pago && !confirm(`⚠️ O pacote atual de ${p.cliente} (${fmtBRL(p.valor)}) ainda não foi pago. Renovar mesmo assim?`)) return;
   if (!confirm(`Novo pacote de ${p.cliente}, a partir de ${formatarDataBR(inicio)} às ${p.hora}?`)) return;
   const tipo = { nome: p.nome, valor: p.valor, itens: itensDe(p) };
   if (criarPacote({ cliente: p.cliente, tipo, inicio, hora: p.hora, cada: p.cada })) mudarPacote(id, { encerrado: true });
@@ -5796,11 +5824,12 @@ function cartaoDoPacote(p) {
     ['Dinheiro', 'Pix Conta 1 (Lelê)', 'Pix Conta 2 (Pai)', 'Pix Conta 3 (Mãe)', 'Cartão'].forEach(f => forma.append(new Option(f.replace(/Conta \d \((.*)\)/, '$1'), f)));
     linha.append(forma, botaoPacote('✔ Recebi', () => pagarPacote(p.id, forma.value)), botaoPacote('💬 Cobrar', () => avisarPacote(p.id, 'cobrar')));
   }
-  if (acabou) linha.append(botaoPacote('🔁 Renovar', () => renovarPacote(p.id)));
+  if (p.encerrado) item.append(novoEl('p', 'font-bold text-rose-700', 'Encerrado: falta receber'));
+  else if (acabou) linha.append(botaoPacote('🔁 Renovar', () => renovarPacote(p.id)));
   else if (p.total - c.feitas === 1) linha.append(botaoPacote('💬 Avisar última', () => avisarPacote(p.id, 'ultima')));
-  linha.append(botaoPacote(acabou ? 'Não vai continuar' : 'Encerrar', () => encerrarPacote(p.id), 'border-rose-600 text-rose-800'));
+  if (!p.encerrado) linha.append(botaoPacote(acabou ? 'Não vai continuar' : 'Encerrar', () => encerrarPacote(p.id), 'border-rose-600 text-rose-800'));
   item.append(linha);
-  if (falta.quantas && !acabou) {
+  if (falta.quantas && !acabou && !p.encerrado) {
     const marcar = novoEl('div', 'flex flex-wrap items-center gap-1.5 pt-1');
     const d = novoEl('input', 'border rounded-lg px-1 py-1'), h = novoEl('input', 'border rounded-lg px-1 py-1');
     d.type = 'date'; h.type = 'time'; h.value = p.hora;
@@ -5915,8 +5944,9 @@ function editarPacoteCliente(id, cartao) {
 function salvarPacoteCliente(id, valor, vence, hora) {
   const p = pacotes().lista.find(x => x.id === id);
   if (!p || !(valor > 0) || !vence || !hora) return alert('Preencha preço, vencimento e horário.');
+  if (p.pago && p.pagoEm && valor !== p.valor && !confirm('Este pacote já foi pago. Mudar o preço muda também o valor no Caixa. Continuar?')) return;
   if (hora !== p.hora) {
-    const futuras = fichasDoPacote(id).filter(a => a.status === 'AGENDADO' && a.data >= hojeISO() && !a.inicioReal);
+    const futuras = fichasDoPacote(id).filter(a => ['AGENDADO', 'ENCAIXE'].includes(a.status) && a.data >= hojeISO() && !a.inicioReal);
     const problemas = futuras.map(a => {
       const atual = readLS(KEYS.AGENDAMENTOS, {})[a.data]?.[hora];
       if (atual && atual.status !== 'CANCELADO') return `${formatarDataBR(a.data)}: já tem ${atual.clienteNome || 'bloqueio'} às ${hora}`;
@@ -5944,10 +5974,14 @@ function fecharPacotes() { limparFormTipo(); const m = document.getElementById('
 // avisos na tela principal: pacote que acabou ou que está sem pagar
 function pintarAvisoPacotes() {
   const box = document.getElementById('avisoPacotes');
-  const lista = pacotes().lista.map(p => ({ p, c: contarPacote(p) }))
-    .map(({ p, c }) => !p.encerrado && c.feitas >= p.total ? `📦 ${p.cliente}: fez a última do pacote. Renovar?`
-      : !p.pago && c.feitas && (c.feitas >= 1 && (!p.encerrado || c.feitas)) ? `📦 ${p.cliente}: pacote não pago. Acertar antes da próxima.` : '')
-    .filter(Boolean);
+  const lista = pacotes().lista.flatMap(p => {
+    const c = contarPacote(p), avisos = [], acabou = c.feitas >= p.total;
+    if (!p.encerrado && acabou) avisos.push(`📦 ${p.cliente}: fez a última do pacote. Renovar?`);
+    if (!p.pago && c.feitas) avisos.push(`📦 ${p.cliente}: pacote não pago.${p.encerrado || acabou ? ' Falta receber.' : ' Acertar antes da próxima.'}`);
+    const falta = p.encerrado || acabou ? 0 : proximaQueFalta(p).quantas;
+    if (falta) avisos.push(`📦 ${p.cliente}: falta marcar ${falta} visita(s).`);
+    return avisos;
+  });
   box.textContent = '';
   box.classList.toggle('hidden', !lista.length);
   lista.forEach(t => { const b = botaoPacote(t, abrirPacotes, 'border-violet-500 text-violet-900'); b.style.width = '100%'; box.append(b); });
