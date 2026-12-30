@@ -1,4 +1,4 @@
-<!-- Agenda Manicure Lelê — Versão 1.32.4 | Arquivo: index.html -->
+<!-- Agenda Manicure Lelê — Versão 1.32.5 | Arquivo: index.html -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -170,7 +170,7 @@ input, select { max-width: 100%; min-width: 0; }
         />
         <span id="fallbackEmojiLele" class="hidden text-2xl">💅</span>
         <h1 class="font-extrabold text-xl sm:text-2xl text-emerald-100 tracking-tight">Agenda Manicure Lelê</h1>
-        <span id="seloVersao" role="button" tabindex="0" onclick="abrirNovidades()" style="cursor:pointer" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.32.4">v1.32.4</span>
+        <span id="seloVersao" role="button" tabindex="0" onclick="abrirNovidades()" style="cursor:pointer" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.32.4">v1.32.5</span>
       </div>
       <p id="statusNuvem" class="text-[11px] font-bold text-amber-200"></p>
     </div>
@@ -1149,7 +1149,7 @@ input, select { max-width: 100%; min-width: 0; }
 // Atualizado em: 2026-12-21
 // ==========================================
 
-const APP_VERSION = '1.32.4';
+const APP_VERSION = '1.32.5';
 const APP_BUILD_DATE = '2026-12-30';
 
 const KEYS = {
@@ -5469,6 +5469,7 @@ function pintarFolga() {
 }
 // O que mudou em cada versão (a mais nova em cima). Acrescentar a cada atualização.
 const NOVIDADES = [
+  ['1.32.5', 'Vagas mostram os pacotes em lilás; a visão Pacotes mostra o que falta e quando, com busca e confirmação da renovação.'],
   ['1.32.4', 'Pacotes revisados: reserva no dia certo, horário marcado pela ficha pode contar no pacote e aviso de visita que falta marcar.'],
   ['1.32.3', 'Tela Ajustes mais limpa e organizada.'],
   ['1.32.2', 'Horário de pacote com borda lilás; a reserva mantém o dia combinado.'],
@@ -5637,26 +5638,63 @@ function pintarVisao() {
   const box = document.getElementById('listaFixos');
   box.classList.toggle('hidden', !visaoPacotes);
   document.getElementById('listaHorarios').classList.toggle('hidden', visaoPacotes);
-  if (!visaoPacotes) return;
+  if (!visaoPacotes) return filtrarVisao();
   ['legendaTempo', 'folgaLele'].forEach(id => document.getElementById(id).classList.add('hidden'));
   box.textContent = '';
-  const semana = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
-  const diaSemana = data => new Date(data + 'T12:00:00').getDay();
   const lista = pacotes().lista.filter(p => !p.encerrado).map(p => {
     const c = contarPacote(p);
     const prox = c.marcadas.find(a => a.data >= hojeISO());
     const data = prox?.data || proximaDataFixa(p, hojeISO());
-    return { p, c, prox, data, hora: prox?.hora || p.hora };
-  }).sort((a, b) => ((diaSemana(a.data) + 6) % 7) - ((diaSemana(b.data) + 6) % 7) || a.hora.localeCompare(b.hora));
+    return { p, c, data, hora: prox?.hora || p.hora };
+  }).sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora));
   if (!lista.length) box.append(novoEl('p', 'text-center text-xs text-slate-500 py-3', 'Nenhum pacote em andamento.'));
-  lista.forEach(({ p, c, prox, data, hora }) => {
-    const b = novoEl('button', 'w-full text-left rounded-xl border border-violet-300 bg-violet-50 px-3 py-2 text-xs');
-    b.type = 'button';
-    b.append(novoEl('p', 'font-extrabold text-violet-950', `${semana[diaSemana(data)]} ${p.hora} • ${p.cliente}`));
-    b.append(novoEl('p', 'text-slate-700', `${prox ? 'Próxima' : '📌 Reservado'}: ${formatarDataBR(data).slice(0, 5)} ${hora} • feitas ${c.feitas} de ${p.total}${p.pago ? '' : ' • não pago'}`));
-    b.onclick = () => { document.getElementById('dataSelecionada').value = data; mudarVisao(false); };
-    box.append(b);
+  lista.forEach(({ p, c }) => box.append(cartaoDaVisao(p, c)));
+  filtrarVisao();
+}
+let buscaPacote = '';
+function filtrarVisao() {
+  const box = document.getElementById('listaFixos');
+  let campo = document.getElementById('buscaPacote');
+  if (!campo) {
+    campo = novoEl('input', 'w-full border border-violet-300 rounded-lg px-3 py-1.5 text-xs');
+    campo.id = 'buscaPacote'; campo.type = 'search'; campo.placeholder = '🔎 Procurar cliente';
+    campo.oninput = () => { buscaPacote = campo.value; filtrarVisao(); };
+    box.before(campo);
+  }
+  campo.classList.toggle('hidden', !visaoPacotes);
+  const termo = buscaPacote.trim().toLowerCase();
+  [...box.querySelectorAll('[data-cliente]')].forEach(e => e.classList.toggle('hidden', !e.dataset.cliente.includes(termo)));
+}
+const diaCurto = data => ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][new Date(data + 'T12:00:00').getDay()] + ' ' + formatarDataBR(data).slice(0, 5);
+function cartaoDaVisao(p, c) {
+  const item = novoEl('div', 'rounded-xl border border-violet-300 bg-violet-50 px-3 py-2 text-xs space-y-0.5');
+  item.dataset.cliente = p.cliente.toLowerCase();
+  item.append(novoEl('p', 'font-extrabold text-violet-950', `${p.cliente} • feitas ${c.feitas} de ${p.total}${p.pago ? ' • pago ✔' : ' • não pago'}`));
+  const linha = (texto, classe, data) => {
+    const l = novoEl(data ? 'button' : 'p', 'block w-full text-left py-0.5 ' + classe, texto);
+    if (data) { l.type = 'button'; l.onclick = () => irParaODia(data); }
+    item.append(l);
+  };
+  if (p.ja) linha(`✔ ${p.ja} feita(s) antes da agenda`, 'text-slate-500');
+  let proxima = true;
+  fichasDoPacote(p.id).filter(a => a.status !== 'CANCELADO').forEach(a => {
+    const feita = a.status === 'CONCLUIDO', atrasada = !feita && a.data < hojeISO();
+    const sinal = feita ? '✔' : atrasada ? '⚠' : proxima ? '▶' : '○';
+    if (sinal === '▶') proxima = false;
+    linha(`${sinal} ${diaCurto(a.data)} ${a.hora} • ${itensDaFicha(a).join(' + ')}${atrasada ? ' • sem baixa' : ''}`,
+      feita ? 'text-slate-500' : atrasada ? 'font-bold text-orange-700' : sinal === '▶' ? 'font-extrabold text-violet-950' : 'text-slate-800', a.data);
   });
+  const falta = proximaQueFalta(p);
+  if (falta.quantas && c.feitas < p.total) {
+    const b = botaoPacote(`⚠ Falta marcar ${falta.quantas}: ${falta.visita.itens.join(' + ')}`, abrirPacotes, 'border-orange-500 text-orange-700');
+    b.classList.add('w-full'); item.append(b);
+  }
+  if (p.cada > 0) {
+    const data = proximaDataFixa(p, hojeISO());
+    linha(`📌 ${diaCurto(data)} ${p.hora} • reservado para a renovação`, 'font-bold text-violet-800', data);
+  }
+  if (p.total - c.feitas <= 1) item.append(botaoPacote('💬 Confirmar renovação', () => avisarPacote(p.id, 'renovar'), 'border-violet-500 text-violet-900'));
+  return item;
 }
 
 // ===== Pacotes =====
@@ -5793,8 +5831,9 @@ function avisarPacote(id, assunto) {
   const p = pacotes().lista.find(x => x.id === id);
   if (!p) return;
   const pix = readLS(KEYS.PIX, {}).conta1;
-  const texto = assunto === 'ultima'
-    ? `Oi, ${p.cliente}! Passando para avisar que este é o último atendimento do seu pacote. Na semana que vem começa outro. Vamos continuar? 💅`
+  const nova = proximaDataFixa(p, hojeISO());
+  const texto = assunto === 'renovar'
+    ? `Oi, ${p.cliente}! ${contarPacote(p).feitas >= p.total ? 'O seu pacote terminou.' : 'O próximo atendimento é o último do seu pacote.'} Estou guardando o seu horário: ${diaCurto(nova)} às ${p.hora}, no novo pacote (${fmtBRL(p.valor)}). Posso confirmar a renovação? 💅`
     : `Oi, ${p.cliente}! O seu pacote (${fmtBRL(p.valor)}) venceu em ${formatarDataBR(p.vence)}. Pode acertar até o próximo atendimento?${pix ? ' Pix: ' + pix : ''} Obrigada! 💅`;
   const fone = foneDaCliente(p.cliente);
   window.open(`https://wa.me/${fone ? '55' + fone : ''}?text=${encodeURIComponent(texto + '\nBeijos, Lelê')}`, '_blank');
@@ -5825,8 +5864,8 @@ function cartaoDoPacote(p) {
     linha.append(forma, botaoPacote('✔ Recebi', () => pagarPacote(p.id, forma.value)), botaoPacote('💬 Cobrar', () => avisarPacote(p.id, 'cobrar')));
   }
   if (p.encerrado) item.append(novoEl('p', 'font-bold text-rose-700', 'Encerrado: falta receber'));
-  else if (acabou) linha.append(botaoPacote('🔁 Renovar', () => renovarPacote(p.id)));
-  else if (p.total - c.feitas === 1) linha.append(botaoPacote('💬 Avisar última', () => avisarPacote(p.id, 'ultima')));
+  else if (acabou) linha.append(botaoPacote('💬 Confirmar renovação', () => avisarPacote(p.id, 'renovar')), botaoPacote('🔁 Renovar', () => renovarPacote(p.id)));
+  else if (p.total - c.feitas === 1) linha.append(botaoPacote('💬 Confirmar renovação', () => avisarPacote(p.id, 'renovar')));
   if (!p.encerrado) linha.append(botaoPacote(acabou ? 'Não vai continuar' : 'Encerrar', () => encerrarPacote(p.id), 'border-rose-600 text-rose-800'));
   item.append(linha);
   if (falta.quantas && !acabou && !p.encerrado) {
@@ -6196,6 +6235,42 @@ async function compartilharCartao() {
   catch (e) { if (e.name !== 'AbortError') abrirWhatsAppCartao(''); }
 }
 
+// ficha que o horário reservado vai ter, para proteger o tempo inteiro do atendimento
+function fichaReservada(data, hora) {
+  const p = pacotes().lista.find(x => !x.encerrado && x.cada > 0 && x.hora === hora && igualNome(x.cliente, reservasDoDia(data)[hora]));
+  if (!p) return null;
+  const visitas = visitasDoTipo(p);
+  const n = Math.round((Date.parse(data) - Date.parse(proximaDataFixa(p, hojeISO()))) / 86400000 / p.cada);
+  return fichaDePacote(p, visitas[n % visitas.length]);
+}
+function bateNaReserva(dia, hora, novo) {
+  const inicio = emMinutos(hora), fim = inicio + duracaoDe(novo) + tolDe(novo);
+  return Object.keys(reservasDoDia(dia)).some(h => {
+    const f = fichaReservada(dia, h);
+    if (!f || (readLS(KEYS.AGENDAMENTOS, {})[dia] || {})[h]) return false;
+    const r = emMinutos(h), rFim = r + duracaoDe(f) + tolDe(f);
+    return r <= inicio ? inicio < rFim + percursoEntre(f, novo) : r < fim + percursoEntre(novo, f);
+  });
+}
+// horários de pacote do dia: marcados (cheio) e reservados (tracejado)
+function pacotesNaVaga(dia) {
+  const doDia = readLS(KEYS.AGENDAMENTOS, {})[dia] || {};
+  const marcados = Object.entries(doDia).filter(([, a]) => a.pacoteId && a.status !== 'CANCELADO').map(([hora, a]) => ({ hora, nome: a.clienteNome }));
+  const reservados = Object.entries(reservasDoDia(dia)).filter(([h]) => !doDia[h] || doDia[h].status === 'CANCELADO').map(([hora, nome]) => ({ hora, nome, reservado: true }));
+  return [...marcados, ...reservados].sort((a, b) => a.hora.localeCompare(b.hora));
+}
+function chipPacote(dia, x) {
+  const c = novoEl('span', 'px-2.5 py-1.5 rounded-lg text-sm font-bold ' + (x.reservado ? 'bg-violet-50 text-violet-900' : 'bg-violet-200 text-violet-950'), `${x.reservado ? '📌' : '📦'} ${x.hora} ${x.nome.split(' ')[0]}`);
+  c.style.border = `2px ${x.reservado ? 'dashed' : 'solid'} #7c3aed`;
+  c.setAttribute('onclick', `if (!respondendo) irParaODia('${dia}')`);
+  return c.outerHTML;
+}
+function irParaODia(dia) {
+  fecharVagas();
+  document.getElementById('dataSelecionada').value = dia;
+  mudarVisao(false);
+}
+
 function vagasDoDia(dia) {
   const grade = readLS(KEYS.GRADE, GRADE_PADRAO);
   const doDia = readLS(KEYS.AGENDAMENTOS, {})[dia] || {};
@@ -6210,17 +6285,19 @@ function vagasDoDia(dia) {
   const fixos = reservasDoDia(dia);
   return [...new Set([...grade, ...Object.keys(doDia), ...proximas])].sort()
     .filter(h => !fixos[h])
-    .filter(h => (!doDia[h] || doDia[h].status === 'CANCELADO') && !(dia === hojeISO() && horaPassouHoje(h)) && !conflitoDeHorario(dia, h, novo, null));
+    .filter(h => (!doDia[h] || doDia[h].status === 'CANCELADO') && !(dia === hojeISO() && horaPassouHoje(h)) && !conflitoDeHorario(dia, h, novo, null) && !bateNaReserva(dia, h, novo));
 }
 function abrirVagas() {
   const semana = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
   document.getElementById('listaVagas').innerHTML = Array.from({ length: 14 }, (_, i) => {
     const dia = adicionarDiasISO(hojeISO(), i);
     const livres = vagasDoDia(dia);
+    const fichas = [...livres.map(h => ({ hora: h, html: `<button type="button" onclick="tocarVaga(this,'${dia}','${h}')" data-dia="${dia}" data-hora="${h}" class="px-2.5 py-1.5 rounded-lg bg-white border border-emerald-600 text-emerald-900 text-sm font-bold">${h}</button>` })),
+      ...pacotesNaVaga(dia).map(x => ({ hora: x.hora, html: chipPacote(dia, x) }))].sort((a, b) => a.hora.localeCompare(b.hora));
     const nome = semana[new Date(dia + 'T12:00:00').getDay()] + ' ' + formatarDataBR(dia).slice(0, 5) + (i === 0 ? ' (hoje)' : '');
     return `<div class="rounded-xl border-2 p-2 ${livres.length ? 'border-emerald-500 bg-emerald-50' : 'border-rose-400 bg-rose-50'}">
       <p class="text-sm font-extrabold ${livres.length ? 'text-emerald-950' : 'text-rose-900'}">${nome}: ${livres.length ? livres.length + ' vaga(s)' : 'FECHADA'}</p>
-      <div class="flex flex-wrap gap-1.5 pt-1">${livres.map(h => `<button type="button" onclick="tocarVaga(this,'${dia}','${h}')" data-dia="${dia}" data-hora="${h}" class="px-2.5 py-1.5 rounded-lg bg-white border border-emerald-600 text-emerald-900 text-sm font-bold">${h}</button>`).join('')}<button type="button" onclick="pedirOutroHorario(this)" class="outro px-2.5 py-1.5 rounded-lg border-2 border-dashed border-emerald-700 text-emerald-900 text-sm font-bold">+ Horário extra</button></div>
+      <div class="flex flex-wrap gap-1.5 pt-1">${fichas.map(f => f.html).join('')}<button type="button" onclick="pedirOutroHorario(this)" class="outro px-2.5 py-1.5 rounded-lg border-2 border-dashed border-emerald-700 text-emerald-900 text-sm font-bold">+ Horário extra</button></div>
       <div class="hidden flex gap-2 pt-2">
         <input type="time" class="flex-1 border-2 border-emerald-600 rounded-lg px-2 py-1.5 text-sm font-bold" />
         <button type="button" onclick="criarOutroHorario(this,'${dia}')" class="px-4 rounded-lg bg-emerald-700 text-white text-sm font-extrabold">OK</button>
@@ -6249,7 +6326,7 @@ function modoVagas(enviar) {
     b.style.background = ativo ? '#047857' : '';
     b.style.color = ativo ? '#fff' : '';
   }
-  document.getElementById('dicaVagas').textContent = enviar ? 'Toque nos horários que quer oferecer.' : 'Toque em um horário para marcar.';
+  document.getElementById('dicaVagas').textContent = enviar ? 'Toque nos horários que quer oferecer. Os lilás são de pacote e não vão na mensagem.' : 'Toque em um horário para marcar. Lilás: 📦 marcado, 📌 reservado.';
   document.getElementById('painelEnvio').classList.toggle('hidden', !enviar);
   if (!enviar) marcados().forEach(b => pintarVaga(b, false));
   contarMarcados();
@@ -6294,6 +6371,7 @@ function criarOutroHorario(botaoOk, dia) {
   if (dia === hojeISO() && horaPassouHoje(hora)) return alert('Esse horário já passou.');
   const item = (readLS(KEYS.AGENDAMENTOS, {})[dia] || {})[hora];
   if (item && item.status !== 'CANCELADO') return alert(`Às ${hora} já está ocupado.`);
+  if (respondendo && (reservasDoDia(dia)[hora] || bateNaReserva(dia, hora, { clienteNome: '?', servicos: [] }))) return alert(`Às ${hora} é horário de pacote.`);
   const lista = caixa.previousElementSibling;
   let chip = lista.querySelector(`button[data-hora="${hora}"]`);
   if (!chip) {
