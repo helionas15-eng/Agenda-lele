@@ -1,4 +1,4 @@
-<!-- Agenda Manicure Lelê — Versão 1.31.9 | Arquivo: index.html -->
+<!-- Agenda Manicure Lelê — Versão 1.32.1 | Arquivo: index.html -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -161,7 +161,7 @@ input, select { max-width: 100%; min-width: 0; }
         />
         <span id="fallbackEmojiLele" class="hidden text-2xl">💅</span>
         <h1 class="font-extrabold text-xl sm:text-2xl text-emerald-100 tracking-tight">Agenda Manicure Lelê</h1>
-        <span id="seloVersao" role="button" tabindex="0" onclick="abrirNovidades()" style="cursor:pointer" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.31.9">v1.31.9</span>
+        <span id="seloVersao" role="button" tabindex="0" onclick="abrirNovidades()" style="cursor:pointer" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.32.1">v1.32.1</span>
       </div>
       <p id="statusNuvem" class="text-[11px] font-bold text-amber-200"></p>
     </div>
@@ -232,6 +232,11 @@ input, select { max-width: 100%; min-width: 0; }
       <!-- FICHINHAS DE HORÁRIOS -->
       <p id="legendaTempo" class="hidden text-[10px] font-bold text-slate-700 text-center"><span style="color:#dc2626">■</span> já gasto &nbsp; <span style="color:#f97316">■</span> previsto &nbsp; <span style="color:#16a34a">■</span> livre &nbsp; <span style="color:#2563eb">■</span> folga</p>
       <p id="folgaLele" class="hidden rounded-xl px-3 py-2 text-xs font-extrabold text-center" style="background:linear-gradient(90deg,#60a5fa,#dbeafe);color:#0b1f4d"></p>
+      <div class="flex justify-center gap-1">
+        <button type="button" id="visaoTodos" onclick="mudarVisao(false)" class="px-3 py-1 rounded-lg border border-emerald-700 text-[11px] font-bold">Todos</button>
+        <button type="button" id="visaoFixos" onclick="mudarVisao(true)" class="px-3 py-1 rounded-lg border border-emerald-700 text-[11px] font-bold">📦 Pacotes</button>
+      </div>
+      <div id="listaFixos" class="hidden space-y-1.5"></div>
       <div id="listaHorarios" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
 
       <div id="avisosDoDia" class="space-y-3">
@@ -1133,8 +1138,8 @@ input, select { max-width: 100%; min-width: 0; }
 // Atualizado em: 2026-12-21
 // ==========================================
 
-const APP_VERSION = '1.31.9';
-const APP_BUILD_DATE = '2026-12-25';
+const APP_VERSION = '1.32.1';
+const APP_BUILD_DATE = '2026-12-30';
 
 const KEYS = {
       CLIENTES: 'lele_agenda_clientes_v1',
@@ -1825,7 +1830,7 @@ function renderGrade() {
       const grade = readLS(KEYS.GRADE, GRADE_PADRAO);
       const ags = readLS(KEYS.AGENDAMENTOS, {});
       const diaAgs = ags[dataStr] || {};
-      const horarios = [...new Set([...grade, ...Object.keys(diaAgs)])].sort();
+      const horarios = [...new Set([...grade, ...Object.keys(diaAgs), ...Object.keys(reservasDoDia(dataStr))])].sort();
 
       renderResumoDia(dataStr, horarios, diaAgs);
       if (typeof renderBannerAniversariantesDia === 'function') renderBannerAniversariantesDia(dataStr);
@@ -2200,6 +2205,10 @@ function confirmarAgendamento(e) {
         fecharModalAgendamento(); renderGrade();
         return alert('Este atendimento já foi encerrado e não pode ser alterado. Só o pagamento do fiado é atualizado.');
       }
+      if (statusAtual === 'CONCLUIDO' && anterior.clienteNome === clienteNome && !aceitaSemPagar(anterior)) return;
+      const fixo = reservasDoDia(dataStr)[horaNova];
+      if ((!origem || mudouLugar) && ['AGENDADO', 'ENCAIXE'].includes(statusAtual) && fixo && !igualNome(fixo, clienteNome)
+        && !confirm(`📌 ${horaNova} é o horário fixo de ${fixo} (pacote).\n\nUsar neste dia mesmo assim?`)) return;
       const tempos = lerTempos();
       if ((!origem || mudouLugar) && ags[dataStr][horaNova]) {
         if (!confirm(`Já existe uma ficha em ${formatarDataBR(dataStr)} às ${horaNova} (${ags[dataStr][horaNova].clienteNome || 'sem cliente'}). Substituir?`)) return;
@@ -5040,6 +5049,13 @@ function abrirFichaPendente(data, hora) {
   renderGrade();
   abrirModalSlot(hora, readLS(KEYS.AGENDAMENTOS, {})[data]?.[hora]);
 }
+// Pacote não pago tolera só um atendimento; do segundo em diante a agenda pergunta antes de concluir
+function aceitaSemPagar(a) {
+  if (!a?.pacoteId || a.status === 'CONCLUIDO') return true;
+  const p = pacotes().lista.find(x => x.id === a.pacoteId);
+  if (!p || p.pago || contarPacote(p).feitas < 1) return true;
+  return confirm(`⚠️ O pacote de ${p.cliente} (${fmtBRL(p.valor)}) ainda não foi pago e ela já fez um atendimento.\n\nRegistrar este como feito mesmo assim?`);
+}
 function marcarAtendida(data, hora) {
   const a = readLS(KEYS.AGENDAMENTOS, {})[data]?.[hora];
   if (!a) return;
@@ -5049,6 +5065,7 @@ function marcarAtendida(data, hora) {
     alert('Falta o valor. Digite o valor (ou marque Cortesia) e toque em Salvar.');
     return;
   }
+  if (!aceitaSemPagar(a)) return;
   mudarStatusPendente(data, hora, 'CONCLUIDO');
   mostrarToast('Atendimento concluído ✔', 'success');
 }
@@ -5413,7 +5430,7 @@ function pintarFolga() {
   faixa.textContent = `☕ Folga de ${tempo}${inicio > agora ? ' a partir das ' + emHora(inicio) : ''}, até ${prox.a.clienteNome} às ${emHora(prox.ini)}`;
   faixa.classList.remove('hidden');
   const dia = readLS(KEYS.AGENDAMENTOS, {})[data] || {};
-  const horas = [...new Set([...readLS(KEYS.GRADE, GRADE_PADRAO), ...Object.keys(dia)])].sort();
+  const horas = [...new Set([...readLS(KEYS.GRADE, GRADE_PADRAO), ...Object.keys(dia), ...Object.keys(reservasDoDia(data))])].sort();
   const cartoes = [...document.getElementById('listaHorarios').children];
   horas.forEach((h, i) => {
     const cartao = cartoes[i], ini = emMinutos(h);
@@ -5431,6 +5448,8 @@ function pintarFolga() {
 }
 // O que mudou em cada versão (a mais nova em cima). Acrescentar a cada atualização.
 const NOVIDADES = [
+  ['1.32.1', 'Visão Todos ou Pacotes, e horário fixo reservado com 📌.'],
+  ['1.32.0', 'Pacote não pago: a agenda avisa antes de concluir o segundo atendimento.'],
   ['1.31.9', 'Cartão para contatos do celular; no cartão, toque na imagem para agendar.'],
   ['1.31.8', 'Cartão para várias clientes marcadas e créditos no cartão.'],
   ['1.31.7', 'Toque na versão para ver o que mudou.'],
@@ -5456,7 +5475,7 @@ function abrirNovidades() {
 function decorarGrade() {
   const data = document.getElementById('dataSelecionada').value || hojeISO();
   const dia = readLS(KEYS.AGENDAMENTOS, {})[data] || {};
-  const horas = [...new Set([...readLS(KEYS.GRADE, GRADE_PADRAO), ...Object.keys(dia)])].sort();
+  const horas = [...new Set([...readLS(KEYS.GRADE, GRADE_PADRAO), ...Object.keys(dia), ...Object.keys(reservasDoDia(data))])].sort();
   const cadeia = cadeiaDoDia(data);
   const cartoes = [...document.getElementById('listaHorarios').children].slice(0, horas.length);
   const amanha = adicionarDiasISO(data, 1), livresAmanha = data === hojeISO() ? vagasDoDia(amanha) : [];
@@ -5549,6 +5568,71 @@ function decorarGrade() {
 }
 setInterval(() => { if (!janelaAberta()) renderGrade(); }, 60000);
 
+// ===== Horário fixo dos pacotes: reservado nas semanas que ainda não foram marcadas =====
+function proximaDataFixa(p, desde) {
+  const usadas = fichasDoPacote(p.id);
+  const base = usadas.length ? usadas[usadas.length - 1].data : adicionarDiasISO(p.inicio, -p.cada);
+  let data = adicionarDiasISO(base, p.cada);
+  while (data < desde) data = adicionarDiasISO(data, p.cada);
+  return data;
+}
+function reservasDoDia(data) {
+  const r = {};
+  if (data < hojeISO()) return r;
+  pacotes().lista.filter(p => !p.encerrado && p.cada > 0).forEach(p => {
+    const primeira = proximaDataFixa(p, hojeISO());
+    const dias = Math.round((Date.parse(data) - Date.parse(primeira)) / 86400000);
+    if (dias >= 0 && dias % p.cada === 0 && !(data === hojeISO() && horaPassouHoje(p.hora))) r[p.hora] ||= p.cliente;
+  });
+  return r;
+}
+function marcarReservas() {
+  const data = document.getElementById('dataSelecionada').value || hojeISO();
+  const reservas = reservasDoDia(data), dia = readLS(KEYS.AGENDAMENTOS, {})[data] || {};
+  const horas = [...new Set([...readLS(KEYS.GRADE, GRADE_PADRAO), ...Object.keys(dia), ...Object.keys(reservas)])].sort();
+  const cartoes = [...document.getElementById('listaHorarios').children];
+  horas.forEach((h, i) => {
+    if (!reservas[h] || dia[h] || !cartoes[i]) return;
+    const t = document.createElement('span');
+    t.className = 'block w-full text-center text-[10px] font-extrabold py-0.5 bg-violet-100 text-violet-900 truncate';
+    t.textContent = `📌 Fixo: ${reservas[h]}`;
+    cartoes[i].append(t);
+    cartoes[i].style.borderColor = '#7c3aed';
+  });
+}
+let visaoPacotes = false;
+function mudarVisao(soPacotes) { visaoPacotes = soPacotes; renderGrade(); }
+function pintarVisao() {
+  [['visaoTodos', !visaoPacotes], ['visaoFixos', visaoPacotes]].forEach(([id, ativo]) => {
+    const b = document.getElementById(id);
+    b.style.background = ativo ? '#047857' : '#fff';
+    b.style.color = ativo ? '#fff' : '#064e3b';
+  });
+  const box = document.getElementById('listaFixos');
+  box.classList.toggle('hidden', !visaoPacotes);
+  document.getElementById('listaHorarios').classList.toggle('hidden', visaoPacotes);
+  if (!visaoPacotes) return;
+  ['legendaTempo', 'folgaLele'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  box.textContent = '';
+  const semana = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+  const diaSemana = data => new Date(data + 'T12:00:00').getDay();
+  const lista = pacotes().lista.filter(p => !p.encerrado).map(p => {
+    const c = contarPacote(p);
+    const prox = c.marcadas.find(a => a.data >= hojeISO());
+    const data = prox?.data || proximaDataFixa(p, hojeISO());
+    return { p, c, prox, data, hora: prox?.hora || p.hora };
+  }).sort((a, b) => ((diaSemana(a.data) + 6) % 7) - ((diaSemana(b.data) + 6) % 7) || a.hora.localeCompare(b.hora));
+  if (!lista.length) box.append(novoEl('p', 'text-center text-xs text-slate-500 py-3', 'Nenhum pacote em andamento.'));
+  lista.forEach(({ p, c, prox, data, hora }) => {
+    const b = novoEl('button', 'w-full text-left rounded-xl border border-violet-300 bg-violet-50 px-3 py-2 text-xs');
+    b.type = 'button';
+    b.append(novoEl('p', 'font-extrabold text-violet-950', `${semana[diaSemana(data)]} ${p.hora} • ${p.cliente}`));
+    b.append(novoEl('p', 'text-slate-700', `${prox ? 'Próxima' : '📌 Reservado'}: ${formatarDataBR(data).slice(0, 5)} ${hora} • feitas ${c.feitas} de ${p.total}${p.pago ? '' : ' • não pago'}`));
+    b.onclick = () => { document.getElementById('dataSelecionada').value = data; mudarVisao(false); };
+    box.append(b);
+  });
+}
+
 // ===== Pacotes =====
 const TIPO_INICIAL = { id: 't_mensal', nome: 'Mensal 4 mãos + 2 pés', maos: 4, pes: 2, valor: 150 };
 function pacotes() {
@@ -5597,6 +5681,8 @@ function fichaDePacote(p, visita) {
 function motivoNaoCabe(data, hora, ficha) {
   const atual = readLS(KEYS.AGENDAMENTOS, {})[data]?.[hora];
   if (atual && atual.status !== 'CANCELADO') return `${formatarDataBR(data)}: já tem ${atual.clienteNome || 'bloqueio'} às ${hora}`;
+  const fixo = reservasDoDia(data)[hora];
+  if (fixo && !igualNome(fixo, ficha.clienteNome)) return `${formatarDataBR(data)}: ${hora} é o fixo de ${fixo}`;
   return conflitoDeHorario(data, hora, ficha, null) ? `${formatarDataBR(data)}: atropela outro atendimento` : '';
 }
 function criarPacote({ cliente, tipo, inicio, hora, cada, vence, ja = 0, jaPago = false }) {
@@ -5923,7 +6009,7 @@ function conferirAvisos() {
 setInterval(conferirAvisos, 20000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) conferirAvisos(); });
 const desenharGradeOriginal = renderGrade;
-renderGrade = function () { desenharGradeOriginal(); decorarGrade(); pintarFolga(); pintarAvisoPacotes(); pintarParametros(); pintarSituacao(); pintarPendentes(); document.getElementById('legendaTempo').classList.toggle('hidden', !document.querySelector('#listaHorarios [style*=gradient]')); };
+renderGrade = function () { desenharGradeOriginal(); decorarGrade(); pintarFolga(); pintarAvisoPacotes(); pintarParametros(); pintarSituacao(); pintarPendentes(); document.getElementById('legendaTempo').classList.toggle('hidden', !document.querySelector('#listaHorarios [style*=gradient]')); marcarReservas(); pintarVisao(); };
 window.addEventListener('load', () => setTimeout(conferirAvisos, 1500));
 
 // Alarme que toca mesmo com a agenda fechada: evento na Agenda do Google do celular
@@ -6082,7 +6168,9 @@ function vagasDoDia(dia) {
     const agora = emMinutos(horaAtualHHMM()), resto = Math.ceil(agora / 5) * 5;
     if (grade.some(g => emMinutos(g) < agora && resto < emMinutos(g) + 60 && (!doDia[g] || doDia[g].status === 'CANCELADO'))) proximas.push(emHora(resto));
   }
+  const fixos = reservasDoDia(dia);
   return [...new Set([...grade, ...Object.keys(doDia), ...proximas])].sort()
+    .filter(h => !fixos[h])
     .filter(h => (!doDia[h] || doDia[h].status === 'CANCELADO') && !(dia === hojeISO() && horaPassouHoje(h)) && !conflitoDeHorario(dia, h, novo, null));
 }
 function abrirVagas() {
