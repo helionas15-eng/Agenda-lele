@@ -1,4 +1,4 @@
-<!-- Agenda Manicure Lelê — Versão 1.32.5 | Arquivo: index.html -->
+<!-- Agenda Manicure Lelê — Versão 1.32.6 | Arquivo: index.html -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -170,7 +170,7 @@ input, select { max-width: 100%; min-width: 0; }
         />
         <span id="fallbackEmojiLele" class="hidden text-2xl">💅</span>
         <h1 class="font-extrabold text-xl sm:text-2xl text-emerald-100 tracking-tight">Agenda Manicure Lelê</h1>
-        <span id="seloVersao" role="button" tabindex="0" onclick="abrirNovidades()" style="cursor:pointer" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.32.4">v1.32.5</span>
+        <span id="seloVersao" role="button" tabindex="0" onclick="abrirNovidades()" style="cursor:pointer" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.32.6">v1.32.6</span>
       </div>
       <p id="statusNuvem" class="text-[11px] font-bold text-amber-200"></p>
     </div>
@@ -895,6 +895,10 @@ input, select { max-width: 100%; min-width: 0; }
         <button type="button" id="modoMarcar" onclick="modoVagas(false)" class="py-2 rounded-lg border-2 border-emerald-700 text-sm font-extrabold">📝 Marcar</button>
         <button type="button" id="modoEnviar" onclick="modoVagas(true)" class="py-2 rounded-lg border-2 border-emerald-700 text-sm font-extrabold">💬 Responder cliente</button>
       </div>
+      <details id="pacotesVagas" open class="rounded-xl border border-violet-400 p-2">
+        <summary id="tituloPacotesVagas" class="cursor-pointer text-xs font-extrabold text-violet-950"></summary>
+        <div id="listaPacotesVagas" class="space-y-2 pt-2" style="max-height:42vh;overflow-y:auto"></div>
+      </details>
       <p id="dicaVagas" class="text-xs text-slate-600"></p>
       <div id="listaVagas" class="space-y-2"></div>
       <div id="painelEnvio" class="hidden sticky bottom-0 bg-white border-t-2 border-emerald-700 pt-2 space-y-2">
@@ -1149,7 +1153,7 @@ input, select { max-width: 100%; min-width: 0; }
 // Atualizado em: 2026-12-21
 // ==========================================
 
-const APP_VERSION = '1.32.5';
+const APP_VERSION = '1.32.6';
 const APP_BUILD_DATE = '2026-12-30';
 
 const KEYS = {
@@ -5469,6 +5473,7 @@ function pintarFolga() {
 }
 // O que mudou em cada versão (a mais nova em cima). Acrescentar a cada atualização.
 const NOVIDADES = [
+  ['1.32.6', 'Vagas mostram no alto o andamento de cada pacote: um quadrinho por visita, com data e pagamento.'],
   ['1.32.5', 'Vagas mostram os pacotes em lilás; a visão Pacotes mostra o que falta e quando, com busca e confirmação da renovação.'],
   ['1.32.4', 'Pacotes revisados: reserva no dia certo, horário marcado pela ficha pode contar no pacote e aviso de visita que falta marcar.'],
   ['1.32.3', 'Tela Ajustes mais limpa e organizada.'],
@@ -5666,35 +5671,68 @@ function filtrarVisao() {
   [...box.querySelectorAll('[data-cliente]')].forEach(e => e.classList.toggle('hidden', !e.dataset.cliente.includes(termo)));
 }
 const diaCurto = data => ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][new Date(data + 'T12:00:00').getDay()] + ' ' + formatarDataBR(data).slice(0, 5);
+// Um quadrinho por visita do pacote, como na agenda de papel
+function etapasDoPacote(p) {
+  const hoje = hojeISO();
+  const etapas = Array.from({ length: p.ja || 0 }, () => ({ estado: 'feita' }));
+  fichasDoPacote(p.id).filter(a => a.status !== 'CANCELADO').forEach(a => etapas.push({ data: a.data, hora: a.hora, itens: itensDaFicha(a),
+    estado: a.status === 'CONCLUIDO' ? 'feita' : a.data < hoje ? 'semBaixa' : 'marcada' }));
+  if (!p.encerrado) while (etapas.length < p.total) etapas.push({ estado: 'falta' });
+  const proxima = etapas.find(e => e.estado === 'marcada');
+  if (proxima) proxima.estado = 'proxima';
+  return etapas;
+}
+const ESTILO_ETAPA = {
+  feita: ['✔', 'Feita', '#047857', '#047857', '#fff', 'solid'],
+  proxima: ['▶', 'Próxima', '#ddd6fe', '#6d28d9', '#2e1065', 'solid'],
+  marcada: ['○', 'Marcada', '#fff', '#a78bfa', '#4c1d95', 'solid'],
+  semBaixa: ['⚠', 'Sem baixa', '#ffedd5', '#ea580c', '#7c2d12', 'solid'],
+  falta: ['?', 'Marcar', '#fff', '#ea580c', '#9a3412', 'dashed']
+};
 function cartaoDaVisao(p, c) {
-  const item = novoEl('div', 'rounded-xl border border-violet-300 bg-violet-50 px-3 py-2 text-xs space-y-0.5');
+  const item = novoEl('div', 'rounded-xl border border-violet-300 bg-violet-50 px-2 py-2 text-xs space-y-1');
   item.dataset.cliente = p.cliente.toLowerCase();
-  item.append(novoEl('p', 'font-extrabold text-violet-950', `${p.cliente} • feitas ${c.feitas} de ${p.total}${p.pago ? ' • pago ✔' : ' • não pago'}`));
-  const linha = (texto, classe, data) => {
-    const l = novoEl(data ? 'button' : 'p', 'block w-full text-left py-0.5 ' + classe, texto);
-    if (data) { l.type = 'button'; l.onclick = () => irParaODia(data); }
-    item.append(l);
-  };
-  if (p.ja) linha(`✔ ${p.ja} feita(s) antes da agenda`, 'text-slate-500');
-  let proxima = true;
-  fichasDoPacote(p.id).filter(a => a.status !== 'CANCELADO').forEach(a => {
-    const feita = a.status === 'CONCLUIDO', atrasada = !feita && a.data < hojeISO();
-    const sinal = feita ? '✔' : atrasada ? '⚠' : proxima ? '▶' : '○';
-    if (sinal === '▶') proxima = false;
-    linha(`${sinal} ${diaCurto(a.data)} ${a.hora} • ${itensDaFicha(a).join(' + ')}${atrasada ? ' • sem baixa' : ''}`,
-      feita ? 'text-slate-500' : atrasada ? 'font-bold text-orange-700' : sinal === '▶' ? 'font-extrabold text-violet-950' : 'text-slate-800', a.data);
+  const topo = novoEl('div', 'flex items-center justify-between gap-2');
+  const selo = novoEl('span', 'shrink-0 px-2 py-0.5 rounded-full text-[10px] font-extrabold ' + (p.pago ? 'bg-emerald-200 text-emerald-950' : 'bg-rose-200 text-rose-950'),
+    p.pago ? 'PAGO ✔' : (p.vence < hojeISO() ? 'ATRASADO ' : 'A RECEBER ') + fmtBRL(p.valor));
+  topo.append(novoEl('p', 'font-extrabold text-sm text-violet-950 truncate', p.cliente), selo);
+  const faltam = Math.max(0, p.total - c.feitas);
+  item.append(topo, novoEl('p', 'text-slate-700 font-semibold', `Feitas ${c.feitas} de ${p.total} • ` + (p.encerrado ? 'encerrado' : faltam ? `falta(m) ${faltam}` : 'terminou')));
+  const quadros = novoEl('div', 'grid grid-cols-4 gap-1');
+  etapasDoPacote(p).forEach(e => {
+    const [sinal, nome, fundo, borda, letra, traco] = ESTILO_ETAPA[e.estado];
+    const q = novoEl('button', 'rounded-lg py-1 text-center leading-tight min-w-0');
+    q.type = 'button';
+    q.style.cssText = `background:${fundo};border:2px ${traco} ${borda};color:${letra}`;
+    q.title = e.data ? `${nome}: ${diaCurto(e.data)} ${e.hora} • ${e.itens.join(' + ')}` : nome;
+    q.append(novoEl('span', 'block text-[11px] font-extrabold', `${sinal} ${e.data ? formatarDataBR(e.data).slice(0, 5) : nome}`),
+      novoEl('span', 'block text-[10px] font-semibold truncate px-0.5', e.data ? `${diaCurto(e.data).slice(0, 3)} ${e.hora}` : e.estado === 'feita' ? 'antes' : 'sem data'));
+    q.onclick = e.data ? () => irParaODia(e.data) : e.estado === 'falta' ? abrirPacoteDaVisao : null;
+    quadros.append(q);
   });
-  const falta = proximaQueFalta(p);
-  if (falta.quantas && c.feitas < p.total) {
-    const b = botaoPacote(`⚠ Falta marcar ${falta.quantas}: ${falta.visita.itens.join(' + ')}`, abrirPacotes, 'border-orange-500 text-orange-700');
-    b.classList.add('w-full'); item.append(b);
-  }
-  if (p.cada > 0) {
+  item.append(quadros);
+  if (!p.encerrado && p.cada > 0) {
     const data = proximaDataFixa(p, hojeISO());
-    linha(`📌 ${diaCurto(data)} ${p.hora} • reservado para a renovação`, 'font-bold text-violet-800', data);
+    const l = novoEl('button', 'block w-full text-left font-bold text-violet-800', `📌 Renovação guardada: ${diaCurto(data)} ${p.hora}`);
+    l.type = 'button'; l.onclick = () => irParaODia(data); item.append(l);
   }
-  if (p.total - c.feitas <= 1) item.append(botaoPacote('💬 Confirmar renovação', () => avisarPacote(p.id, 'renovar'), 'border-violet-500 text-violet-900'));
+  if (!p.encerrado && faltam <= 1) item.append(botaoPacote('💬 Confirmar renovação', () => avisarPacote(p.id, 'renovar'), 'border-violet-500 text-violet-900'));
   return item;
+}
+function abrirPacoteDaVisao() { fecharVagas(); abrirPacotes(); }
+// Quadro dos pacotes no alto das Vagas
+function pintarPacotesNasVagas() {
+  const lista = pacotes().lista.map(p => ({ p, c: contarPacote(p) }))
+    .filter(({ p, c }) => !p.encerrado || (!p.pago && c.feitas))
+    .map(x => ({ ...x, quando: x.c.marcadas.find(a => a.data >= hojeISO())?.data || '9999' }))
+    .sort((a, b) => a.quando.localeCompare(b.quando) || a.p.cliente.localeCompare(b.p.cliente, 'pt-BR'));
+  const devem = lista.filter(x => !x.p.pago);
+  document.getElementById('tituloPacotesVagas').textContent = `📦 Pacotes: ${lista.length} • ${lista.length - devem.length} pago(s)`
+    + (devem.length ? ` • a receber ${fmtBRL(devem.reduce((t, x) => t + x.p.valor, 0))}` : '');
+  const box = document.getElementById('listaPacotesVagas');
+  box.textContent = '';
+  if (!lista.length) box.append(novoEl('p', 'text-xs text-slate-500 text-center py-1', 'Nenhum pacote em andamento.'));
+  lista.forEach(({ p, c }) => box.append(cartaoDaVisao(p, c)));
 }
 
 // ===== Pacotes =====
@@ -6304,6 +6342,7 @@ function abrirVagas() {
       </div>
     </div>`;
   }).join('');
+  pintarPacotesNasVagas();
   document.getElementById('respostaFone').value = '';
   modoVagas(false);
   const m = document.getElementById('modalVagas');
@@ -6328,6 +6367,7 @@ function modoVagas(enviar) {
   }
   document.getElementById('dicaVagas').textContent = enviar ? 'Toque nos horários que quer oferecer. Os lilás são de pacote e não vão na mensagem.' : 'Toque em um horário para marcar. Lilás: 📦 marcado, 📌 reservado.';
   document.getElementById('painelEnvio').classList.toggle('hidden', !enviar);
+  document.getElementById('pacotesVagas').classList.toggle('hidden', enviar);
   if (!enviar) marcados().forEach(b => pintarVaga(b, false));
   contarMarcados();
 }
