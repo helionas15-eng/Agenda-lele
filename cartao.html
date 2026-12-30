@@ -11,6 +11,7 @@
 <meta property="og:image" content="https://helionas15-eng.github.io/Agenda-lele/cartao-lele.jpg">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#fde8ea;color:#5b1a2b;font-family:system-ui,sans-serif;text-align:center;padding:16px;overflow-x:hidden}
@@ -38,6 +39,9 @@ button{background:#fff;color:#5b1a2b;border:2px solid #a8324f;max-width:380px;ma
 button.partilhar{width:96px;flex:none;margin:0;padding:4px;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:1px solid #e6b3bd}
 .balao{position:relative;font-size:9px;font-weight:600;line-height:1.15;background:#fde8ea;border-radius:8px;padding:3px 5px;margin-bottom:3px}
 .balao::after{content:"";position:absolute;left:50%;bottom:-6px;border:3px solid transparent;border-top-color:#fde8ea}
+.toque{display:block;margin-top:12px;font:700 23px/1.25 'Dancing Script',cursive;color:#a8324f;text-align:center;text-decoration:none}
+.dedo{display:block;font-size:28px;line-height:1.1;animation:toque 1s ease-in-out infinite}
+@keyframes toque{0%,100%{transform:translateY(5px) scale(1)}50%{transform:translateY(-5px) scale(1.25)}}
 [hidden]{display:none!important}
 #folha{display:none}
 @media print{
@@ -57,6 +61,7 @@ button.partilhar{width:96px;flex:none;margin:0;padding:4px;display:flex;flex-dir
 <main class="tela">
   <div class="cartao">
     <div class="foto"><img src="cartao-lele.jpg" alt="Desenho da Lelê"><video id="video" src="video-lele.mp4" preload="metadata" playsinline hidden></video><div class="dobra"></div></div>
+    <a class="toque" id="toque" hidden><span class="dedo">👆</span>Toque na imagem para agendar o seu horário</a>
     <div class="linha">
       <button type="button" class="ouvir" id="ouvir" onclick="assistir()">▶️ Ver a Lelê falar</button>
       <button type="button" class="partilhar" onclick="compartilhar()" aria-label="Compartilhar este cartão" title="Compartilhar este cartão">
@@ -111,13 +116,14 @@ function assistir() {
   video.play().catch(() => mostrarVideo(false));
 }
 video.onended = video.onerror = () => mostrarVideo(false);
-foto.onclick = assistir;
+// Tocar no desenho abre o WhatsApp para agendar (o vídeo tem o botão dele)
+foto.onclick = () => el('zap').hidden ? assistir() : el('toque').click();
 
 async function compartilhar() {
   const url = location.origin + location.pathname;
-  const zap = () => window.open('https://wa.me/?text=' + encodeURIComponent('👆 Toque na foto para agendar\n' + url), '_blank');
+  const zap = () => window.open('https://wa.me/?text=' + encodeURIComponent('👆 Toque na imagem para agendar\n' + url), '_blank');
   if (!navigator.share) return zap();
-  try { await navigator.share({ title: 'Lelê • Manicure e Pedicure', text: '👆 Toque na foto para agendar', url }); }
+  try { await navigator.share({ title: 'Lelê • Manicure e Pedicure', text: '👆 Toque na imagem para agendar', url }); }
   catch (e) { if (e.name !== 'AbortError') zap(); }
 }
 function folha(fone, endereco) {
@@ -136,7 +142,8 @@ function mostrar(fone, endereco) {
   if (n.length > 11 && n.startsWith('55')) n = n.slice(2);
   el('contato').hidden = !n;
   el('zap').hidden = !n;
-  if (n) { el('fone').textContent = fone; el('zap').href = 'https://wa.me/55' + n + '?text=' + encodeURIComponent('Oi, Lelê! Quero agendar um horário. 💅'); el('ligar').href = 'tel:+55' + n; }
+  el('toque').hidden = !n;
+  if (n) { el('fone').textContent = fone; el('zap').href = el('toque').href = 'https://wa.me/55' + n + '?text=' + encodeURIComponent('Oi, Lelê! Quero agendar um horário. 💅'); el('ligar').href = 'tel:+55' + n; }
   el('local').hidden = !endereco;
   if (endereco) { el('endereco').textContent = '📍 ' + endereco; el('mapa').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(endereco); }
   folha(fone, endereco);

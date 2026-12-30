@@ -1,4 +1,4 @@
-<!-- Agenda Manicure Lelê — Versão 1.31.8 | Arquivo: index.html -->
+<!-- Agenda Manicure Lelê — Versão 1.31.9 | Arquivo: index.html -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -161,7 +161,7 @@ input, select { max-width: 100%; min-width: 0; }
         />
         <span id="fallbackEmojiLele" class="hidden text-2xl">💅</span>
         <h1 class="font-extrabold text-xl sm:text-2xl text-emerald-100 tracking-tight">Agenda Manicure Lelê</h1>
-        <span id="seloVersao" role="button" tabindex="0" onclick="abrirNovidades()" style="cursor:pointer" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.31.8">v1.31.8</span>
+        <span id="seloVersao" role="button" tabindex="0" onclick="abrirNovidades()" style="cursor:pointer" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.31.9">v1.31.9</span>
       </div>
       <p id="statusNuvem" class="text-[11px] font-bold text-amber-200"></p>
     </div>
@@ -968,11 +968,17 @@ input, select { max-width: 100%; min-width: 0; }
       <button type="button" onclick="compartilharCartao()" class="w-full py-2.5 rounded-xl border-2 border-pink-700 text-pink-900 font-extrabold text-sm">📤 Escolher contato ou outro app</button>
       <p id="statusEnvio" class="text-xs font-bold text-rose-700"></p>
       <details id="envioVarias" class="border-2 border-emerald-200 rounded-xl">
-        <summary class="px-3 py-2.5 font-extrabold text-sm cursor-pointer text-emerald-900">👩 Enviar para várias clientes</summary>
+        <summary class="px-3 py-2.5 font-extrabold text-sm cursor-pointer text-emerald-900">👥 Enviar para várias pessoas</summary>
         <div class="p-3 pt-0 space-y-2 text-sm">
-          <label class="flex items-center gap-2 font-extrabold"><input type="checkbox" id="envioTodas" onchange="marcarTodasEnvio(this.checked)" class="w-5 h-5" /> Marcar todas</label>
+          <p class="font-bold text-xs text-slate-600">Enviar para:</p>
+          <div class="flex gap-2 text-xs">
+            <button type="button" id="abaCadastradas" onclick="montarListaEnvio()" class="flex-1 py-2 rounded-lg border-2 border-emerald-700 font-extrabold">👩 Clientes cadastradas</button>
+            <button type="button" id="abaWhats" onclick="escolherContatos()" class="flex-1 py-2 rounded-lg border-2 border-emerald-700 font-extrabold">📱 Clientes WhatsApp</button>
+          </div>
+          <p id="avisoContatos" class="text-xs font-bold text-slate-600"></p>
+          <label class="flex items-center gap-2 font-extrabold"><input type="checkbox" id="envioTodas" onchange="marcarTodasEnvio(this.checked)" class="w-5 h-5" /> Marcar todos</label>
           <div id="listaEnvio" class="border rounded-lg divide-y max-h-48 overflow-y-auto"></div>
-          <button type="button" id="btnEnvioVarias" onclick="pedirConfirmacaoEnvio()" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white font-extrabold">Enviar para as marcadas</button>
+          <button type="button" id="btnEnvioVarias" onclick="pedirConfirmacaoEnvio()" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white font-extrabold">Enviar para os marcados</button>
           <div id="confirmaEnvio" class="hidden space-y-2 border-2 border-amber-400 bg-amber-50 rounded-xl p-2">
             <p id="perguntaEnvio" class="font-extrabold text-center"></p>
             <div class="flex gap-2">
@@ -1127,7 +1133,7 @@ input, select { max-width: 100%; min-width: 0; }
 // Atualizado em: 2026-12-21
 // ==========================================
 
-const APP_VERSION = '1.31.8';
+const APP_VERSION = '1.31.9';
 const APP_BUILD_DATE = '2026-12-25';
 
 const KEYS = {
@@ -5425,6 +5431,7 @@ function pintarFolga() {
 }
 // O que mudou em cada versão (a mais nova em cima). Acrescentar a cada atualização.
 const NOVIDADES = [
+  ['1.31.9', 'Cartão para contatos do celular; no cartão, toque na imagem para agendar.'],
   ['1.31.8', 'Cartão para várias clientes marcadas e créditos no cartão.'],
   ['1.31.7', 'Toque na versão para ver o que mudou.'],
   ['1.31.6', 'Folga até o próximo atendimento em azul.'],
@@ -5933,11 +5940,12 @@ function criarAlarmeNoCelular() {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) atualizarAvisoProximo(); });
 
 // Envio do cartão de visita (quem recebe não precisa estar cadastrado)
-const TEXTO_CARTAO = '👆 *Toque na foto para agendar o seu horário*\n\nOi! Aqui é a Lelê, manicure e pedicure, com atendimento a domicílio. 💅';
+const TEXTO_CARTAO = '👆 *Toque na imagem para agendar o seu horário*\n\nOi! Aqui é a Lelê, manicure e pedicure, com atendimento a domicílio. 💅';
 function abrirEnvioCartao() {
   document.getElementById('envioFone').value = '';
   document.getElementById('statusEnvio').textContent = '';
   montarListaEnvio();
+  document.getElementById('envioVarias').open = false;
   const m = document.getElementById('modalEnvioCartao');
   m.classList.remove('hidden'); m.classList.add('flex');
 }
@@ -5949,11 +5957,52 @@ const foneEnvio = f => {
   return n.length === 10 || n.length === 11 ? n : '';
 };
 function montarListaEnvio() {
+  mostrarListaEnvio('abaCadastradas', readLS(KEYS.CLIENTES, []).filter(c => !c.bloqueio && foneEnvio(c.fone)),
+    'Nenhuma cliente com WhatsApp cadastrado.');
+}
+// Contatos do celular: o navegador só entrega os que ela escolher na janela do próprio celular
+async function escolherContatos() {
+  const aviso = document.getElementById('avisoContatos');
+  if (!navigator.contacts?.select) {
+    mostrarListaEnvio('abaWhats', [], '');
+    aviso.textContent = 'Este celular ou navegador não deixa a agenda ler os contatos. Funciona no Chrome do Android.';
+    return;
+  }
+  let escolhidos;
+  try { escolhidos = await navigator.contacts.select(['name', 'tel'], { multiple: true }); }
+  catch (e) { aviso.textContent = 'Não foi possível abrir os contatos. Tente de novo.'; return; }
+  if (!escolhidos.length) return;
+  const cartao = foneEnvio(readLS(KEYS.CARTAO, {}).fone), ddd = cartao ? cartao.slice(0, 2) : '18';
+  const bloqueados = new Set(readLS(KEYS.CLIENTES, []).filter(c => c.bloqueio).map(c => foneEnvio(c.fone)));
+  const porFone = new Map();
+  let fora = 0;
+  escolhidos.forEach(c => {
+    let fone = '';
+    (c.tel || []).some(t => {
+      if (t.trim().startsWith('+') && !t.trim().startsWith('+55')) return false;
+      let n = t.replace(/\D/g, '').replace(/^0+/, '');
+      if (n.length === 9 && n[0] === '9') n = ddd + n;
+      n = foneEnvio(n);
+      if (n.length === 11 && n[2] === '9') fone = n;
+      return Boolean(fone);
+    });
+    if (!fone || bloqueados.has(fone)) fora++;
+    else if (!porFone.has(fone)) porFone.set(fone, { nome: (c.name || [])[0] || fone, fone });
+  });
+  mostrarListaEnvio('abaWhats', [...porFone.values()], 'Nenhum contato com número de celular.');
+  aviso.textContent = `${porFone.size} contato(s) na lista.` + (fora ? ` ${fora} ficaram de fora (sem celular ou bloqueada).` : '');
+}
+function mostrarListaEnvio(aba, pessoas, vazio) {
   const lista = document.getElementById('listaEnvio');
-  const clientes = readLS(KEYS.CLIENTES, []).filter(c => !c.bloqueio && foneEnvio(c.fone))
-    .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
-  lista.textContent = clientes.length ? '' : 'Nenhuma cliente com WhatsApp cadastrado.';
-  clientes.forEach(c => {
+  ['abaCadastradas', 'abaWhats'].forEach(id => {
+    const b = document.getElementById(id);
+    b.style.background = id === aba ? '#047857' : '#fff';
+    b.style.color = id === aba ? '#fff' : '#064e3b';
+  });
+  document.getElementById('avisoContatos').textContent = '';
+  pessoas.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  lista.textContent = pessoas.length ? '' : vazio;
+  pessoas.forEach(c => {
     const linha = document.createElement('label'), caixa = document.createElement('input'), nome = document.createElement('span');
     linha.className = 'flex items-center gap-2 px-2 py-2 font-bold';
     caixa.type = 'checkbox'; caixa.className = 'w-5 h-5'; caixa.value = foneEnvio(c.fone); caixa.dataset.nome = c.nome;
@@ -5962,7 +6011,6 @@ function montarListaEnvio() {
     linha.append(caixa, nome); lista.append(linha);
   });
   document.getElementById('envioTodas').checked = false;
-  document.getElementById('envioVarias').open = false;
   limparFilaEnvio();
 }
 function marcarTodasEnvio(sim) {
@@ -5979,8 +6027,8 @@ function limparFilaEnvio() {
 function pedirConfirmacaoEnvio() {
   limparFilaEnvio();
   const n = document.querySelectorAll('#listaEnvio input:checked').length;
-  if (!n) { document.getElementById('statusFila').textContent = 'Marque pelo menos uma cliente.'; return; }
-  document.getElementById('perguntaEnvio').textContent = n === 1 ? 'Deseja enviar para a cliente marcada?' : `Deseja enviar para todas as ${n} marcadas?`;
+  if (!n) { document.getElementById('statusFila').textContent = 'Marque pelo menos um nome.'; return; }
+  document.getElementById('perguntaEnvio').textContent = n === 1 ? 'Deseja enviar para o nome marcado?' : `Deseja enviar para todos os ${n} marcados?`;
   document.getElementById('confirmaEnvio').classList.remove('hidden');
   document.getElementById('btnEnvioVarias').classList.add('hidden');
 }
@@ -6001,7 +6049,7 @@ function enviarProximaCliente() {
   else document.getElementById('btnEnvioVarias').classList.remove('hidden');
   document.getElementById('statusFila').textContent = prox
     ? `Aberto para ${atual.nome}. Envie no WhatsApp, volte aqui e toque em Próxima.`
-    : `✔ WhatsApp aberto para ${filaEnvio.length === 1 ? atual.nome : 'as ' + filaEnvio.length + ' marcadas'}.`;
+    : `✔ WhatsApp aberto para ${filaEnvio.length === 1 ? atual.nome : 'os ' + filaEnvio.length + ' marcados'}.`;
 }
 function fecharEnvioCartao() {
   const m = document.getElementById('modalEnvioCartao');
