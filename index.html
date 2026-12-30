@@ -1,4 +1,4 @@
-<!-- Agenda Manicure Lelê — Versão 1.32.1 | Arquivo: index.html -->
+<!-- Agenda Manicure Lelê — Versão 1.32.2 | Arquivo: index.html -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -161,7 +161,7 @@ input, select { max-width: 100%; min-width: 0; }
         />
         <span id="fallbackEmojiLele" class="hidden text-2xl">💅</span>
         <h1 class="font-extrabold text-xl sm:text-2xl text-emerald-100 tracking-tight">Agenda Manicure Lelê</h1>
-        <span id="seloVersao" role="button" tabindex="0" onclick="abrirNovidades()" style="cursor:pointer" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.32.1">v1.32.1</span>
+        <span id="seloVersao" role="button" tabindex="0" onclick="abrirNovidades()" style="cursor:pointer" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 tracking-wide whitespace-nowrap min-w-fit" title="Versão do aplicativo: 1.32.2">v1.32.2</span>
       </div>
       <p id="statusNuvem" class="text-[11px] font-bold text-amber-200"></p>
     </div>
@@ -1138,7 +1138,7 @@ input, select { max-width: 100%; min-width: 0; }
 // Atualizado em: 2026-12-21
 // ==========================================
 
-const APP_VERSION = '1.32.1';
+const APP_VERSION = '1.32.2';
 const APP_BUILD_DATE = '2026-12-30';
 
 const KEYS = {
@@ -5448,6 +5448,7 @@ function pintarFolga() {
 }
 // O que mudou em cada versão (a mais nova em cima). Acrescentar a cada atualização.
 const NOVIDADES = [
+  ['1.32.2', 'Horário de pacote com borda lilás; a reserva mantém o dia combinado.'],
   ['1.32.1', 'Visão Todos ou Pacotes, e horário fixo reservado com 📌.'],
   ['1.32.0', 'Pacote não pago: a agenda avisa antes de concluir o segundo atendimento.'],
   ['1.31.9', 'Cartão para contatos do celular; no cartão, toque na imagem para agendar.'],
@@ -5571,8 +5572,10 @@ setInterval(() => { if (!janelaAberta()) renderGrade(); }, 60000);
 // ===== Horário fixo dos pacotes: reservado nas semanas que ainda não foram marcadas =====
 function proximaDataFixa(p, desde) {
   const usadas = fichasDoPacote(p.id);
-  const base = usadas.length ? usadas[usadas.length - 1].data : adicionarDiasISO(p.inicio, -p.cada);
-  let data = adicionarDiasISO(base, p.cada);
+  const visitas = Math.max(usadas.length, p.total - (p.ja || 0));
+  let data = p.inicio;
+  // pula as datas já cobertas pelas visitas marcadas, sempre no dia combinado
+  for (let i = 0; i < visitas; i++) data = adicionarDiasISO(data, p.cada);
   while (data < desde) data = adicionarDiasISO(data, p.cada);
   return data;
 }
@@ -5592,12 +5595,14 @@ function marcarReservas() {
   const horas = [...new Set([...readLS(KEYS.GRADE, GRADE_PADRAO), ...Object.keys(dia), ...Object.keys(reservas)])].sort();
   const cartoes = [...document.getElementById('listaHorarios').children];
   horas.forEach((h, i) => {
-    if (!reservas[h] || dia[h] || !cartoes[i]) return;
+    if (!cartoes[i]) return;
+    if (dia[h]?.pacoteId) { cartoes[i].style.border = '2px solid #7c3aed'; return; }
+    if (!reservas[h] || dia[h]) return;
     const t = document.createElement('span');
     t.className = 'block w-full text-center text-[10px] font-extrabold py-0.5 bg-violet-100 text-violet-900 truncate';
-    t.textContent = `📌 Fixo: ${reservas[h]}`;
+    t.textContent = `📦 Reservado: ${reservas[h]}`;
     cartoes[i].append(t);
-    cartoes[i].style.borderColor = '#7c3aed';
+    cartoes[i].style.border = '2px dashed #7c3aed';
   });
 }
 let visaoPacotes = false;
